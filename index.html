@@ -9,10 +9,10 @@
 <meta property="og:description" content="Rehearse IELTS, NEC (HSGQG), Digital SAT, HSG Tiếng Anh, and Olympic 30/4 under real exam clocks with Google-synced monthly band forecasting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --sodium: #F3ACF0;
+  --sodium: #C5E2FA;
   --ink: #0A0A0A;
   --paper: #FFFFFF;
   --blue: #2370E8;
@@ -449,9 +449,31 @@ button {
     white-space: nowrap;
   }
   #auth-btn-desktop {
-    max-width: 220px;
+    max-width: 240px;
+    gap: 8px;
+    overflow: hidden;
+  }
+  #auth-btn-desktop .auth-pixel-g {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    background-color: var(--paper);
+    border: 1px solid currentColor;
+  }
+  #auth-btn-desktop .auth-pixel-g svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    image-rendering: pixelated;
+  }
+  #auth-btn-desktop .auth-user-label {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
   .menu-btn-wrap {
     display: none;
@@ -1033,13 +1055,13 @@ html.motion-on .btn-primary > span {
 }
 
 @media (min-width: 768px) {
-  .hero-top-address { grid-column: 1 / 4; }
+  .hero-top-address { grid-column: 1 / -1; }
   .hero-top-about { grid-column: 4 / 6; }
   .hero-top-date { grid-column: 7 / 9; }
 }
 
 @media (min-width: 1024px) {
-  .hero-top-address { grid-column: 1 / 5; }
+  .hero-top-address { grid-column: 1 / -1; }
   .hero-top-about { grid-column: 6 / 7; }
   .hero-top-date { grid-column: 10 / 13; }
 }
@@ -1242,6 +1264,20 @@ html.motion-on .btn-primary > span {
   margin-top: var(--s7);
 }
 
+.countdown-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s3);
+}
+
+.countdown-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .countdown-row {
   margin-top: var(--s3);
   display: flex;
@@ -1267,7 +1303,6 @@ html.motion-on .btn-primary > span {
 
 /* L4 Tracks */
 .tracks-grid {
-  margin-top: var(--s7);
   row-gap: var(--s6);
 }
 
@@ -1418,6 +1453,7 @@ html.motion-on .btn-primary > span {
 .day-session-row[data-track="listening"]:hover { --hover-bg: var(--green); --hover-fg: var(--ink); }
 .day-session-row[data-track="writing"]:hover { --hover-bg: var(--lavender); --hover-fg: var(--ink); }
 .day-session-row[data-track="speaking"]:hover { --hover-bg: var(--blue); --hover-fg: var(--paper); }
+.day-session-row:hover .track-chip { box-shadow: inset 0 0 0 1px currentColor; }
 
 .day-session-title {
   margin-top: var(--s1);
@@ -1471,7 +1507,7 @@ html.motion-on .btn-primary > span {
 
 @media (min-width: 1024px) {
   .speakers-index-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--s5) var(--s4);
   }
 }
@@ -2825,7 +2861,7 @@ dialog.raster-dialog::backdrop {
 
 @media (min-width: 1024px) {
   .footer-block {
-    grid-column: span 3;
+    grid-column: span 6;
   }
 }
 
@@ -3471,6 +3507,106 @@ mark.ws-hl-mint {
   gap: var(--s2);
 }
 
+.ws-pixel-pause-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background-color: var(--green);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset -2px -2px 0 rgba(10, 10, 10, 0.22),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.45),
+    3px 3px 0 var(--ink);
+  image-rendering: pixelated;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms steps(2), color 80ms steps(2);
+}
+
+.ws-pixel-pause-btn.is-paused {
+  background-color: var(--ink);
+  color: var(--green);
+  box-shadow:
+    inset -2px -2px 0 rgba(0, 0, 0, 0.5),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.14),
+    3px 3px 0 var(--green);
+}
+
+.ws-pixel-pause-btn:not(:disabled):hover,
+.ws-pixel-pause-btn:not(:disabled):focus-visible {
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset -2px -2px 0 rgba(10, 10, 10, 0.22),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
+    4px 4px 0 var(--ink);
+}
+
+.ws-pixel-pause-btn.is-paused:not(:disabled):hover,
+.ws-pixel-pause-btn.is-paused:not(:disabled):focus-visible {
+  box-shadow:
+    inset -2px -2px 0 rgba(0, 0, 0, 0.5),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.2),
+    4px 4px 0 var(--green);
+}
+
+.ws-pixel-pause-btn:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.ws-pixel-pause-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.ws-pixel-pause-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
+  shape-rendering: crispEdges;
+}
+
+.ws-pixel-pause-btn.ws-pixel-start-btn {
+  width: auto;
+  min-width: 36px;
+  padding: 0 14px;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ws-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 34px;
+}
+
+.ws-icon-btn-sq {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.ws-ctrl-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.ws-ctrl-icon-lg {
+  width: 18px;
+  height: 18px;
+}
+
 .ws-transcript-list {
   margin-top: var(--s3);
   display: flex;
@@ -3506,10 +3642,20 @@ mark.ws-hl-mint {
   border: 1px solid var(--ink);
 }
 
+.ws-chart-head {
+  margin-bottom: 8px;
+}
+
+.ws-chart-sub {
+  opacity: 0.72;
+  margin-top: 2px;
+}
+
 .ws-chart-legend {
   display: flex;
-  gap: 14px;
-  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 10px;
 }
 
 .ws-chart-legend span {
@@ -3525,6 +3671,12 @@ mark.ws-hl-mint {
   border: 1px solid var(--ink);
 }
 
+.ws-chart-legend i.ws-legend-line {
+  width: 14px;
+  height: 4px;
+  border-radius: 0;
+}
+
 .ws-textarea {
   width: 100%;
   margin-top: var(--s3);
@@ -3535,6 +3687,140 @@ mark.ws-hl-mint {
   font-family: inherit;
   resize: vertical;
   line-height: 1.5;
+}
+
+/* Sentence Transformation Inline Textboxes & Custom Reception Form */
+.ws-tf-sheet {
+  margin-top: var(--s3);
+  border: 1px solid var(--ink);
+  padding: var(--s4);
+  background-color: var(--paper);
+}
+
+.ws-tf-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--ink);
+}
+
+.ws-tf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: var(--s4);
+  list-style: none;
+  padding: 0;
+}
+
+.ws-tf-item {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.14);
+}
+
+.ws-tf-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ws-tf-prompt-line {
+  line-height: 1.55;
+}
+
+.ws-tf-num {
+  display: inline-block;
+  min-width: 28px;
+  font-weight: 700;
+}
+
+.ws-tf-kw {
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.ws-tf-blank-row {
+  margin-top: 8px;
+  padding-left: 28px;
+  line-height: 2.05;
+}
+
+.ws-tf-input {
+  display: inline-block;
+  width: clamp(220px, 34ch, 480px);
+  max-width: 100%;
+  padding: 3px 10px;
+  margin: 2px 4px;
+  border: 1px solid var(--ink);
+  border-bottom-width: 2px;
+  background-color: #FAF8F5;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+  vertical-align: baseline;
+}
+
+.ws-tf-input:focus {
+  background-color: var(--paper);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.ws-tf-input.is-correct {
+  background-color: #ECFDF5;
+  border-color: #1A7A54;
+}
+
+.ws-tf-input.is-wrong {
+  background-color: #FEF2F2;
+  border-color: #B42318;
+}
+
+.ws-tf-feedback {
+  margin-top: 8px;
+  padding-left: 28px;
+  line-height: 1.45;
+}
+
+.ws-tf-builder-meta {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+@media (min-width: 768px) {
+  .ws-tf-builder-meta {
+    grid-template-columns: 1.2fr 1.5fr 0.6fr;
+  }
+}
+
+.ws-tf-row-card {
+  border: 1px solid var(--ink);
+  padding: 12px;
+  background-color: #FAF8F5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ws-tf-row-grid {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 150px;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .ws-tf-row-grid {
+    grid-template-columns: 1fr;
+  }
+  .ws-tf-blank-row,
+  .ws-tf-feedback {
+    padding-left: 0;
+  }
 }
 
 .ws-rubric-panel {
@@ -3711,6 +3997,52 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
   vertical-align: -0.05em;
   flex-shrink: 0;
 }
+a.brand-inline {
+  position: relative;
+}
+a.brand-inline.u-anim::after {
+  bottom: -2px;
+}
+.hero-tagline-badge {
+  display: inline-block;
+  min-height: 36px;
+  max-width: 100%;
+  margin-inline: 0;
+  color: var(--ink);
+  font-family: 'Silkscreen', monospace;
+  font-size: 33px;
+  font-weight: normal;
+  font-style: normal;
+  text-decoration-line: none;
+  line-height: 36px;
+  letter-spacing: 0.04em;
+  white-space: normal;
+  text-transform: uppercase;
+  text-shadow: none;
+  filter: none;
+}
+.hero-tagline-learn {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  color: var(--ink);
+}
+.hero-tagline-learn.is-shader-active {
+  color: transparent;
+}
+.hero-learn-shader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .hero-tagline-badge {
+    white-space: nowrap;
+  }
+}
 
 /* Hero Exam Cards Deck */
 .hero-exam-deck {
@@ -3752,9 +4084,78 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
 }
 .hero-exam-card-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 6px;
+}
+.hero-exam-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hero-exam-logo {
+  display: block;
+  width: auto;
+  flex-shrink: 0;
+}
+.hero-exam-logo-ielts {
+  height: 17px;
+}
+.hero-exam-logo-sat {
+  height: 20px;
+}
+.hero-exam-wordmark-nec {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  background-color: #1F8A5F;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.hero-exam-wordmark-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.hero-exam-wordmark-hsg {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: #5B35D5;
+}
+.hero-exam-wordmark-olympic {
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1;
+}
+.hero-exam-wordmark-304 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #D92D20;
+  padding-left: 6px;
+  border-left: 2px solid var(--ink);
+}
+.hero-exam-brand-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .hero-exam-scale {
   font-size: 0.6875rem;
@@ -3776,17 +4177,15 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
   padding: 1px 5px;
   border: 1px solid var(--ink);
   background-color: rgba(10, 10, 10, 0.04);
+  color: var(--ink);
   line-height: 1.3;
 }
-.hero-exam-tag.is-absent {
-  border-style: dashed;
-  opacity: 0.72;
-  text-decoration: line-through;
-}
-.hero-exam-tag.is-accent {
-  background-color: var(--exam-accent, var(--sodium));
-  color: var(--ink);
-}
+.hero-exam-tag.is-reading { background-color: var(--pink); color: var(--ink); }
+.hero-exam-tag.is-listening { background-color: var(--green); color: var(--ink); }
+.hero-exam-tag.is-writing { background-color: var(--lavender); color: var(--ink); }
+.hero-exam-tag.is-speaking { background-color: var(--blue); color: var(--paper); }
+.hero-exam-tag.is-lexico { background-color: var(--coral); color: var(--ink); }
+.hero-exam-tag.is-math { background-color: var(--blue); color: var(--paper); }
 
 /* Hero Subtext Keyword Highlights */
 .hero-kw {
@@ -3802,7 +4201,7 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
 .hero-kw-green { background-color: #2BA676; color: #0A0A0A; }
 .hero-kw-lavender { background-color: #A98BF7; color: #0A0A0A; }
 .hero-kw-blue { background-color: #2370E8; color: #FFFFFF; }
-.hero-kw-ink { background-color: #0A0A0A; color: #F3ACF0; }
+.hero-kw-ink { background-color: #0A0A0A; color: #C5E2FA; }
 .hero-kw-coral { background-color: #FF5A5A; color: #0A0A0A; }
 
 /* Multi-Exam Module Matrix */
@@ -3824,8 +4223,8 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
 .exam-matrix-table th,
 .exam-matrix-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid rgba(243, 172, 240, 0.3);
-  border-right: 1px solid rgba(243, 172, 240, 0.18);
+  border-bottom: 1px solid rgba(197, 226, 250, 0.3);
+  border-right: 1px solid rgba(197, 226, 250, 0.18);
   vertical-align: middle;
 }
 [data-surface="paper"] .exam-matrix-table th,
@@ -3908,13 +4307,13 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
   margin-top: var(--s3);
 }
 .profile-stat-tile {
-  border: 1px solid rgba(243, 172, 240, 0.4);
+  border: 1px solid rgba(197, 226, 250, 0.4);
   padding: 12px;
   background-color: rgba(255, 255, 255, 0.04);
 }
 .profile-chart-wrap {
   margin-top: var(--s4);
-  border: 1px solid rgba(243, 172, 240, 0.35);
+  border: 1px solid rgba(197, 226, 250, 0.35);
   background-color: rgba(255, 255, 255, 0.03);
   padding: 14px;
 }
@@ -4314,11 +4713,7 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
   box-shadow: 3px 3px 0 var(--ink);
   padding: 6px 8px;
 }
-.ws-pause-btn.is-active {
-  background: var(--ink);
-  color: var(--sodium);
-  border-color: var(--ink);
-}
+
 .ws-pause-offer-card {
   pointer-events: auto;
   width: min(460px, 100%);
@@ -4393,6 +4788,62 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
   align-items: center;
   margin-top: 12px;
 }
+.ws-pause-host {
+  position: relative;
+}
+.ws-pause-host.is-paused > :not(.ws-pause-overlay) {
+  filter: blur(5px);
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+}
+.ws-exam-gate {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: 28px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+.ws-exam-gate-card {
+  width: min(560px, 100%);
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 20px 22px;
+}
+.ws-exam-gate-meta {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(10, 10, 10, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+}
+.ws-exam-gate-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(10, 10, 10, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ws-section-offer-slot:not(:empty) {
+  margin-bottom: 14px;
+}
+.ws-pause-offer-card.is-inline {
+  width: 100%;
+}
+.ws-clock.is-paused {
+  background: var(--ink);
+  color: var(--sodium);
+  padding: 2px 8px;
+}
 @media (max-width: 767px) {
   .ws-stage-rail {
     grid-template-columns: repeat(2, 1fr);
@@ -4426,11 +4877,11 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
   z-index: 950;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: var(--ink);
   color: var(--sodium);
   border: 0;
-  padding: 8px 12px 8px 10px;
+  padding: 6px 10px 6px 8px;
   cursor: pointer;
   overflow: visible;
   transform: translate(0, 0);
@@ -4509,8 +4960,8 @@ html.motion-on .agent-fab::after {
   align-items: center;
   justify-content: center;
   padding: 2px;
-  background: rgba(243, 172, 240, 0.14);
-  border: 1px solid rgba(243, 172, 240, 0.4);
+  background: rgba(197, 226, 250, 0.14);
+  border: 1px solid rgba(197, 226, 250, 0.4);
 }
 .agent-fab:hover .agent-fab-icon-wrap,
 .agent-fab:focus-visible .agent-fab-icon-wrap {
@@ -4522,10 +4973,14 @@ html.motion-on .agent-fab::after {
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-weight: 600;
-  padding: 4px 8px;
-  line-height: 1.1;
+  padding: 4px 6px;
+  line-height: 1;
+}
+.agent-fab-wordmark {
+  display: block;
+  height: 15px;
+  width: auto;
+  flex-shrink: 0;
 }
 html.motion-on .agent-fab-label {
   transition: background-color var(--tw-transition) ease,
@@ -4576,7 +5031,7 @@ html.motion-on .agent-fab-label {
 }
 .agent-head .chip-toggle {
   color: var(--sodium);
-  border-color: rgba(243, 172, 240, 0.55);
+  border-color: rgba(197, 226, 250, 0.55);
 }
 .agent-head-actions {
   display: flex;
@@ -4632,6 +5087,159 @@ html.motion-on .agent-fab-label {
 .agent-msg-body p:last-child {
   margin-bottom: 0;
 }
+.agent-typing-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.14em;
+  background: var(--ink);
+  animation: agentCaretBlink 0.72s steps(2, start) infinite;
+}
+@keyframes agentCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.agent-msg.is-entering {
+  animation: agentMsgEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes agentMsgEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.agent-thinking-wrap {
+  margin-bottom: 6px;
+}
+.agent-thinking-wrap.is-waiting {
+  margin-bottom: 0;
+}
+.agent-thinking-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: rgba(10, 10, 10, 0.72);
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: 0.01em;
+}
+.agent-thinking-toggle:hover {
+  color: var(--ink);
+}
+.agent-thinking-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  width: 11px;
+  justify-content: center;
+}
+.agent-thinking-wave i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, height 0.2s ease;
+}
+.agent-thinking-wave.is-active i {
+  opacity: 0.9;
+  animation: agentWavePulse 1.05s ease-in-out infinite;
+}
+.agent-thinking-wave.is-active i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.agent-thinking-wave.is-active i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes agentWavePulse {
+  0%, 100% {
+    height: 3px;
+    opacity: 0.38;
+  }
+  45% {
+    height: 10px;
+    opacity: 1;
+  }
+}
+.agent-thinking-label {
+  font-weight: 500;
+  line-height: 1.3;
+}
+.agent-thinking-label.is-shimmering {
+  background: linear-gradient(
+    105deg,
+    rgba(10, 10, 10, 0.42) 0%,
+    rgba(10, 10, 10, 0.42) 34%,
+    #0A0A0A 48%,
+    rgba(35, 112, 232, 0.92) 52%,
+    rgba(10, 10, 10, 0.42) 66%,
+    rgba(10, 10, 10, 0.42) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: agentThinkingShimmer 1.65s linear infinite;
+}
+@keyframes agentThinkingShimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+.agent-thinking-chevron {
+  display: block;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.72;
+}
+.agent-thinking-wrap.is-open .agent-thinking-chevron {
+  transform: rotate(180deg);
+}
+.agent-thinking-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.agent-thinking-wrap.is-open .agent-thinking-body,
+.agent-thinking-wrap.is-waiting .agent-thinking-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.agent-thinking-inner {
+  overflow: hidden;
+}
+.agent-thinking-preview {
+  padding: 5px 0 2px 17px;
+  color: rgba(10, 10, 10, 0.72);
+  line-height: 1.45;
+}
+.agent-thinking-preview p {
+  margin: 0 0 4px 0;
+}
+.agent-thinking-preview p:last-child {
+  margin-bottom: 0;
+}
+.agent-thinking-queries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.agent-thinking-query-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid rgba(10, 10, 10, 0.25);
+  background: rgba(10, 10, 10, 0.04);
+  font-size: 0.92em;
+}
 .agent-md-list {
   margin: 4px 0 6px 18px;
   padding: 0;
@@ -4644,6 +5252,34 @@ html.motion-on .agent-fab-label {
   padding: 1px 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.92em;
+}
+.agent-math-block,
+.agent-math-pending.is-block {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--ink);
+  background: rgba(10, 10, 10, 0.035);
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+.agent-math-block:last-child {
+  margin-bottom: 0;
+}
+.agent-math-pending {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  color: rgba(10, 10, 10, 0.86);
+}
+.agent-msg-body .katex {
+  font-size: 1.02em;
+  overflow-wrap: normal;
+}
+.agent-msg-body .katex-display {
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
 }
 .agent-sources {
   margin-top: 8px;
@@ -4725,6 +5361,37 @@ html.motion-on .agent-fab-label {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+#agent-mic-btn.agent-icon-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#agent-mic-btn.agent-icon-btn[aria-pressed="true"] {
+  background-color: var(--coral);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+#agent-send-btn.agent-icon-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+#agent-send-btn.agent-icon-btn > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.agent-btn-pixel-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
 }
 .agent-ctx-menu {
   position: fixed;
@@ -5201,6 +5868,706 @@ input[type="range"].scrubber-input::-moz-range-thumb {
   background: var(--ink);
   border: 1px solid var(--sodium);
 }
+
+/* ============================================================
+   PRACTICE STUDIO — EXAM CATALOG, MODAL & FULL-LENGTH RUNNER
+   ============================================================ */
+html.ws-modal-open {
+  overflow: hidden;
+}
+
+.ws-tab-active-runner {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 14px;
+  background-color: var(--sodium);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  white-space: nowrap;
+}
+
+.ws-cat-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.ws-cat-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 12px 16px;
+  border: var(--rule-strong);
+  background-color: #F7F9FB;
+}
+
+.ws-cat-filter-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.ws-cat-filter-title {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--ink);
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+}
+
+.ws-cat-filter-count {
+  color: #4A4A4A;
+}
+
+.ws-cat-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.ws-cat-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.ws-cat-filter-label {
+  color: #4A4A4A;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ws-cat-select {
+  min-width: 152px;
+  max-width: 210px;
+}
+
+.ws-cat-filter-group > .ieafl-dd {
+  width: auto;
+  min-width: 152px;
+  max-width: 210px;
+}
+
+.ws-cat-filter-group > .ieafl-dd > .ieafl-dd-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 11px;
+  border-width: 1px;
+  gap: 10px;
+  font-size: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+  line-height: 1.2;
+}
+
+.ws-cat-seg {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.ws-cat-seg-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--ink);
+  margin-right: -1px;
+  background-color: var(--paper);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ws-cat-seg-btn:hover {
+  background-color: var(--sodium);
+}
+
+.ws-cat-seg-btn.is-active {
+  background-color: var(--ink);
+  color: var(--paper);
+  position: relative;
+  z-index: 1;
+}
+
+.ws-cat-seg-btn:focus-visible,
+.ws-cat-reset-btn:focus-visible,
+.ws-cat-card:focus-visible,
+.ws-modal-close:focus-visible,
+.ws-modal-part-btn:focus-visible,
+.ws-back-catalog-btn:focus-visible,
+.ws-stepper-step:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.ws-cat-reset-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
+}
+
+.ws-cat-reset-btn:hover {
+  background-color: var(--coral);
+}
+
+.ws-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 640px) {
+  .ws-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ws-cat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ws-cat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 238px;
+  padding: 18px;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
+}
+
+.ws-cat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--ink);
+  background-color: #FAFBFD;
+}
+
+.ws-cat-card.is-done {
+  background-color: #F4FBF8;
+}
+
+.ws-cat-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ws-cat-num {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.ws-cat-progress-label {
+  color: #3D3D3D;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ws-cat-card.is-done .ws-cat-progress-label {
+  color: #0E6B47;
+}
+
+.ws-cat-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.ws-cat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: #525252;
+}
+
+.ws-cat-title {
+  margin: 0;
+  line-height: 1.24;
+  color: var(--ink);
+}
+
+.ws-cat-desc {
+  margin: 0;
+  color: #4A4A4A;
+  line-height: 1.42;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ws-cat-card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(10, 10, 10, 0.14);
+}
+
+.ws-cat-bar-track {
+  width: 100%;
+  height: 3px;
+  background-color: rgba(10, 10, 10, 0.1);
+}
+
+.ws-cat-bar-fill {
+  height: 100%;
+  background-color: var(--ink);
+  transition: width 220ms ease;
+}
+
+.ws-cat-card.is-done .ws-cat-bar-fill {
+  background-color: var(--green);
+}
+
+.ws-cat-codes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-cat-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  position: relative;
+}
+
+.ws-cat-code::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--code-accent, var(--ink));
+}
+
+.ws-cat-code.is-partial {
+  background-color: #F4F6FA;
+}
+
+.ws-cat-code.is-complete {
+  background-color: var(--code-accent, var(--ink));
+  color: var(--code-fg, var(--ink));
+}
+
+.ws-cat-code.is-complete::after {
+  display: none;
+}
+
+.ws-cat-code-check {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.ws-cat-empty {
+  padding: 48px 24px;
+  border: 1px solid var(--ink);
+  background-color: #FAFBFD;
+  text-align: center;
+}
+
+/* --- Exam Detail Modal --- */
+.ws-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background-color: rgba(10, 10, 10, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.ws-modal-dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.ws-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.ws-modal-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #4A4A4A;
+}
+
+.ws-modal-title {
+  margin: 6px 0 0;
+  line-height: 1.15;
+}
+
+.ws-modal-close {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-modal-close:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.ws-modal-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 24px;
+  background-color: #F4F8FD;
+  border-bottom: 1px solid var(--ink);
+}
+
+.ws-modal-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-modal-parts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 24px;
+  background-color: #FAFAFA;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.14);
+}
+
+.ws-modal-parts {
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-modal-part-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+}
+
+.ws-modal-part-row:last-child {
+  border-bottom: 0;
+}
+
+.ws-modal-part-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-modal-part-text {
+  min-width: 0;
+}
+
+.ws-modal-part-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: #525252;
+  margin-top: 2px;
+}
+
+.ws-modal-part-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ws-modal-part-btn:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+/* --- Runner Context Bar, Guided Full-Length Stepper & Composite Summary --- */
+.ws-runner-chrome {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: var(--s4);
+}
+
+.ws-runner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink);
+  background-color: #F7F9FB;
+}
+
+.ws-runner-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ws-back-catalog-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ws-back-catalog-btn:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.ws-runner-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.ws-runner-bar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+}
+
+.ws-stepper-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-right: 1px solid rgba(10, 10, 10, 0.18);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.14);
+  background-color: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ws-stepper-step:last-child {
+  border-right: 0;
+}
+
+.ws-stepper-step:hover {
+  background-color: var(--sodium);
+}
+
+.ws-stepper-step.is-current {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.ws-stepper-step.is-done:not(.is-current) {
+  background-color: #F0FAF5;
+}
+
+.ws-stepper-num {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  font-weight: 700;
+}
+
+.ws-stepper-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ws-stepper-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-stepper-sub {
+  opacity: 0.72;
+}
+
+.ws-next-part-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border: 2px solid var(--ink);
+  background-color: #E9F7F1;
+  color: var(--ink);
+}
+
+.ws-next-part-bar.is-single {
+  background-color: #F2F7FE;
+}
+
+.ws-next-part-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ws-full-summary {
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+}
+
+.ws-full-summary-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+  background-color: #F4F8FD;
+  border-bottom: 1px solid var(--ink);
+}
+
+.ws-full-summary-score {
+  text-align: right;
+  min-width: 200px;
+}
+
+@media (max-width: 639px) {
+  .ws-full-summary-score {
+    text-align: left;
+  }
+}
+
+.ws-full-summary-big {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-top: 4px;
+}
+
+.ws-full-summary-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-full-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+}
+
+.ws-full-summary-row-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ws-full-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 24px;
+  background-color: #FAFAFA;
+}
 </style>
 </head>
 <body data-surface="sodium">
@@ -5211,7 +6578,7 @@ input[type="range"].scrubber-input::-moz-range-thumb {
     <a class="logo-link" href="#/" aria-label="ieafl, front page" id="header-logo-link"></a>
     <nav class="main-nav" aria-label="Main" id="header-nav"></nav>
     <div class="header-actions-desktop">
-      <button type="button" class="btn-text t-micro u-anim" id="auth-btn-desktop">(Google Sign-In)</button>
+      <button type="button" class="btn-text t-micro u-anim" id="auth-btn-desktop"><span class="auth-pixel-g" aria-hidden="true"><svg viewBox="0 0 10 10" width="14" height="14" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="0" width="6" height="1" fill="#EA4335"/><rect x="1" y="1" width="8" height="1" fill="#EA4335"/><rect x="2" y="2" width="1" height="1" fill="#EA4335"/><rect x="7" y="2" width="2" height="1" fill="#EA4335"/><rect x="0" y="2" width="2" height="5" fill="#FBBC05"/><rect x="0" y="7" width="3" height="1" fill="#34A853"/><rect x="1" y="8" width="6" height="1" fill="#34A853"/><rect x="2" y="9" width="5" height="1" fill="#34A853"/><rect x="5" y="4" width="5" height="2" fill="#4285F4"/><rect x="8" y="6" width="2" height="1" fill="#4285F4"/><rect x="7" y="7" width="3" height="1" fill="#4285F4"/><rect x="7" y="8" width="2" height="1" fill="#4285F4"/><rect x="7" y="9" width="1" height="1" fill="#4285F4"/></svg></span><span class="auth-user-label">Google Sign-In</span></button>
       <a class="btn-primary btn-sm t-small" href="#/workspace"><span>Start practicing</span></a>
     </div>
     <div class="menu-btn-wrap">
@@ -5408,7 +6775,7 @@ function buildModulePixelGrid(kind) {
 
 const DATA = {
   tokens: {
-    sodium: "#F3ACF0",
+    sodium: "#C5E2FA",
     ink: "#0A0A0A",
     paper: "#FFFFFF",
     blue: "#2370E8",
@@ -5438,10 +6805,8 @@ const DATA = {
   },
   nav: [
     { label: "Study Plan", href: "#/schedule", hiddenInHeader: true },
-    { label: "Modules", href: "#/modules" },
-    { label: "Exam Format", href: "#/formats" },
+    { label: "Modules", href: "#/modules", hiddenInHeader: true },
     { label: "Workspace", href: "#/workspace", hiddenInHeader: true },
-    { label: "Card", href: "#/badge" },
     { label: "Profile", href: "#/profile", hiddenInHeader: true }
   ],
   exams: [
@@ -5454,10 +6819,10 @@ const DATA = {
       accent: "#D873B3",
       summary: "4 balanced skills: computer-delivered Reading, Listening, Writing (Tasks 1–2), and 1-on-1 Speaking interview.",
       modules: [
-        { label: "Reading", active: true },
-        { label: "Listening", active: true },
-        { label: "Writing", active: true },
-        { label: "Speaking", active: true }
+        { label: "Reading", kind: "reading" },
+        { label: "Listening", kind: "listening" },
+        { label: "Writing", kind: "writing" },
+        { label: "Speaking", kind: "speaking" }
       ],
       matrix: { reading: "3 passages · 40 Qs", listening: "4 parts · 40 Qs", writing: "Task 1 + Essay", speaking: "Parts 1–3 (14m)", math: "—", lexico: "Contextual" },
       formatFilter: "IELTS"
@@ -5471,11 +6836,11 @@ const DATA = {
       accent: "#2BA676",
       summary: "Vietnam National English Competition: C1–C2 Listening, Lexico-Grammar, Reading, 3-part Writing, plus Day 2 Speaking.",
       modules: [
-        { label: "Listening 50", active: true },
-        { label: "Lexico 20", active: true },
-        { label: "Reading 50", active: true },
-        { label: "Writing 60", active: true },
-        { label: "Day 2 Speaking 20", active: true, accent: true }
+        { label: "Listening", kind: "listening" },
+        { label: "Lexico", kind: "lexico" },
+        { label: "Reading", kind: "reading" },
+        { label: "Writing", kind: "writing" },
+        { label: "Speaking", kind: "speaking" }
       ],
       matrix: { reading: "50 pts (Cloze/Gapped)", listening: "50 pts (4 parts ×2)", writing: "60 pts (Sum+Chart+Essay)", speaking: "20 pts (Day 2 · 5m+5m)", math: "—", lexico: "20 pts (Word Form/Err)" },
       formatFilter: "NEC (HSGQG)"
@@ -5489,10 +6854,8 @@ const DATA = {
       accent: "#2370E8",
       summary: "Two adaptive sections: Reading & Writing (54 Qs) + Math (44 Qs with Desmos). Zero essay writing or speaking.",
       modules: [
-        { label: "R&W (2 Mods)", active: true },
-        { label: "Math + Desmos", active: true, accent: true },
-        { label: "No Writing Essay", active: false },
-        { label: "No Speaking", active: false }
+        { label: "Reading & Writing", kind: "reading" },
+        { label: "Math", kind: "math" }
       ],
       matrix: { reading: "R&W · 54 Qs (64m)", listening: "—", writing: "No Essay (Conventions only)", speaking: "— (No Speaking)", math: "44 Qs · 70m + Desmos", lexico: "Craft & Conventions" },
       formatFilter: "Digital SAT"
@@ -5506,10 +6869,11 @@ const DATA = {
       accent: "#A98BF7",
       summary: "Provincial/City Gifted English (Đồng Nai, TP.HCM): Listening, Phonology, Lexico-Grammar, Reading, Rewrite & Essay + Round 2 Speaking.",
       modules: [
-        { label: "Listening", active: true },
-        { label: "Lexico & Cloze", active: true },
-        { label: "Reading & Essay", active: true },
-        { label: "Gifted Rd 2 Speaking", active: true, accent: true }
+        { label: "Listening", kind: "listening" },
+        { label: "Lexico & Cloze", kind: "lexico" },
+        { label: "Reading", kind: "reading" },
+        { label: "Writing", kind: "writing" },
+        { label: "Speaking", kind: "speaking" }
       ],
       matrix: { reading: "Open/Guided Cloze + RC", listening: "2–3 parts · Completion/MC", writing: "Transformations + Essay", speaking: "Gifted Rd 2 / Team", math: "—", lexico: "Phonology + Word Forms" },
       formatFilter: "HSG Tiếng Anh"
@@ -5523,10 +6887,9 @@ const DATA = {
       accent: "#FF5A5A",
       summary: "Southern Traditional Olympiad (Grades 10–11): 40 MCQs (20 pts) + intensive Written Use of English & Reading (80 pts). No Speaking.",
       modules: [
-        { label: "MCQ Lexico 20", active: true },
-        { label: "Open Cloze & Word Form", active: true },
-        { label: "Transformation", active: true },
-        { label: "No Speaking", active: false }
+        { label: "Lexico & Word Form", kind: "lexico" },
+        { label: "Reading & Cloze", kind: "reading" },
+        { label: "Transformation", kind: "writing" }
       ],
       matrix: { reading: "RC + Guided/Open Cloze", listening: "— (Paper-focused)", writing: "Sentence Transform (20 pts)", speaking: "— (No Speaking)", math: "—", lexico: "MCQ + Word Form (40 pts)" },
       formatFilter: "Olympic 30/4"
@@ -5557,6 +6920,7 @@ const DATA = {
     "G": [".#####.","#.....#","#......","#......","#..####","#.....#","#.....#","#.....#",".#####."],
     "H": ["#.....#","#.....#","#.....#","#.....#","#######","#.....#","#.....#","#.....#","#.....#"],
     "I": [".#####.","...#...","...#...","...#...","...#...","...#...","...#...","...#...",".#####."],
+    "K": ["#.....#","#....#.","#...#..","#..#...","###....","#..#...","#...#..","#....#.","#.....#"],
     "L": ["#......","#......","#......","#......","#......","#......","#......","#......","#######"],
     "M": ["#.....#","##...##","#.#.#.#","#..#..#","#.....#","#.....#","#.....#","#.....#","#.....#"],
     "N": ["#.....#","##....#","#.#...#","#..#..#","#...#.#","#....##","#.....#","#.....#","#.....#"],
@@ -5566,6 +6930,8 @@ const DATA = {
     "R": ["######.","#.....#","#.....#","#.....#","######.","#...#..","#....#.","#.....#","#.....#"],
     "S": [".#####.","#.....#","#......","#......",".#####.","......#","......#","#.....#",".#####."],
     "T": ["#######","...#...","...#...","...#...","...#...","...#...","...#...","...#...","...#..."],
+    "U": ["#.....#","#.....#","#.....#","#.....#","#.....#","#.....#","#.....#","#.....#",".#####."],
+    "W": ["#.....#","#.....#","#.....#","#.....#","#.....#","#..#..#","#.#.#.#","##...##","#.....#"],
     "Y": ["#.....#","#.....#",".#...#.","..#.#..","...#...","...#...","...#...","...#...","...#..."]
   },
   glyphsBold: {
@@ -5593,6 +6959,7 @@ const DATA = {
     "G": [".#####.","#######","##.....","##.....","##.####","##...##","##...##","#######",".#####."],
     "H": ["##...##","##...##","##...##","##...##","#######","#######","##...##","##...##","##...##"],
     "I": [".#####.",".#####.","..###..","..###..","..###..","..###..","..###..",".#####.",".#####."],
+    "K": ["##...##","##..##.","##.##..","####...","####...","##.##..","##..##.","##...##","##...##"],
     "L": ["##.....","##.....","##.....","##.....","##.....","##.....","##.....","#######","#######"],
     "M": ["##...##","###.###","#######","##.#.##","##...##","##...##","##...##","##...##","##...##"],
     "N": ["##...##","###..##","####.##","#######","##.####","##..###","##...##","##...##","##...##"],
@@ -5602,6 +6969,8 @@ const DATA = {
     "R": ["######.","#######","##...##","##...##","#######","##.##..","##..##.","##...##","##...##"],
     "S": [".#####.","#######","##.....",".#####.","..#####",".....##","##...##","#######",".#####."],
     "T": ["#######","#######","..###..","..###..","..###..","..###..","..###..","..###..","..###.."],
+    "U": ["##...##","##...##","##...##","##...##","##...##","##...##","##...##","#######",".#####."],
+    "W": ["##...##","##...##","##...##","##...##","##...##","##.#.##","#######","###.###","##...##"],
     "Y": ["##...##","##...##",".##.##.","..###..","..###..","..###..","..###..","..###..","..###.."]
   },
   tracks: [
@@ -6065,7 +7434,7 @@ const DATA = {
     {
       num: "01",
       track: "reading",
-      title: "Reading & SAT R&W",
+      title: "Reading",
       route: "app/reading",
       subtitle: "IELTS · NEC · Digital SAT · Olympic 30/4",
       items: [
@@ -6093,7 +7462,7 @@ const DATA = {
     {
       num: "03",
       track: "writing",
-      title: "Writing & Transforms",
+      title: "Writing",
       route: "app/writing",
       subtitle: "IELTS · NEC (60 pts) · HSG · 30/4 (No SAT Essay)",
       items: [
@@ -6474,36 +7843,6 @@ const DATA = {
       portrait: { pal: ["#A98BF7", "#2370E8", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("question-palette") }
     },
     {
-      id: "sectioned-audio",
-      name: "Sectioned Audio Player",
-      role: "app/listening · Parts 1–4",
-      org: "Listening Workspace",
-      city: "30 min audio",
-      track: "listening",
-      bio: "Delivers structured four-section IELTS Listening playback aligned with form, note, table, and multiple-choice questions, preserving exam pacing during attempts and unlocking replay in solution review.",
-      portrait: { pal: ["#2BA676", "#2370E8", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("sectioned-audio") }
-    },
-    {
-      id: "writing-studio",
-      name: "Writing Task Studio",
-      role: "app/writing · Tasks 1 & 2",
-      org: "Writing Workspace",
-      city: "150 & 250+ words",
-      track: "writing",
-      bio: "Combines Academic Task 1 visual and data-table prompts with Task 2 essay composition, real-time word-count tracking, countdown pacing, and structured submission into the scoring pipeline.",
-      portrait: { pal: ["#F1E58A", "#FF5A5A", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("writing-studio") }
-    },
-    {
-      id: "rubric-scorer",
-      name: "Rubric Band Scorer",
-      role: "app/writing · AI & Rubric Feedback",
-      org: "Scoring Engine",
-      city: "Band 0.0–9.0",
-      track: "writing",
-      bio: "Evaluates submitted Task 1 and Task 2 scripts against the four official IELTS criteria—Task Achievement/Response, Coherence & Cohesion, Lexical Resource, and Grammatical Range—with concrete revision notes.",
-      portrait: { pal: ["#22C98A", "#2370E8", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("rubric-scorer") }
-    },
-    {
       id: "vrm-examiner",
       name: "3D VRM Examiner",
       role: "app/speaking · AIRI-Inspired Avatar",
@@ -6514,16 +7853,6 @@ const DATA = {
       portrait: { pal: ["#FF5A5A", "#A98BF7", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("vrm-examiner") }
     },
     {
-      id: "speech-fallback",
-      name: "Voice & Text Fallback",
-      role: "app/speaking · STT / TTS Pipeline",
-      org: "Speaking Workspace",
-      city: "Resilient I/O",
-      track: "speaking",
-      bio: "Pairs browser speech-to-text and text-to-speech with live synced captions, automatically stepping down to text and scripted exam flows whenever microphones, speakers, or AI providers are unavailable.",
-      portrait: { pal: ["#2370E8", "#F1E58A", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("speech-fallback") }
-    },
-    {
       id: "readiness-tracker",
       name: "Readiness Dashboard",
       role: "app/progress & app/results",
@@ -6532,37 +7861,27 @@ const DATA = {
       track: "listening",
       bio: "Tracks band-goal targets, exam-date countdowns, weekly activity stats, adaptive study plans, and cross-skill attempt histories so learners always see which skill moves their overall band next.",
       portrait: { pal: ["#A98BF7", "#FF5A5A", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("readiness-tracker") }
-    },
-    {
-      id: "admin-bank",
-      name: "Test Bank Admin",
-      role: "app/admin · Content & Ingest",
-      org: "Library Management",
-      city: "Cambridge-style",
-      track: "writing",
-      bio: "Provides an admin dashboard and extraction scripts for ingesting Cambridge-style reading passages, listening sections, writing visuals, and speaking cue cards into a clean, versioned practice library.",
-      portrait: { pal: ["#F1E58A", "#2370E8", "#0A0A0A", "#FFFFFF"], rows: buildModulePixelGrid("admin-bank") }
     }
   ],
   sessions: [
     { id: "f01", day: "d1", start: "10:00", end: "10:45", room: "reading", type: "Question Type", track: "reading", speakers: ["split-pane-reader", "highlighter-crossout"], title: "True / False / Not Given & YNNG", abstract: "Rehearse the highest-error IELTS Reading distinction in split-pane view. Highlight evidence spans in multiple colors, compare writer claims against passage facts, and inspect anchored justifications in solution mode." },
     { id: "f02", day: "d1", start: "11:00", end: "11:45", room: "reading", type: "Question Type", track: "reading", speakers: ["split-pane-reader", "question-palette"], title: "Matching Headings & Information", abstract: "Jump rapidly between paragraphs and heading lists with keyboard shortcuts, cross out used headings, and flag ambiguous paragraphs in the 40-question palette before submitting under the 60-minute clock." },
-    { id: "f03", day: "d1", start: "11:00", end: "12:15", room: "listening", type: "Exam Task", track: "listening", speakers: ["sectioned-audio"], title: "Sectioned Listening Parts 1–4", abstract: "Complete everyday dialogues (Part 1), monologues (Part 2), academic discussions (Part 3), and lectures (Part 4) using sectioned audio controls synced to realistic exam timing." },
+    { id: "f03", day: "d1", start: "11:00", end: "12:15", room: "listening", type: "Exam Task", track: "listening", speakers: [], title: "Sectioned Listening Parts 1–4", abstract: "Complete everyday dialogues (Part 1), monologues (Part 2), academic discussions (Part 3), and lectures (Part 4) using sectioned audio controls synced to realistic exam timing." },
     { id: "f04", day: "d1", start: "13:30", end: "14:15", room: "reading", type: "Question Type", track: "reading", speakers: ["highlighter-crossout", "question-palette"], title: "MC Single/Multi & Completion Drills", abstract: "Practice single- and multi-select multiple choice with option cross-out elimination alongside Summary, Note, Table, and Sentence Completion with exact word-limit checks." },
-    { id: "f05", day: "d1", start: "14:30", end: "15:15", room: "writing", type: "Exam Task", track: "writing", speakers: ["writing-studio"], title: "Writing Task 1: Visual & Data Tables", abstract: "Interpret charts, process diagrams, and structured data tables in a side-by-side editor with a live 150-word floor indicator and 20-minute pacing timer." },
-    { id: "f06", day: "d1", start: "14:30", end: "16:00", room: "speaking", type: "Exam Task", track: "speaking", speakers: ["vrm-examiner", "speech-fallback"], title: "Voice-Led Speaking Parts 1, 2 & 3", abstract: "Run a complete 11–14 minute Speaking test with the AIRI-inspired 3D VRM / 2D fallback examiner: Part 1 intro questions, Part 2 1-minute prep + 2-minute timed long turn, and Part 3 abstract discussion." },
+    { id: "f05", day: "d1", start: "14:30", end: "15:15", room: "writing", type: "Exam Task", track: "writing", speakers: [], title: "Writing Task 1: Visual & Data Tables", abstract: "Interpret charts, process diagrams, and structured data tables in a side-by-side editor with a live 150-word floor indicator and 20-minute pacing timer." },
+    { id: "f06", day: "d1", start: "14:30", end: "16:00", room: "speaking", type: "Exam Task", track: "speaking", speakers: ["vrm-examiner"], title: "Voice-Led Speaking Parts 1, 2 & 3", abstract: "Run a complete 11–14 minute Speaking test with the AIRI-inspired 3D VRM / 2D fallback examiner: Part 1 intro questions, Part 2 1-minute prep + 2-minute timed long turn, and Part 3 abstract discussion." },
     { id: "f07", day: "d2", start: "10:00", end: "10:45", room: "reading", type: "Feedback Engine", track: "reading", speakers: ["split-pane-reader", "question-palette"], title: "Reading Solution Mode & Evidence Pins", abstract: "After submitting a timed passage, toggle solution mode to compare your answers against official keys, inspect marked-for-review flags, and locate exact proof sentences inside the passage." },
-    { id: "f08", day: "d2", start: "10:00", end: "11:15", room: "listening", type: "Question Type", track: "listening", speakers: ["sectioned-audio"], title: "Listening Completion & Choice Review", abstract: "Audit spelling, plural forms, and word-limit traps across Listening completion and multiple-choice items with instant section-by-section audio scrub and transcript verification." },
-    { id: "f09", day: "d2", start: "11:30", end: "12:15", room: "writing", type: "Exam Task", track: "writing", speakers: ["writing-studio", "rubric-scorer"], title: "Writing Task 2 Essay & Word Tracking", abstract: "Draft 250+ word opinion, discussion, and problem-solution essays under 40-minute exam constraints with live word count, paragraph structure checks, and instant submission." },
-    { id: "f10", day: "d2", start: "13:30", end: "14:15", room: "writing", type: "Feedback Engine", track: "writing", speakers: ["rubric-scorer"], title: "AI & Rubric Writing Band Scoring", abstract: "Receive Band 0.0–9.0 sub-scores across Task Achievement, Coherence & Cohesion, Lexical Resource, and Grammar, paired with sentence-level actionable feedback." },
-    { id: "f11", day: "d2", start: "13:30", end: "15:00", room: "speaking", type: "Feedback Engine", track: "speaking", speakers: ["vrm-examiner", "speech-fallback"], title: "Lip-Sync, Captions, STT & TTS Engine", abstract: "Inspect how the Speaking player coordinates speech-to-text transcripts, text-to-speech examiner prompts, live captions, and VRM facial lip-sync cues for realistic conversational cadence." },
-    { id: "f12", day: "d2", start: "15:15", end: "16:00", room: "speaking", type: "Feedback Engine", track: "speaking", speakers: ["speech-fallback"], title: "Graceful Text & Scripted Fallback Flow", abstract: "No microphone, restricted browser audio, or offline AI provider? ieafl automatically degrades Speaking sessions to interactive text and scripted exam turns so practice never stalls." },
+    { id: "f08", day: "d2", start: "10:00", end: "11:15", room: "listening", type: "Question Type", track: "listening", speakers: [], title: "Listening Completion & Choice Review", abstract: "Audit spelling, plural forms, and word-limit traps across Listening completion and multiple-choice items with instant section-by-section audio scrub and transcript verification." },
+    { id: "f09", day: "d2", start: "11:30", end: "12:15", room: "writing", type: "Exam Task", track: "writing", speakers: [], title: "Writing Task 2 Essay & Word Tracking", abstract: "Draft 250+ word opinion, discussion, and problem-solution essays under 40-minute exam constraints with live word count, paragraph structure checks, and instant submission." },
+    { id: "f10", day: "d2", start: "13:30", end: "14:15", room: "writing", type: "Feedback Engine", track: "writing", speakers: [], title: "AI & Rubric Writing Band Scoring", abstract: "Receive Band 0.0–9.0 sub-scores across Task Achievement, Coherence & Cohesion, Lexical Resource, and Grammar, paired with sentence-level actionable feedback." },
+    { id: "f11", day: "d2", start: "13:30", end: "15:00", room: "speaking", type: "Feedback Engine", track: "speaking", speakers: ["vrm-examiner"], title: "Lip-Sync, Captions, STT & TTS Engine", abstract: "Inspect how the Speaking player coordinates speech-to-text transcripts, text-to-speech examiner prompts, live captions, and VRM facial lip-sync cues for realistic conversational cadence." },
+    { id: "f12", day: "d2", start: "15:15", end: "16:00", room: "speaking", type: "Feedback Engine", track: "speaking", speakers: [], title: "Graceful Text & Scripted Fallback Flow", abstract: "No microphone, restricted browser audio, or offline AI provider? ieafl automatically degrades Speaking sessions to interactive text and scripted exam turns so practice never stalls." },
     { id: "f13", day: "d3", start: "10:00", end: "10:45", room: "progress", type: "Feedback Engine", track: "listening", speakers: ["readiness-tracker"], title: "Band-Goal & Exam-Date Targets", abstract: "Configure your target overall band, per-skill minimum scores, and booked exam date in app/progress to calibrate daily study targets and readiness milestones." },
     { id: "f14", day: "d3", start: "10:00", end: "11:15", room: "reading", type: "Question Type", track: "reading", speakers: ["question-palette", "highlighter-crossout"], title: "Keyboard Shortcuts & Exam Pacing", abstract: "Master keyboard-driven question stepping, highlight color hotkeys, option cross-out toggles, and mark-for-review shortcuts to save precious minutes on Passage 3." },
     { id: "f15", day: "d3", start: "11:30", end: "12:15", room: "progress", type: "Feedback Engine", track: "speaking", speakers: ["readiness-tracker"], title: "Cross-Skill Attempt History (app/results)", abstract: "Review every completed Reading, Listening, Writing, and Speaking attempt in one unified ledger—reopening past scripts, audio keys, and band trajectories anytime." },
-    { id: "f16", day: "d3", start: "13:30", end: "14:15", room: "progress", type: "Exam Task", track: "listening", speakers: ["readiness-tracker", "sectioned-audio"], title: "Activity Stats & Adaptive Study Plan", abstract: "Turn attempt accuracy and time-on-task data into a weekly rehearsal schedule balancing weak question types with full-length computer-delivered simulations." },
-    { id: "f17", day: "d3", start: "13:30", end: "15:00", room: "admin", type: "Admin Tool", track: "writing", speakers: ["admin-bank"], title: "Cambridge-Style Test Bank Ingestion", abstract: "Use app/admin extraction scripts to parse, normalize, and verify Cambridge-style Reading passages, Listening sections, Writing visuals, and answer keys." },
-    { id: "f18", day: "d3", start: "15:15", end: "16:15", room: "admin", type: "Admin Tool", track: "speaking", speakers: ["admin-bank", "vrm-examiner"], title: "Library Management & Cue-Card Authoring", abstract: "Organize practice collections, tag IELTS question types, manage Speaking Part 2 cue cards and follow-up prompts, and publish verified exam sets to learners." }
+    { id: "f16", day: "d3", start: "13:30", end: "14:15", room: "progress", type: "Exam Task", track: "listening", speakers: ["readiness-tracker"], title: "Activity Stats & Adaptive Study Plan", abstract: "Turn attempt accuracy and time-on-task data into a weekly rehearsal schedule balancing weak question types with full-length computer-delivered simulations." },
+    { id: "f17", day: "d3", start: "13:30", end: "15:00", room: "admin", type: "Admin Tool", track: "writing", speakers: [], title: "Cambridge-Style Test Bank Ingestion", abstract: "Use app/admin extraction scripts to parse, normalize, and verify Cambridge-style Reading passages, Listening sections, Writing visuals, and answer keys." },
+    { id: "f18", day: "d3", start: "15:15", end: "16:15", room: "admin", type: "Admin Tool", track: "speaking", speakers: ["vrm-examiner"], title: "Library Management & Cue-Card Authoring", abstract: "Organize practice collections, tag IELTS question types, manage Speaking Part 2 cue cards and follow-up prompts, and publish verified exam sets to learners." }
   ],
   breaks: [
     { day: "d1", start: "09:00", end: "10:00", room: "progress", title: "Diagnostic baseline & exam-date setup" },
@@ -6573,9 +7892,10 @@ const DATA = {
     { day: "d3", start: "12:30", end: "13:30", room: "admin", title: "Test bank schema verification" }
   ],
   tickets: [
-    { id: "three-day", name: "Self-Study Starter", price: 0, allocation: 440, sold: 318, left: 122, includes: "Full Reading & Listening players, highlighter, cross-out, shortcuts, solution mode, and app/progress dashboard", color: "#2370E8" },
-    { id: "day", name: "Exam-Ready Pro", price: 19, allocation: 120, sold: 104, left: 16, includes: "Unlimited Writing AI/rubric band scoring, 3D VRM voice-led Speaking examiner, STT/TTS, and full attempt history", color: "#D873B3" },
-    { id: "community", name: "School & Admin Bank", price: 49, allocation: 80, sold: 66, left: 14, includes: "Everything in Pro plus app/admin test-bank ingestion scripts, library management, and cohort readiness tracking", color: "#2BA676" }
+    { id: "cambridge-ielts", name: "IELTS & Cambridge Past Papers", price: 0, allocation: 240, sold: 240, left: 0, includes: "Full Cambridge 10–20 Reading & Listening papers, Academic/GT Writing prompts, and Speaking sets", color: "#2370E8" },
+    { id: "nec-hsg-304", name: "NEC, HSG & Olympic 30/4 Past Papers", price: 0, allocation: 180, sold: 180, left: 0, includes: "Official National English Competition (HSGQG), provincial HSG, and Olympic 30/4 past papers with full keys", color: "#2BA676" },
+    { id: "digital-sat", name: "Digital SAT Full Tests & Modules", price: 0, allocation: 120, sold: 120, left: 0, includes: "Adaptive Reading & Writing and Math modules with built-in Desmos calculator", color: "#FFFFFF" },
+    { id: "mock-suites", name: "Timed Mock Suites & Prompt Sets", price: 0, allocation: 100, sold: 100, left: 0, includes: "Full-length mock exams, key-word transformations, and examiner-led speaking sets", color: "#0A0A0A" }
   ],
   faq: [
     { q: "How closely does ieafl match the real computer-delivered IELTS exam?", a: "Every practice player mirrors real computer-delivered constraints: split-pane Reading with a 60-minute timer, multi-color highlighting, option cross-outs, and a 40-question mark-for-review palette; sectioned 4-part Listening audio; timed Writing Tasks 1 & 2 with live word counts; and Parts 1–3 Speaking with prep and timed long-turn states." },
@@ -6616,7 +7936,7 @@ const DATA = {
     siteTitleSuffix: " — ieafl",
     homeTitle: "ieafl — Multi-Exam English & SAT Practice Platform (IELTS, NEC, SAT, HSG, Olympic 30/4)",
     heroH1: "IEAFL, a multi-exam practice platform for IELTS, NEC (HSGQG Tiếng Anh), Digital SAT, HSG Tiếng Anh, and Olympic 30/4 Tiếng Anh HCM.",
-    heroAddress: ["IEAFL", "IELTS · NEC · Digital SAT", "HSG · Olympic 30/4 HCM"],
+    heroAddress: ["IEAFL"],
     heroDate: "5 EXAMS · BAND 9 · SAT 1600 · NEC 20",
     heroTimes: ["IELTS / NEC / HSG", "SAT R&W + MATH / 30/4"],
     heroCycle: [
@@ -6627,7 +7947,7 @@ const DATA = {
       { desktop: "HSG", mobile: ["H", "SG"], caption: "(HSG Tỉnh/TP & Olympic 30/4 HCM — Lexico-Grammar, Cloze & Transformations)" }
     ],
     heroSplit: [
-      { left: "", right: "Not just IELTS — built for [[pink:5 flagship exams]] under [[ink:real exam clocks]]," },
+      { left: "", right: "Built for [[pink:5 flagship exams]] under [[ink:real exam clocks]]," },
       { left: "[[green:IELTS · NEC (HSGQG) · Digital SAT]]", right: "plus [[lavender:HSG Tiếng Anh & Olympic 30/4 HCM]]" },
       { left: "IEAFL", right: "" },
       { left: "[[blue:SAT Math & adaptive R&W]], split-pane Reading,", right: "[[coral:Lexico-Grammar, Open Cloze]] & [[green:3D/2D Voice Examiner]]" },
@@ -6635,12 +7955,12 @@ const DATA = {
     ],
     heroFinal: "built for national & global peaks.",
     aboutLead: "IEAFL is a multi-exam self-study platform built for ambitious learners preparing for IELTS, NEC (HSGQG Tiếng Anh), Digital SAT, HSG Tiếng Anh, and Olympic 30/4 Tiếng Anh HCM.",
-    aboutP1: "Every exam gets its authentic structure instead of a one-size-fits-all template: IELTS and NEC (plus Gifted Round 2) include timed Speaking oral exams; Olympic 30/4 drops Speaking to go deep on C2 Lexico-Grammar, Word Formation, Open Cloze, and Sentence Transformation; and Digital SAT drops Writing essays & Speaking to pair adaptive Reading & Writing with a dedicated Math + Desmos module.",
-    aboutP2: "Behind the timed players, your Google-synced Profile forecasts which Band (and SAT / NEC equivalent) you are on track to hit this month, while app/progress, app/results, and app/admin close the loop from custom bank ingestion to exam-day mastery.",
+    aboutP1: "Each exam in the workspace follows its own real-world format and timing. Whether you are preparing for university admissions, English proficiency, or national academic competitions, you practice the exact reading, listening, writing, speaking, and math tasks you will face on test day.",
+    aboutP2: "After every practice session, you get clear feedback on what went right and where to improve. Sign in with Google to save your progress over time, review past answers, and see a realistic monthly forecast of the score you are on track to reach.",
     tracksLead: "Exam architecture across 5 flagship tests — see which skills, Speaking rounds, and SAT Math modules each exam requires.",
     daysLead: "Multi-exam practice library ready across Cambridge IELTS 20–16, NEC (HSGQG), Digital SAT, HSG Tỉnh/TP, and Olympic 30/4 HCM.",
-    speakersLead: "Ten focused engines inside IEAFL — built for realistic exam mechanics, clean feedback, and zero distractions.",
-    posterLeftHead: ["IEAFL", "5 EXAMS", "IELTS · NEC", "SAT · HSG", "«Olympic 30/4»"],
+    speakersLead: "Five standout engines inside IEAFL — built for realistic exam mechanics, clean feedback, and zero distractions.",
+    posterLeftHead: ["IEAFL"],
     posterRightHead: [
       { icon: "reading", color: "#D873B3", label: "Reading & SAT R&W", text: "split-pane, highlights, Open Cloze & Word Forms" },
       { icon: "listening", color: "#2BA676", label: "Listening", text: "IELTS (×1), NEC (×2) & HSG sectioned audio review" },
@@ -6650,8 +7970,8 @@ const DATA = {
     ],
     scheduleTitle: "Three stages, five exams.",
     scheduleLead: "Follow the interactive 12-week progression roadmap to inspect milestone skill-building steps across IELTS, NEC, SAT, HSG, and Olympic 30/4, then export as an .ics calendar.",
-    speakersTitle: "Ten engines, five exams.",
-    speakersLeadPage: "Hover any module emblem to swap its palette. Open a module to inspect its pixel resolution and supported exam formats.",
+    speakersTitle: "Five engines, five exams.",
+    speakersLeadPage: "Hover any module emblem to swap its palette. Open a module to inspect its role across your exam workspace.",
     talksTitle: "Official Multi-Exam Formats.",
     talksLead: "Authentic structure, section timing, module matrix, and official task types across IELTS, NEC (HSGQG Tiếng Anh), Digital SAT (R&W + Math), HSG Tiếng Anh, and Olympic 30/4 Tiếng Anh HCM.",
     venueTitle: "Workspace Map",
@@ -6666,8 +7986,8 @@ const DATA = {
     ],
     badgeTitle: "Make a Goal Card",
     badgeLead: "Draw a 16 × 16 study emblem, add your name and target score (Band 8.5, SAT 1550, or NEC Prize), and download a printable SVG card.",
-    colophon: "IEAFL multi-exam practice platform. Set in Inter Tight and the custom 7×9 bitmap grid, drawn as crisp rectangles in code. Covers IELTS, NEC (HSGQG), Digital SAT, HSG Tiếng Anh, and Olympic 30/4 HCM.",
-    honesty: "IEAFL is a free self-study practice platform for IELTS, NEC, Digital SAT, HSG Tiếng Anh, and Olympic 30/4 with Google Sign-In cloud sync.",
+    colophon: "IEAFL is a focused self-study platform for IELTS, NEC (HSGQG), Digital SAT, HSG Tiếng Anh, and Olympic 30/4 HCM — built to bring timed practice, clear feedback, and monthly score tracking into one place.",
+    honesty: "a buitanthanh.uk production",
     version: "© 2026 IEAFL · Multi-Exam English & SAT Platform",
     countdownOver: "Target exam window reached. Ready for test day."
   }
@@ -6780,7 +8100,6 @@ const APP = (() => {
   const sessionsByTrack = id => DATA.sessions.filter(s => s.track === id);
   const sessionsByDay = id => DATA.sessions.filter(s => s.day === id);
   const sessionsBySpeaker = id => DATA.sessions.filter(s => s.speakers.includes(id));
-  const examFormatById = id => DATA.examFormats.find(f => f.id === id);
   const examFormatsByTrack = id => DATA.examFormats.filter(f => f.track === id);
 
   // Default badge grid (craft heart at rows 4..12, cols 3..11 in coral '7')
@@ -6838,7 +8157,6 @@ const APP = (() => {
       storageGet("ieafl.filters", {})
     ),
     speakersFilter: { tracks: [], sort: "az" },
-    talksFilter: { query: "", types: [], tracks: [], sortCol: "id", sortDir: "asc", openId: null },
     selectedRoom: "reading",
     ticketQty: { "three-day": 0, day: 0, community: 0 },
     ticketDay: "",
@@ -6943,12 +8261,33 @@ const APP = (() => {
     document.documentElement.classList.add("motion-on");
   }
 
+  function inlinePixelText(text, color) {
+    const label = String(text || "");
+    return `<span class="brand-inline" aria-label="${esc(label)}">${svgBitmapText(label.toUpperCase(), 2, color || "currentColor", { className: "inline-logo-svg", ariaHidden: true })}</span>`;
+  }
+
+  function inlinePixelLink(text, href, color) {
+    const label = String(text || "");
+    return `<a class="brand-inline u-anim" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}">${svgBitmapText(label.toUpperCase(), 2, color || "currentColor", { className: "inline-logo-svg", ariaHidden: true })}</a>`;
+  }
+
   function inlineBrandLogo(color) {
-    return `<span class="brand-inline" aria-label="${esc(DATA.meta.name)}">${svgBitmapText(DATA.meta.name, 2, color || "currentColor", { className: "inline-logo-svg", ariaHidden: true })}</span>`;
+    return inlinePixelText(DATA.meta.name, color);
+  }
+
+  function renderHeroTaglineSvg(phrase) {
+    const text = String(phrase || "A BETTER WAY TO LEARN").toUpperCase();
+    const match = /^(.*?)(\bLEARN\b)(.*)$/.exec(text);
+    if (!match) {
+      return `<span class="brand-inline hero-tagline-badge">${esc(text)}</span>`;
+    }
+    return `<span class="brand-inline hero-tagline-badge">${esc(match[1])}<span class="hero-tagline-learn">${esc(match[2])}</span>${esc(match[3])}</span>`;
   }
 
   function renderBrandHtml(text) {
-    return esc(text).replace(/\b(?:ieafl|IEAFL|eaifl|EAIFL)\b/g, () => inlineBrandLogo());
+    return esc(text)
+      .replace(/\b(?:ieafl|IEAFL|eaifl|EAIFL)\b/g, () => inlineBrandLogo())
+      .replace(/\bbuitanthanh\.uk\b/gi, match => inlinePixelLink(match.toLowerCase(), "https://buitanthanh.uk"));
   }
 
   function renderHeroHighlighted(text) {
@@ -6958,48 +8297,6 @@ const APP = (() => {
     });
     out = out.replace(/\b(?:ieafl|IEAFL|eaifl|EAIFL)\b/g, () => inlineBrandLogo());
     return out;
-  }
-
-  function renderExamMatrixHtml() {
-    const cellBadge = (val, kind) => {
-      if (!val || val.startsWith("—")) return `<span class="matrix-badge matrix-badge-no">${esc(val || "—")}</span>`;
-      if (kind === "math") return `<span class="matrix-badge matrix-badge-math">${esc(val)}</span>`;
-      if (kind === "special") return `<span class="matrix-badge matrix-badge-special">${esc(val)}</span>`;
-      return `<span class="matrix-badge matrix-badge-yes">${esc(val)}</span>`;
-    };
-    return `
-      <div class="exam-matrix-wrap">
-        <table class="exam-matrix-table">
-          <thead>
-            <tr>
-              <th class="t-micro">Exam</th>
-              <th class="t-micro">Reading / R&amp;W</th>
-              <th class="t-micro">Listening</th>
-              <th class="t-micro">Writing / Rewrite</th>
-              <th class="t-micro">Speaking</th>
-              <th class="t-micro">Math</th>
-              <th class="t-micro">Lexico-Grammar</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${DATA.exams.map(ex => `
-              <tr>
-                <td>
-                  <strong class="t-small">${esc(ex.short)}</strong>
-                  <div class="t-micro" style="opacity:0.78;">${esc(ex.scale)} · ${esc(ex.timing)}</div>
-                </td>
-                <td>${cellBadge(ex.matrix.reading, "yes")}</td>
-                <td>${cellBadge(ex.matrix.listening, "yes")}</td>
-                <td>${cellBadge(ex.matrix.writing, ex.id === "sat" ? "no" : "yes")}</td>
-                <td>${cellBadge(ex.matrix.speaking, ex.id === "nec" || ex.id === "hsg" ? "special" : ex.id === "ielts" ? "yes" : "no")}</td>
-                <td>${cellBadge(ex.matrix.math, "math")}</td>
-                <td>${cellBadge(ex.matrix.lexico, "special")}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </div>
-    `;
   }
 
   // Bitmap glyph helpers
@@ -7014,7 +8311,7 @@ const APP = (() => {
       let colOffset = 0;
       for (let i = 0; i < str.length; i++) {
         const ch = str[i];
-        const g = set[ch] || set[" "];
+        const g = set[ch] || set[ch.toUpperCase()] || set[" "];
         const w = g[0].length;
         for (let r = 0; r < 9; r++) {
           for (let c = 0; c < w; c++) {
@@ -7442,14 +8739,6 @@ const APP = (() => {
       </div>
       <div class="grid footer-cols">
         <div class="footer-block">
-          <p class="t-micro footer-block-head">(Routes)</p>
-          <p class="t-small">${renderBrandHtml(DATA.meta.venue.name)}<br>${esc(DATA.meta.venue.street)}<br>${esc(DATA.meta.venue.city)}<br>${esc(DATA.meta.venue.country)}</p>
-        </div>
-        <div class="footer-block">
-          <p class="t-micro footer-block-head">(Supported Exams)</p>
-          <p class="t-small">IELTS · NEC (HSGQG)<br>Digital SAT · HSG · Olympic 30/4</p>
-        </div>
-        <div class="footer-block">
           <p class="t-micro footer-block-head">(Pages)</p>
           <ul class="footer-nav-list">
             ${DATA.nav.map(n => `<li><a class="btn-text t-small u-anim" href="${esc(n.href)}">(${esc(n.label)})</a></li>`).join("")}
@@ -7462,7 +8751,6 @@ const APP = (() => {
       </div>
       <div class="grid footer-bottom">
         <p class="footer-honesty t-small">${renderBrandHtml(DATA.copy.honesty)}</p>
-        <p class="footer-ver t-micro">${renderBrandHtml(DATA.copy.version)}</p>
       </div>
       <svg class="footer-staircase" viewBox="0 0 ${stairCells} 1" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${stairRects}</svg>
     `;
@@ -7897,12 +9185,13 @@ const APP = (() => {
     };
   }
 
-  // Capacity Grid Component (L8 & Passes)
+  // Exam & Past-Paper Archive Grid (L8 & Passes)
   function buildCapacityGrid(container, opts) {
     const o = opts || {};
-    const three = DATA.tickets[0];
-    const day = DATA.tickets[1];
-    const comm = DATA.tickets[2];
+    const ielts = DATA.tickets[0];
+    const nec = DATA.tickets[1];
+    const sat = DATA.tickets[2];
+    const mocks = DATA.tickets[3] || { sold: 0, color: DATA.tokens.ink };
     const total = DATA.meta.capacity;
     const isMobile = window.innerWidth < 768;
     const cols = isMobile ? 20 : 40;
@@ -7913,29 +9202,39 @@ const APP = (() => {
     const vbW = cols * step - gap;
     const vbH = rows * step - gap;
 
+    const c1 = ielts.sold;
+    const c2 = c1 + nec.sold;
+    const c3 = c2 + sat.sold;
+    const c4 = c3 + mocks.sold;
+
     const cellsMeta = [];
     for (let i = 0; i < total; i++) {
       let tier = "open";
       let color = DATA.tokens.sodium;
-      let label = `Item ${i + 1} of ${total} · open custom bank slot`;
-      if (i < three.sold) {
-        tier = "three-day";
-        color = three.color;
-        label = `Item ${i + 1} of ${total} · Reading & Listening bank, built-in`;
-      } else if (i < three.sold + day.sold) {
-        tier = "day";
-        color = day.color;
-        label = `Item ${i + 1} of ${total} · Writing Task 1 & 2 prompt, built-in`;
-      } else if (i < three.sold + day.sold + comm.sold) {
-        tier = "community";
-        color = comm.color;
-        label = `Item ${i + 1} of ${total} · Speaking Parts 1–3 bank, built-in`;
+      let stroke = "";
+      let label = `Paper ${i + 1} of ${total} · Exam archive slot`;
+      if (i < c1) {
+        tier = ielts.id;
+        color = ielts.color;
+        label = `Paper ${i + 1} of ${total} · IELTS & Cambridge Past Paper (Cam 10–20 / Mock)`;
+      } else if (i < c2) {
+        tier = nec.id;
+        color = nec.color;
+        label = `Paper ${i + 1} of ${total} · NEC (HSGQG), HSG & Olympic 30/4 Past Paper`;
+      } else if (i < c3) {
+        tier = sat.id;
+        color = sat.color;
+        stroke = DATA.tokens.ink;
+        label = `Paper ${i + 1} of ${total} · Digital SAT Full Test & Adaptive Module`;
+      } else if (i < c4) {
+        tier = mocks.id;
+        color = mocks.color;
+        label = `Paper ${i + 1} of ${total} · Full Timed Mock Exam & Transformation Set`;
       }
-      cellsMeta.push({ idx: i, tier, color, label });
+      cellsMeta.push({ idx: i, tier, color, stroke, label });
     }
 
-    const soldTotal = three.sold + day.sold + comm.sold;
-    const openTotal = total - soldTotal;
+    const soldTotal = Math.min(total, c4);
 
     let rects = "";
     for (let i = 0; i < total; i++) {
@@ -7943,25 +9242,19 @@ const APP = (() => {
       const r = Math.floor(i / cols);
       const x = c * step;
       const y = r * step;
-      const m = cellsMeta[i];
-      if (m.tier === "open") {
-        rects += `<rect data-ci="${i}" x="${x + 0.5}" y="${y + 0.5}" width="${cell - 1}" height="${cell - 1}" fill="${DATA.tokens.sodium}" stroke="${DATA.tokens.ink}" stroke-width="1"/>`;
-      } else {
-        rects += `<rect data-ci="${i}" x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${DATA.tokens.sodium}" stroke="${DATA.tokens.ink}" stroke-width="1"/>`;
-      }
+      rects += `<rect data-ci="${i}" x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${DATA.tokens.sodium}" stroke="${DATA.tokens.ink}" stroke-width="1"/>`;
     }
 
     container.innerHTML = `
       <figure class="capacity-fig">
-        <div class="capacity-svg-wrap" tabindex="0" role="img" aria-label="Practice bank grid: ${soldTotal} of ${total} Cambridge-style items ready, ${openTotal} custom admin slots open. Use arrow keys to inspect cells.">
+        <div class="capacity-svg-wrap" tabindex="0" role="img" aria-label="Exam and past-paper archive grid: ${soldTotal} full exams, past papers, and timed sets ready across IELTS, NEC, SAT, HSG, and Olympic 30/4. Use arrow keys to inspect papers.">
           <svg class="capacity-svg" viewBox="0 0 ${vbW} ${vbH}" shape-rendering="crispEdges" aria-hidden="true">${rects}<rect id="cap-focus-ring" x="0" y="0" width="${cell}" height="${cell}" fill="none" stroke="${DATA.tokens.ink}" stroke-width="2" visibility="hidden"/></svg>
         </div>
-        <figcaption class="t-micro" style="margin-top:8px;">(Fig. 1 — Practice bank: ${total} cells, one per test item or custom admin slot.)</figcaption>
         <ul class="capacity-legend t-micro">
-          <li class="legend-item"><span class="legend-swatch" style="background:${three.color}"></span>Reading &amp; Listening bank, ${three.sold} built-in</li>
-          <li class="legend-item"><span class="legend-swatch" style="background:${day.color}"></span>Writing Task 1 &amp; 2 prompts, ${day.sold} built-in</li>
-          <li class="legend-item"><span class="legend-swatch" style="background:${comm.color}"></span>Speaking Parts 1–3 banks, ${comm.sold} built-in</li>
-          <li class="legend-item"><span class="legend-swatch" style="background:${DATA.tokens.sodium}"></span>Custom admin slots, ${openTotal} open</li>
+          <li class="legend-item"><span class="legend-swatch" style="background:${ielts.color}"></span>IELTS &amp; Cambridge Past Papers (Cam 10–20), ${ielts.sold} papers</li>
+          <li class="legend-item"><span class="legend-swatch" style="background:${nec.color}"></span>NEC (HSGQG), HSG &amp; Olympic 30/4 Past Papers, ${nec.sold} papers</li>
+          <li class="legend-item"><span class="legend-swatch" style="background:${sat.color}"></span>Digital SAT Full Tests &amp; Modules, ${sat.sold} exams</li>
+          <li class="legend-item"><span class="legend-swatch" style="background:${mocks.color}"></span>Timed Mock Suites &amp; Prompt Sets, ${mocks.sold} sets</li>
           ${o.withSelection ? `<li class="legend-item"><span class="legend-swatch" style="background:${DATA.tokens.ink}"></span>Selected</li>` : ""}
         </ul>
       </figure>
@@ -7984,6 +9277,10 @@ const APP = (() => {
       } else if (m.tier === "open" || i >= filledCount) {
         el.setAttribute("fill", DATA.tokens.sodium);
         el.setAttribute("stroke", DATA.tokens.ink);
+        el.setAttribute("stroke-width", "1");
+      } else if (m.stroke) {
+        el.setAttribute("fill", m.color);
+        el.setAttribute("stroke", m.stroke);
         el.setAttribute("stroke-width", "1");
       } else {
         el.setAttribute("fill", m.color);
@@ -8111,16 +9408,14 @@ const APP = (() => {
     document.title = DATA.copy.homeTitle;
     const c = DATA.copy;
     const totalSold = DATA.tickets.reduce((a, t) => a + t.sold, 0);
-    const totalLeft = DATA.tickets.reduce((a, t) => a + t.left, 0);
 
     main.innerHTML = `
       <section class="hero-sec" id="hero" data-surface="sodium" data-pager="Hero">
         <h1 class="visually-hidden">${esc(c.heroH1)}</h1>
         <div class="grid" style="padding-inline:0;">
           <div class="hero-top-address t-lead reveal-text">
-            ${c.heroAddress.map(l => `<div>${renderBrandHtml(l)}</div>`).join("")}
+            <div>${renderHeroTaglineSvg("A BETTER WAY TO LEARN")}</div>
           </div>
-          <div class="hero-top-date t-micro tnum">${esc(c.heroDate)}</div>
         </div>
 
         <figure class="hero-display-wrap">
@@ -8132,20 +9427,29 @@ const APP = (() => {
 
         <div class="grid" style="padding-inline:0;">
           <div class="hero-exam-deck" id="hero-exam-deck" aria-label="Supported exam tracks">
-            ${DATA.exams.map(ex => `
+            ${DATA.exams.map(ex => {
+              const brandHtml = ex.id === "ielts"
+                ? `<svg class="hero-exam-logo hero-exam-logo-ielts" viewBox="-110 226 756 235" role="img" aria-label="IELTS" focusable="false"><path fill="#C7002B" d="m -107.14286,238.6843 55.714289,0 0,215.92011 -55.714289,0 z"/><path fill="#C7002B" d="m -27.857143,238.6843 166.428573,0 0,43.94164 -112.307464,0 0,40.45052 112.307464,0 0,42.85715 -112.307464,0 0,44.28571 112.307464,0 0,44.38509 -166.428573,0 z"/><path fill="#C7002B" d="m 160,238.6843 55,0 0,169.53502 101.42857,0 0,46.38509 -156.42857,0 z"/><path fill="#C7002B" d="m 276.02418,238.6843 179.30208,0 0,43.94164 -62.12438,0 0,171.97847 -54.80078,0 0,-171.97847 -62.37692,0 z"/><path fill="#C7002B" d="m 555.55784,458.00124 c -38.21988,0.25254 -51.18608,-5.16102 -67.68797,-18.00844 -16.50197,-12.84739 -24.17783,-33.3233 -25.55298,-59.40751 l 52.21395,0 c 2.31797,26.84542 17.20827,37.27809 42.17471,37.12694 19.41298,-0.0586 36.83439,-4.65417 34.78264,-24.1686 -1.35483,-20.31658 -32.18579,-16.9819 -72.19948,-33.92059 -28.03794,-8.34423 -54.88688,-30.60714 -52.56642,-65.35009 3.53344,-47.22523 45.98741,-64.72341 85.84272,-64.89997 47.5546,-0.0381 83.87796,23.26445 84.51923,72.00895 l -51.39808,-0.71428 c -0.23365,-28.74343 -32.04677,-28.83522 -35.97829,-28.88819 -20.67092,-0.67715 -30.90122,10.51102 -30.40633,19.46093 0.20242,17.0217 21.11322,21.63288 41.56771,28.17713 38.42698,12.20297 83.51934,19.48345 83.76914,70.93752 -0.39589,20.50552 -6.05066,35.65668 -23.20374,49.39323 -13.24281,10.34891 -35.74183,18.09757 -65.87681,18.25297 z"/></svg>`
+                : ex.id === "sat"
+                ? `<span class="hero-exam-brand"><svg class="hero-exam-logo hero-exam-logo-sat" viewBox="146.06 36 57.06 36" role="img" aria-label="SAT" focusable="false"><path transform="matrix(1,0,0,-1,0,792)" d="M146.056 756H203.113V720H146.056Z" fill="#009ada"/><path transform="matrix(1,0,0,-1,156.3595,55.812074)" d="M0 0C.165 .095 .36 .162 .585 .204 .81 .245 1.022 .266 1.224 .266 1.424 .266 1.634 .245 1.853 .204 2.072 .162 2.264 .095 2.429 0V-.727C2.429-.928 2.492-1.138 2.616-1.357 2.74-1.575 2.926-1.777 3.174-1.96 3.423-2.143 3.73-2.294 4.096-2.412 4.463-2.53 4.888-2.589 5.373-2.589 6.094-2.589 6.627-2.462 6.969-2.208 7.312-1.953 7.484-1.62 7.484-1.206 7.484-.473 6.916 .059 5.781 .39L3.458 1.064C3.032 1.182 2.625 1.336 2.234 1.525 1.844 1.714 1.501 1.95 1.206 2.234 .91 2.518 .674 2.858 .497 3.254 .319 3.65 .23 4.126 .23 4.681 .23 5.356 .364 5.938 .63 6.429 .895 6.92 1.238 7.327 1.658 7.653 2.078 7.977 2.545 8.217 3.059 8.37 3.573 8.524 4.079 8.601 4.576 8.601 5.32 8.601 5.938 8.492 6.429 8.273 6.919 8.054 7.295 7.773 7.555 7.43V8.14C7.72 8.235 7.909 8.302 8.122 8.344 8.335 8.386 8.536 8.406 8.725 8.406 8.914 8.406 9.118 8.386 9.337 8.344 9.556 8.302 9.747 8.235 9.913 8.14V4.008C9.747 3.913 9.556 3.846 9.337 3.804 9.118 3.762 8.908 3.742 8.708 3.742 8.506 3.742 8.294 3.762 8.069 3.804 7.844 3.846 7.649 3.913 7.484 4.008V4.434C7.484 4.67 7.433 4.898 7.333 5.116 7.232 5.335 7.081 5.53 6.881 5.701 6.68 5.873 6.42 6.012 6.101 6.118 5.781 6.224 5.409 6.278 4.983 6.278 4.604 6.278 4.283 6.219 4.017 6.101 3.751 5.982 3.54 5.828 3.387 5.64 3.221 5.438 3.139 5.202 3.139 4.93 3.139 4.681 3.219 4.452 3.378 4.239 3.538 4.025 3.86 3.854 4.345 3.724L6.544 3.103C7.088 2.949 7.599 2.769 8.078 2.563 8.557 2.356 8.976 2.096 9.337 1.782 9.698 1.469 9.981 1.087 10.188 .638 10.395 .189 10.498-.361 10.498-1.01 10.498-1.708 10.359-2.306 10.082-2.802 9.804-3.299 9.437-3.706 8.982-4.025 8.527-4.345 8.016-4.579 7.448-4.726 6.881-4.874 6.313-4.947 5.746-4.947 5.025-4.947 4.354-4.832 3.733-4.602 3.112-4.372 2.648-4.049 2.341-3.635V-4.469C2.175-4.564 1.983-4.632 1.764-4.673 1.545-4.714 1.342-4.735 1.153-4.735 .963-4.735 .765-4.714 .558-4.673 .351-4.632 .165-4.564 0-4.469Z" fill="#ffffff"/><path transform="matrix(1,0,0,-1,175.8542,54.765687)" d="M0 0-1.312 4.753-2.713 0ZM-6.65-3.512-3.014 7.395H.603L4.097-3.512H5.09C5.149-3.7 5.193-3.887 5.223-4.07 5.252-4.253 5.267-4.428 5.267-4.593 5.267-4.759 5.252-4.936 5.223-5.125 5.193-5.315 5.149-5.504 5.09-5.693H-.071C-.13-5.527-.174-5.353-.204-5.169-.234-4.986-.248-4.818-.248-4.664-.248-4.51-.234-4.345-.204-4.168-.174-3.99-.13-3.819-.071-3.653H.993L.515-1.987H-3.281L-3.795-3.653H-2.713C-2.654-3.819-2.61-3.99-2.58-4.168-2.551-4.345-2.536-4.51-2.536-4.664-2.536-4.818-2.551-4.986-2.58-5.169-2.61-5.353-2.654-5.527-2.713-5.693H-7.732C-7.791-5.504-7.835-5.315-7.865-5.125-7.895-4.936-7.909-4.759-7.909-4.593-7.909-4.428-7.895-4.253-7.865-4.07-7.835-3.887-7.791-3.7-7.732-3.512Z" fill="#ffffff"/><path transform="matrix(1,0,0,-1,185.1572,58.27722)" d="M0 0V8.513H-1.933V6.437C-2.099 6.343-2.297 6.275-2.527 6.234-2.758 6.192-2.967 6.171-3.156 6.171-3.346 6.171-3.549 6.192-3.768 6.234-3.987 6.275-4.179 6.343-4.345 6.437V10.747H7.342V6.437C7.176 6.343 6.978 6.275 6.748 6.234 6.517 6.192 6.308 6.171 6.119 6.171 5.929 6.171 5.725 6.192 5.507 6.234 5.288 6.275 5.096 6.343 4.93 6.437V8.513H2.997V0H4.168C4.227-.189 4.271-.375 4.301-.558 4.33-.742 4.345-.916 4.345-1.082 4.345-1.248 4.33-1.424 4.301-1.613 4.271-1.803 4.227-1.992 4.168-2.181H-1.17C-1.23-1.992-1.274-1.803-1.303-1.613-1.333-1.424-1.347-1.248-1.347-1.082-1.347-.916-1.333-.742-1.303-.558-1.274-.375-1.23-.189-1.17 0Z" fill="#ffffff"/></svg><span class="hero-exam-brand-title">Digital</span></span>`
+                : ex.id === "nec"
+                ? `<span class="hero-exam-brand"><span class="hero-exam-wordmark-nec">NEC</span><span class="hero-exam-wordmark-sub">HSGQG</span></span>`
+                : ex.id === "hsg"
+                ? `<span class="hero-exam-brand"><span class="hero-exam-wordmark-hsg">HSG</span><span class="hero-exam-brand-title">Tiếng Anh</span></span>`
+                : `<span class="hero-exam-brand"><span class="hero-exam-wordmark-olympic">Olympic</span><span class="hero-exam-wordmark-304 tnum">30/4</span></span>`;
+              return `
               <button type="button" class="hero-exam-card" data-exam-jump="${esc(ex.id)}" style="--exam-accent:${ex.accent}">
                 <div>
                   <div class="hero-exam-card-head">
-                    <span class="t-small fw-600">${esc(ex.short)}</span>
+                    ${brandHtml}
                     <span class="hero-exam-scale tnum">${esc(ex.scale)}</span>
                   </div>
-                  <p class="t-micro" style="margin-top:6px;line-height:1.38;">${esc(ex.summary)}</p>
                 </div>
                 <div class="hero-exam-tags">
-                  ${ex.modules.map(m => `<span class="hero-exam-tag${m.active ? (m.accent ? " is-accent" : "") : " is-absent"}">${esc(m.label)}</span>`).join("")}
+                  ${ex.modules.map(m => `<span class="hero-exam-tag is-${esc(m.kind)}">${esc(m.label)}</span>`).join("")}
                 </div>
-              </button>
-            `).join("")}
+              </button>`;
+            }).join("")}
           </div>
         </div>
 
@@ -8178,32 +9482,22 @@ const APP = (() => {
         </div>
         <div class="grid stats-grid-row">
           <div class="stats-items" id="stats-items"></div>
-          <p class="visually-hidden">${DATA.exams.length} flagship exams, ${DATA.meta.rooms} workspace routes, ${DATA.speakers.length} core engines, ${DATA.examFormats.length} official exam task types, ${DATA.meta.bandMax} IELTS band ceiling</p>
+          <p class="visually-hidden">${DATA.exams.length} flagship exams, ${DATA.speakers.length} core engines, ${DATA.examFormats.length} official exam task types</p>
         </div>
         <div class="grid countdown-block">
           <div class="col-full">
-            <p class="t-micro">(Target exam date · 45-day study cycle)</p>
+            <div class="countdown-head">
+              <p class="t-micro" id="countdown-title">(Approx. NEC exam · Dec 25)</p>
+              <div class="countdown-tabs" id="countdown-tabs" role="group" aria-label="Target exam cycle">
+                <button type="button" class="chip-toggle t-micro" data-cd-target="nec" aria-pressed="true">NEC (HSGQG)</button>
+                <button type="button" class="chip-toggle t-micro" data-cd-target="olympic" aria-pressed="false">Olympic 30/4</button>
+                <button type="button" class="chip-toggle t-micro" data-cd-target="ielts" aria-pressed="false">IELTS Quý</button>
+              </div>
+            </div>
             <div id="countdown-wrap"></div>
             <p class="visually-hidden" id="countdown-sr" aria-live="off"></p>
           </div>
         </div>
-      </section>
-
-      <section class="sec" id="tracks" data-surface="ink" data-pager="5 Exams & Skills">
-        <div class="grid">
-          <p class="col-1-3 t-micro">(5 Exams · Skills)</p>
-          <h2 class="col-5-12 t-h2 t-paper reveal-text">${esc(c.tracksLead)}</h2>
-          ${renderExamMatrixHtml()}
-        </div>
-        <div class="grid tracks-grid" id="tracks-grid"></div>
-      </section>
-
-      <section class="sec" id="days" data-surface="paper" data-pager="Exercise library">
-        <div class="grid">
-          <p class="col-1-3 t-micro">(Exercise library)</p>
-          <h2 class="col-5-12 t-h2 reveal-text">${esc(c.daysLead)}</h2>
-        </div>
-        <div class="grid days-cols" id="days-cols"></div>
       </section>
 
       <section class="sec" id="speakers-preview" data-surface="sodium" data-pager="Modules">
@@ -8211,9 +9505,6 @@ const APP = (() => {
           <p class="col-1-3 t-micro">(Core modules)</p>
           <h2 class="col-5-12 t-h2 reveal-text">${renderBrandHtml(c.speakersLead)}</h2>
           <div class="col-full speakers-preview-grid" id="speakers-preview-grid"></div>
-          <div class="col-full speakers-footer-link">
-            <a class="btn-text t-micro u-anim" href="#/modules">(All modules and supported exam formats)</a>
-          </div>
         </div>
       </section>
 
@@ -8232,45 +9523,33 @@ const APP = (() => {
           </h2>
         </div>
         <div class="grid" style="margin-top:var(--s8);">
-          <p class="col-1-3 t-micro">(Hall of fame)</p>
           <p class="col-5-12 t-h2 reveal-text" aria-label="Hall of Fameeeeeeeeeee">Hall of Fam<span aria-hidden="true" style="display:inline-flex;align-items:baseline;letter-spacing:-0.02em;"><span style="font-size:1em;">e</span><span style="font-size:0.9em;">e</span><span style="font-size:0.8em;">e</span><span style="font-size:0.71em;">e</span><span style="font-size:0.62em;">e</span><span style="font-size:0.54em;">e</span><span style="font-size:0.46em;">e</span><span style="font-size:0.39em;">e</span><span style="font-size:0.32em;">e</span><span style="font-size:0.26em;">e</span><span style="font-size:0.21em;">e</span></span></p>
         </div>
         <div class="grid">
           <figure class="col-full">
             <div class="poster-wall-wrap" id="poster-wall" style="margin-top:var(--s5);"></div>
-            <figcaption class="poster-caption t-micro">(Hall of Fame — press any tile to cycle weave palettes. Create your own target-score emblem in the <a class="u-anim" href="#/badge">Goal Card Maker</a>.)</figcaption>
           </figure>
         </div>
       </section>
 
-      <section class="sec" id="passes" data-surface="sodium" data-pager="Practice bank">
+      <section class="sec" id="passes" data-surface="sodium" data-pager="Exam & paper bank">
         <div class="grid">
-          <p class="col-1-3 t-micro">(Practice bank)</p>
-          <h2 class="col-5-12 t-h2 reveal-text">${totalSold} of ${DATA.meta.capacity} multi-exam items ready across IELTS, NEC, SAT, HSG &amp; 30/4.</h2>
+          <p class="col-1-3 t-micro">(Exam &amp; past-paper archive)</p>
+          <h2 class="col-5-12 t-h2 reveal-text">${totalSold}+ full exams &amp; official past papers ready across IELTS, NEC, SAT, HSG &amp; 30/4.</h2>
           <div class="col-full" id="home-capacity-wrap"></div>
-          <p class="visually-hidden">${totalSold} of ${DATA.meta.capacity} multi-exam practice items built-in. ${totalLeft} open slots for custom admin bank ingestion.</p>
+          <p class="visually-hidden">${totalSold} full exams, Cambridge and national olympiad past papers, and timed sections built-in across IELTS, NEC, Digital SAT, HSG, and Olympic 30/4.</p>
           <div class="col-full passes-cta-row">
-            <a class="btn-primary t-small" href="#/workspace"><span>Start practicing</span></a>
-            <a class="btn-text t-small u-anim" href="#/profile">(Profile &amp; Monthly Band Forecast)</a>
-            <a class="btn-text t-small u-anim" href="#/schedule">(12-Week Study Plan)</a>
+            <a class="btn-primary t-small" href="#/workspace"><span>Browse exam &amp; paper bank</span></a>
           </div>
         </div>
       </section>
     `;
 
-    // Wire Hero exam cards -> Official Exam Format filtered to that exam
+    // Wire Hero exam cards -> Workspace Exam Catalog filtered to that exam
     main.querySelectorAll("[data-exam-jump]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const exam = DATA.exams.find(x => x.id === btn.dataset.examJump);
-        state.talksFilter.tracks = [];
-        state.talksFilter.query = "";
-        state.talksFilter.openId = null;
-        if (exam && exam.id !== "ielts") {
-          state.talksFilter.types = [exam.formatFilter];
-        } else {
-          state.talksFilter.types = [];
-        }
-        window.location.hash = "#/formats";
+        const examId = btn.dataset.examJump || "ielts";
+        window.location.hash = `#/workspace/catalog?exam=${encodeURIComponent(examId)}`;
       });
     });
 
@@ -8284,8 +9563,6 @@ const APP = (() => {
 
     initHeroCanvas();
     initStatsAndCountdown();
-    initTrackPanels();
-    initDaysSection();
     initSpeakersPreview();
     initPosterWall();
     buildCapacityGrid(document.getElementById("home-capacity-wrap"), {});
@@ -8648,10 +9925,8 @@ const APP = (() => {
     const statsWrap = document.getElementById("stats-items");
     const statsData = [
       { val: DATA.exams.length, label: "flagship exams" },
-      { val: DATA.meta.rooms, label: "workspace routes" },
       { val: DATA.speakers.length, label: "core engines" },
-      { val: DATA.examFormats.length, label: "official task types" },
-      { val: DATA.meta.bandMax, label: "IELTS band ceiling" }
+      { val: DATA.examFormats.length, label: "official task types" }
     ];
 
     statsWrap.innerHTML = statsData.map((s, idx) => `
@@ -8687,10 +9962,71 @@ const APP = (() => {
       state.routeCleanup.push(() => io.disconnect());
     }
 
-    // Countdown (45-day study cycle target)
+    // Countdown (NEC · Olympic 30/4 · next 4-month IELTS "quý" cycle)
     const cdWrap = document.getElementById("countdown-wrap");
+    const cdTitleEl = document.getElementById("countdown-title");
+    const cdTabsEl = document.getElementById("countdown-tabs");
     const srEl = document.getElementById("countdown-sr");
-    const targetMs = Date.now() + (DATA.meta.examCycleDays * 86400 + 6 * 3600 + 42 * 60 + 18) * 1000;
+
+    function buildCountdownTargets(now = new Date()) {
+      const y = now.getFullYear();
+
+      // 1. NEC (HSGQG) — held annually around Dec 25
+      let necDate = new Date(y, 11, 25, 8, 0, 0);
+      if (necDate.getTime() <= now.getTime()) {
+        necDate = new Date(y + 1, 11, 25, 8, 0, 0);
+      }
+
+      // 2. Olympic 30/4 HCM — held annually on the first Saturday of April
+      const firstSatOfApril = (yr) => {
+        const apr1 = new Date(yr, 3, 1, 8, 0, 0);
+        const offset = (6 - apr1.getDay() + 7) % 7;
+        return new Date(yr, 3, 1 + offset, 8, 0, 0);
+      };
+      let olympicDate = firstSatOfApril(y);
+      if (olympicDate.getTime() <= now.getTime()) {
+        olympicDate = firstSatOfApril(y + 1);
+      }
+
+      // 3. IELTS Speaking Forecast "Quý" — next 4-month cycle (Jan–Apr, May–Aug, Sep–Dec)
+      const m = now.getMonth();
+      let ieltsDate;
+      let ieltsCycle;
+      if (m < 4) {
+        ieltsDate = new Date(y, 4, 1, 0, 0, 0);
+        ieltsCycle = `Quý 2 (May–Aug ${y})`;
+      } else if (m < 8) {
+        ieltsDate = new Date(y, 8, 1, 0, 0, 0);
+        ieltsCycle = `Quý 3 (Sep–Dec ${y})`;
+      } else {
+        ieltsDate = new Date(y + 1, 0, 1, 0, 0, 0);
+        ieltsCycle = `Quý 1 (Jan–Apr ${y + 1})`;
+      }
+
+      const fmtShort = (dt) =>
+        dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+      return {
+        nec: {
+          label: "NEC (HSGQG)",
+          targetMs: necDate.getTime(),
+          title: `(Approx. NEC exam · ~${fmtShort(necDate)})`
+        },
+        olympic: {
+          label: "Olympic 30/4",
+          targetMs: olympicDate.getTime(),
+          title: `(Approx. Olympic 30/4 · ~${fmtShort(olympicDate)})`
+        },
+        ielts: {
+          label: "IELTS Quý",
+          targetMs: ieltsDate.getTime(),
+          title: `(Next IELTS 4-month cycle · ${ieltsCycle} · ${fmtShort(ieltsDate)})`
+        }
+      };
+    }
+
+    const countdownTargets = buildCountdownTargets();
+    let activeCdKey = "nec";
     let cdTimer = 0;
     let lastMinuteText = "";
 
@@ -8709,8 +10045,19 @@ const APP = (() => {
       return target;
     }
 
+    function syncCountdownHeader() {
+      const entry = countdownTargets[activeCdKey] || countdownTargets.nec;
+      if (cdTitleEl) cdTitleEl.textContent = entry.title;
+      if (cdTabsEl) {
+        cdTabsEl.querySelectorAll("[data-cd-target]").forEach(btn => {
+          btn.setAttribute("aria-pressed", btn.dataset.cdTarget === activeCdKey ? "true" : "false");
+        });
+      }
+    }
+
     function renderCountdown() {
-      const diff = Math.max(0, targetMs - Date.now());
+      const entry = countdownTargets[activeCdKey] || countdownTargets.nec;
+      const diff = Math.max(0, entry.targetMs - Date.now());
       const totalSec = Math.floor(diff / 1000);
       const d = Math.floor(totalSec / 86400);
       const h = Math.floor((totalSec % 86400) / 3600);
@@ -8757,7 +10104,7 @@ const APP = (() => {
         `;
       }
 
-      const minText = `${d} days, ${h} hours, ${m} minutes until target exam date`;
+      const minText = `${entry.label}: ${d} days, ${h} hours, ${m} minutes remaining`;
       if (minText !== lastMinuteText) {
         lastMinuteText = minText;
         srEl.textContent = minText;
@@ -8767,6 +10114,21 @@ const APP = (() => {
       cdTimer = window.setTimeout(renderCountdown, msToNext);
     }
 
+    if (cdTabsEl) {
+      cdTabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cd-target]");
+        if (!btn) return;
+        const nextKey = btn.dataset.cdTarget;
+        if (!nextKey || !countdownTargets[nextKey] || nextKey === activeCdKey) return;
+        activeCdKey = nextKey;
+        lastMinuteText = "";
+        syncCountdownHeader();
+        window.clearTimeout(cdTimer);
+        renderCountdown();
+      });
+    }
+
+    syncCountdownHeader();
     renderCountdown();
     const onResize = () => {
       window.clearTimeout(cdTimer);
@@ -8812,9 +10174,9 @@ const APP = (() => {
 
     const PANEL_STYLES = {
       reading: {
-        colA: "#F3ACF0",
+        colA: "#C5E2FA",
         colB: "#FF5A36",
-        band: "#F3ACF0",
+        band: "#C5E2FA",
         weave: weavePlus
       },
       listening: {
@@ -8840,7 +10202,7 @@ const APP = (() => {
     grid.innerHTML = DATA.tracks.map(t => {
       const count = examFormatsByTrack(t.id).length;
       const unit = t.id === "speaking" ? "exam parts" : t.id === "writing" ? "official tasks" : "official task types";
-      const aria = `${t.label} skill: ${count} ${unit}. Open official IELTS exam format filtered by ${t.label}.`;
+      const aria = `${t.label} skill: ${count} ${unit}. Open ${t.label} practice workspace.`;
       const style = PANEL_STYLES[t.id];
       return `
         <div class="track-fig">
@@ -8906,11 +10268,7 @@ const APP = (() => {
       btn.addEventListener("mouseenter", play);
       btn.addEventListener("focus", play);
       btn.addEventListener("click", () => {
-        state.talksFilter.tracks = [t.id];
-        state.talksFilter.types = [];
-        state.talksFilter.query = "";
-        state.talksFilter.openId = null;
-        window.location.hash = "#/formats";
+        window.location.hash = `#/workspace/${encodeURIComponent(t.id)}`;
       });
 
       const io = new IntersectionObserver(entries => {
@@ -8945,6 +10303,7 @@ const APP = (() => {
     const wrap = document.getElementById("days-cols");
     wrap.innerHTML = DATA.exerciseLibrary.map(col => {
       const tr = trackById(col.track);
+      const tagLabel = tr ? tr.label : col.track;
       return `
         <div class="day-col">
           ${svgBitmapText(col.num, 7, DATA.tokens.ink, { className: "day-num-svg", ariaHidden: true, bold: true })}
@@ -8952,18 +10311,18 @@ const APP = (() => {
           <p class="t-micro day-doors">${esc(col.route)} · ${esc(col.subtitle)}</p>
           <div class="day-session-list">
             ${col.items.map(item => `
-              <a class="day-session-row" href="#/formats/${esc(item.formatId)}" data-track="${esc(col.track)}">
+              <a class="day-session-row" href="#/workspace/${esc(col.track)}" data-track="${esc(col.track)}">
                 <div class="t-micro tnum">${esc(item.code)}</div>
                 <div class="t-small day-session-title">${esc(item.title)}</div>
                 <div class="t-micro day-session-meta">
+                  <span class="track-chip track-chip-${esc(col.track)}">${esc(tagLabel)}</span>
                   <span>${esc(item.meta)}</span>
-                  <span class="track-chip track-chip-${esc(col.track)}">${esc(tr.label)}</span>
                 </div>
               </a>
             `).join("")}
           </div>
           <div class="day-col-footer">
-            <button type="button" class="btn-text t-micro u-anim" data-skillbank="${esc(col.track)}">(All ${esc(col.title)} formats)</button>
+            <button type="button" class="btn-text t-micro u-anim" data-skillbank="${esc(col.track)}">(Open ${esc(col.title)} workspace)</button>
           </div>
         </div>
       `;
@@ -8971,11 +10330,7 @@ const APP = (() => {
 
     wrap.querySelectorAll("[data-skillbank]").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.talksFilter.tracks = [btn.dataset.skillbank];
-        state.talksFilter.types = [];
-        state.talksFilter.query = "";
-        state.talksFilter.openId = null;
-        window.location.hash = "#/formats";
+        window.location.hash = `#/workspace/${encodeURIComponent(btn.dataset.skillbank)}`;
       });
     });
   }
@@ -9095,10 +10450,10 @@ const APP = (() => {
     state.routeCleanup.push(() => window.removeEventListener("resize", syncU));
 
     const PALETTES = [
-      ["#F3ACF0", "#FF5A36"],
+      ["#C5E2FA", "#FF5A36"],
       ["#2370E8", "#18B47E"],
       ["#F5B700", "#FF5A36"],
-      ["#F3ACF0", "#2370E8"],
+      ["#C5E2FA", "#2370E8"],
       ["#18B47E", "#F5B700"],
       ["#A98BF7", "#FF5A36"]
     ];
@@ -9356,14 +10711,14 @@ const APP = (() => {
                 const tr = trackById(s.track);
                 const added = state.agenda.includes(s.id);
                 const clash = hasClash(s);
-                const spks = s.speakers.map(id => `<a class="u-anim" href="#/modules/${esc(id)}">${esc(speakerById(id).name)}</a>`).join(", ");
+                const spks = s.speakers.map(speakerById).filter(Boolean).map(sp => `<a class="u-anim" href="#/modules/${esc(sp.id)}">${esc(sp.name)}</a>`).join(", ") || "—";
                 return `<tr>
                   <td data-label="Time" class="t-small tnum">${fmtTime(s.start)}–${fmtTime(s.end)}</td>
                   <td data-label="Workspace" class="t-small">${esc(r.name)}</td>
                   <td data-label="Category" class="t-small">${esc(s.type)}</td>
-                  <td data-label="Format" class="t-small fw-600"><a class="u-anim" href="#/formats/${esc(s.id)}">${esc(s.title)}</a>${clash ? ` <span class="clash-chip t-micro">Overlap</span>` : ""}</td>
+                  <td data-label="Format" class="t-small fw-600"><a class="u-anim" href="#/workspace/${esc(s.track)}">${esc(s.title)}</a>${clash ? ` <span class="clash-chip t-micro">Overlap</span>` : ""}</td>
                   <td data-label="Engines" class="t-small">${spks}</td>
-                  <td data-label="Skill" class="t-small"><span class="track-chip track-chip-${esc(s.track)}">${esc(tr.label)}</span></td>
+                  <td data-label="Skill" class="t-small">${esc(tr.label)}</td>
                   <td data-label="Plan" class="t-small">
                     <button type="button" class="tl-agenda-btn" data-ag="${esc(s.id)}" aria-pressed="${added ? "true" : "false"}" aria-label="${added ? "Remove" : "Add"} ${esc(s.title)} ${added ? "from" : "to"} my study plan">${svgPixelIcon(added ? "check" : "plus", 14)}</button>
                   </td>
@@ -9390,7 +10745,7 @@ const APP = (() => {
             const r = roomById(s.room);
             const added = state.agenda.includes(s.id);
             const clash = hasClash(s);
-            const spks = s.speakers.map(id => speakerById(id).name).join(", ");
+            const spks = s.speakers.map(speakerById).filter(Boolean).map(sp => sp.name).join(", ") || "—";
             const stagger = animateEntrance && state.motionOn ? ` style="transition-delay:${Math.min(idx, 7) * 40}ms"` : "";
             return `<article class="tl-session${added ? " is-added" : ""}${clash ? " is-clash" : ""}" data-track="${esc(s.track)}" data-sid="${esc(s.id)}"${stagger}>
               <div class="tl-session-top">
@@ -9429,7 +10784,7 @@ const APP = (() => {
           const col = ["listening", "speaking", "admin"].includes(s.room) || s.id === "f14" ? 3 : 2;
           const added = state.agenda.includes(s.id);
           const clash = hasClash(s);
-          const spks = s.speakers.map(id => speakerById(id).name).join(", ");
+          const spks = s.speakers.map(speakerById).filter(Boolean).map(sp => sp.name).join(", ") || "—";
           return `<article class="tl-session${added ? " is-added" : ""}${clash ? " is-clash" : ""}" data-track="${esc(s.track)}" data-sid="${esc(s.id)}" style="grid-column:${col};grid-row:${rStart} / ${rEnd};">
             <div class="tl-session-top">
               <div>
@@ -9466,7 +10821,8 @@ const APP = (() => {
       bodyEl.querySelectorAll(".tl-session[data-sid]").forEach(card => {
         card.addEventListener("click", e => {
           if (e.target.closest("[data-ag]")) return;
-          window.location.hash = `#/formats/${card.dataset.sid}`;
+          const s = sessionById(card.dataset.sid);
+          window.location.hash = s ? `#/workspace/${encodeURIComponent(s.track)}` : "#/workspace";
         });
         card.addEventListener("pointerenter", () => {
           if (card.scrollHeight > card.clientHeight + 2) {
@@ -9856,7 +11212,7 @@ const APP = (() => {
                       <p class="t-small" style="margin-top:6px;">${esc(st.detail)}</p>
                     </div>
                     <div class="roadmap-step-foot t-micro">
-                      <a class="u-anim" href="#/formats/${esc(st.formatId)}">(${esc(st.formatLabel)})</a>
+                      <a class="u-anim" href="#/workspace/${esc(st.skill)}">(${esc(st.formatLabel)})</a>
                       <span class="tnum">${done ? "Completed" : "Planned"}</span>
                     </div>
                   </article>
@@ -10021,7 +11377,6 @@ const APP = (() => {
       const doRender = () => {
         gridWrap.innerHTML = `<div class="speakers-index-grid">
           ${list.map(sp => {
-            const tr = trackById(sp.track);
             const sess = sessionsBySpeaker(sp.id);
             return `<figure class="speaker-card" data-spcard="${esc(sp.id)}">
               <a class="speaker-card-link" href="#/modules/${esc(sp.id)}">
@@ -10030,9 +11385,9 @@ const APP = (() => {
               <figcaption class="speaker-card-figcap">
                 <h2 class="t-lead speaker-card-name"><a class="u-anim" href="#/modules/${esc(sp.id)}">${esc(sp.name)}</a></h2>
                 <p class="t-small speaker-card-role">${esc(sp.role)}, ${esc(sp.org)}</p>
-                <p class="t-micro" style="margin-top:4px;">${esc(sp.city)} · <span class="track-chip track-chip-${esc(sp.track)}">${esc(tr.label)}</span></p>
+                <p class="t-micro" style="margin-top:4px;">${esc(sp.city)}</p>
                 <ul style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
-                  ${sess.map(s => `<li class="t-micro"><a class="u-anim" href="#/formats/${esc(s.id)}">${esc(s.title)}</a></li>`).join("")}
+                  ${sess.map(s => `<li class="t-micro"><a class="u-anim" href="#/workspace/${esc(s.track)}">${esc(s.title)}</a></li>`).join("")}
                 </ul>
               </figcaption>
             </figure>`;
@@ -10093,12 +11448,6 @@ const APP = (() => {
       return;
     }
     const sp = DATA.speakers[idx];
-    const prevSp = DATA.speakers[(idx - 1 + DATA.speakers.length) % DATA.speakers.length];
-    const nextSp = DATA.speakers[(idx + 1) % DATA.speakers.length];
-    const tr = trackById(sp.track);
-    const spSessions = sessionsBySpeaker(sp.id);
-    const resLabels = ["4 × 4", "8 × 8", "16 × 16", "32 × 32"];
-    const resSizes = [8, 4, 2, 1];
 
     document.title = sp.name + DATA.copy.siteTitleSuffix;
     main.innerHTML = `
@@ -10107,404 +11456,28 @@ const APP = (() => {
           <div class="col-1-5">
             <figure>
               <canvas class="portrait-canvas" id="detail-portrait" role="img" aria-label="Pixel emblem for ${esc(sp.name)}"></canvas>
-              <div class="scrubber-wrap">
-                <div class="scrubber-head">
-                  <label class="t-micro" for="res-scrubber">Resolution</label>
-                  <output class="t-micro tnum" id="res-output" for="res-scrubber">32 × 32</output>
-                </div>
-                <input class="scrubber-input" type="range" id="res-scrubber" min="0" max="3" step="1" value="3" aria-valuetext="32 × 32">
-              </div>
-              <figcaption class="t-micro" style="margin-top:8px;">(Emblem: 32 × 32 four-colour pixel matrix for ${esc(sp.name)}.)</figcaption>
             </figure>
           </div>
           <div class="col-7-12">
             <p class="t-micro">(Module ${String(idx + 1).padStart(2, "0")}/${String(DATA.speakers.length).padStart(2, "0")})</p>
             <h1 class="t-h1" tabindex="-1" style="margin-top:8px;">${esc(sp.name)}</h1>
             <p class="t-lead" style="margin-top:16px;">${esc(sp.role)}</p>
-            <p class="t-small" style="margin-top:8px;">${esc(sp.org)} · ${esc(sp.city)} · <span class="track-chip track-chip-${esc(sp.track)}">${esc(tr.label)}</span></p>
+            <p class="t-small" style="margin-top:8px;">${esc(sp.org)} · ${esc(sp.city)}</p>
             <p class="t-body" style="margin-top:24px;">${esc(sp.bio)}</p>
-
-            <h2 class="t-micro" style="margin-top:48px;">Supported Exam Formats</h2>
-            <div class="speaker-sessions-list" id="sp-sessions-list">
-              ${spSessions.map(s => {
-                const d = dayById(s.day);
-                const r = roomById(s.room);
-                const added = state.agenda.includes(s.id);
-                return `<div class="speaker-session-item">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-                    <div>
-                      <p class="t-micro tnum">${esc(d.label)} · ${fmtTime(s.start)}–${fmtTime(s.end)} · ${esc(r.name)} · ${esc(s.type)}</p>
-                      <h3 class="t-small fw-600" style="margin-top:4px;"><a class="u-anim" href="#/formats/${esc(s.id)}">${esc(s.title)}</a></h3>
-                    </div>
-                    <button type="button" class="chip-toggle t-micro" data-ag="${esc(s.id)}" aria-pressed="${added ? "true" : "false"}">${added ? "(In study plan)" : "(Add to study plan)"}</button>
-                  </div>
-                  <p class="t-body">${esc(s.abstract)}</p>
-                </div>`;
-              }).join("")}
-            </div>
-
-            <div class="speaker-prev-next">
-              <a class="btn-text t-small u-anim" href="#/modules/${esc(prevSp.id)}">(Previous: ${esc(prevSp.name)})</a>
-              <a class="btn-text t-small u-anim" href="#/modules/${esc(nextSp.id)}">(Next: ${esc(nextSp.name)})</a>
-            </div>
           </div>
         </div>
       </section>
     `;
 
-    const ctrl = initPortraitCanvas(document.getElementById("detail-portrait"), sp, {});
-    const scrubber = document.getElementById("res-scrubber");
-    const out = document.getElementById("res-output");
-    scrubber.addEventListener("input", () => {
-      const v = Number(scrubber.value);
-      const label = resLabels[v] || "32 × 32";
-      out.textContent = label;
-      scrubber.setAttribute("aria-valuetext", label);
-      ctrl.setBlockSize(resSizes[v] || 1);
-    });
-
-    document.getElementById("sp-sessions-list").addEventListener("click", e => {
-      const btn = e.target.closest("[data-ag]");
-      if (!btn) return;
-      toggleAgenda(btn.dataset.ag);
-      const added = state.agenda.includes(btn.dataset.ag);
-      btn.setAttribute("aria-pressed", added ? "true" : "false");
-      btn.textContent = added ? "(In study plan)" : "(Add to study plan)";
-    });
+    initPortraitCanvas(document.getElementById("detail-portrait"), sp, {});
   }
 
-  // Route 5: Official IELTS Exam Format (#/formats and #/formats/<id>)
-  function renderTalks(main, formatId) {
-    document.title = "Official IELTS Exam Format" + DATA.copy.siteTitleSuffix;
-
-    // Graceful mapping if a Study Plan session ID (f01..f18) links here
-    const SESSION_TO_FORMAT = {
-      f01: "r02", f02: "r05", f03: "l04", f04: "r01", f05: "w01", f06: "s02",
-      f07: "r08", f08: "l03", f09: "w03", f10: "w03", f11: "s01", f12: "s03",
-      f13: "l01", f14: "r04", f15: "s02", f16: "l05", f17: "w01", f18: "s02"
-    };
-    const resolvedId = formatId ? (examFormatById(formatId) ? formatId : SESSION_TO_FORMAT[formatId]) : null;
-    if (resolvedId && examFormatById(resolvedId)) {
-      const targetFmt = examFormatById(resolvedId);
-      state.talksFilter.openId = resolvedId;
-      if (state.talksFilter.tracks.length > 0 && !state.talksFilter.tracks.includes(targetFmt.track)) {
-        state.talksFilter.tracks = [];
-      }
-      if (state.talksFilter.types.length > 0 && !state.talksFilter.types.includes(targetFmt.module)) {
-        state.talksFilter.types = [];
-      }
-      if (state.talksFilter.query) {
-        state.talksFilter.query = "";
-      }
-    }
-
-    const MODULE_FILTERS = ["Academic & GT", "Academic", "General Training", "NEC (HSGQG)", "Digital SAT", "HSG Tiếng Anh", "Olympic 30/4"];
-    state.talksFilter.types = state.talksFilter.types.filter(t => MODULE_FILTERS.includes(t));
-
-    main.innerHTML = `
-      <section class="sub-sec" data-surface="paper" data-pager="Exam Format">
-        <div class="grid">
-          <p class="col-1-3 t-micro">(Exam format)</p>
-          <div class="col-5-12">
-            <h1 class="t-h1" tabindex="-1">${esc(DATA.copy.talksTitle)}</h1>
-            <p class="t-body" style="margin-top:16px;">${esc(DATA.copy.talksLead)}</p>
-          </div>
-          ${renderExamMatrixHtml()}
-          <div class="col-full exam-overview-grid" id="exam-overview-grid">
-            ${DATA.examOverview.map(sec => {
-              const active = state.talksFilter.tracks.length === 1 && state.talksFilter.tracks[0] === sec.track;
-              const count = examFormatsByTrack(sec.track).length;
-              const unit = sec.track === "speaking" ? "parts" : sec.track === "writing" ? "tasks" : "types";
-              return `
-                <button type="button" class="exam-overview-card" data-ov-track="${esc(sec.track)}" aria-pressed="${active ? "true" : "false"}">
-                  <div>
-                    <div class="exam-overview-head">
-                      <span class="exam-overview-title-row">
-                        ${svgSectionPixelIcon(sec.track, sec.color, "exam-overview-icon")}
-                        <span class="t-lead">${esc(sec.title)}</span>
-                      </span>
-                      <span class="track-chip track-chip-${esc(sec.track)} t-micro tnum">${count} ${unit}</span>
-                    </div>
-                    <div class="exam-overview-meta" style="margin-top:12px;">
-                      <span class="t-small fw-600 tnum">${esc(sec.timing)}</span>
-                      <span class="t-micro">${esc(sec.structure)}</span>
-                      <span class="t-micro">${esc(sec.moduleNote)}</span>
-                    </div>
-                    <ul class="exam-overview-parts t-micro" style="margin-top:12px;">
-                      ${sec.parts.map(p => `<li>${esc(p)}</li>`).join("")}
-                    </ul>
-                  </div>
-                </button>
-              `;
-            }).join("")}
-          </div>
-          <div class="col-full talks-controls">
-            <div class="talks-search-row">
-              <div class="field-group">
-                <label class="t-micro" for="talks-search">Search official IELTS task types</label>
-                <input class="text-input" type="search" id="talks-search" placeholder="Try: TFNG, headings, map, cue card, essay" value="${esc(state.talksFilter.query)}">
-              </div>
-              <div class="track-toggles-wrap" id="talks-type-toggles">
-                ${MODULE_FILTERS.map(mod => {
-                  const pressed = state.talksFilter.types.includes(mod);
-                  return `<button type="button" class="chip-toggle t-small" data-type="${esc(mod)}" aria-pressed="${pressed ? "true" : "false"}">(${esc(mod)})</button>`;
-                }).join("")}
-              </div>
-              <div class="track-toggles-wrap" id="talks-track-toggles">
-                ${DATA.tracks.map(t => {
-                  const pressed = state.talksFilter.tracks.includes(t.id);
-                  return `<button type="button" class="chip-toggle t-small" data-track="${esc(t.id)}" aria-pressed="${pressed ? "true" : "false"}">
-                    <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="10" height="10" fill="${DATA.tokens.ink}"/><rect x="1" y="1" width="8" height="8" fill="${t.chipBg}"/></svg>
-                    (${esc(t.label)})
-                  </button>`;
-                }).join("")}
-              </div>
-            </div>
-            <p class="t-micro" id="talks-count" aria-live="polite"></p>
-          </div>
-          <div class="col-full" id="talks-table-wrap"></div>
-        </div>
-      </section>
-    `;
-
-    const searchInput = document.getElementById("talks-search");
-    const typeBtns = Array.from(document.querySelectorAll("#talks-type-toggles .chip-toggle"));
-    const trackBtns = Array.from(document.querySelectorAll("#talks-track-toggles .chip-toggle"));
-    const ovCards = Array.from(document.querySelectorAll("#exam-overview-grid .exam-overview-card"));
-    const countEl = document.getElementById("talks-count");
-    const wrapEl = document.getElementById("talks-table-wrap");
-
-    function syncOverviewCards() {
-      ovCards.forEach(c => {
-        const active = state.talksFilter.tracks.length === 1 && state.talksFilter.tracks[0] === c.dataset.ovTrack;
-        c.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-      trackBtns.forEach(b => {
-        b.setAttribute("aria-pressed", state.talksFilter.tracks.includes(b.dataset.track) ? "true" : "false");
-      });
-    }
-
-    function highlightText(text, query) {
-      if (!query) return esc(text);
-      const normQ = normText(query.trim());
-      if (!normQ) return esc(text);
-      let out = "";
-      let pos = 0;
-      const rawChars = Array.from(text);
-      const normChars = rawChars.map(c => normText(c));
-      const flatNorm = normChars.join("");
-      let idx = flatNorm.indexOf(normQ);
-      if (idx === -1) return esc(text);
-      const mapStart = [];
-      for (let i = 0; i < rawChars.length; i++) {
-        for (let k = 0; k < normChars[i].length; k++) mapStart.push(i);
-      }
-      mapStart.push(rawChars.length);
-      while (idx !== -1) {
-        const rawS = mapStart[idx];
-        const rawE = mapStart[idx + normQ.length];
-        out += esc(rawChars.slice(pos, rawS).join(""));
-        out += `<mark>${esc(rawChars.slice(rawS, rawE).join(""))}</mark>`;
-        pos = rawE;
-        idx = flatNorm.indexOf(normQ, idx + normQ.length);
-      }
-      out += esc(rawChars.slice(pos).join(""));
-      return out;
-    }
-
-    function renderTable() {
-      syncOverviewCards();
-      const q = normText(state.talksFilter.query.trim());
-      let list = DATA.examFormats.filter(item => {
-        if (state.talksFilter.types.length > 0 && !state.talksFilter.types.includes(item.module)) return false;
-        if (state.talksFilter.tracks.length > 0 && !state.talksFilter.tracks.includes(item.track)) return false;
-        if (q) {
-          const hay = normText(`${item.code} ${item.title} ${item.description} ${item.tests} ${item.rules} ${item.section} ${item.module}`);
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const dir = state.talksFilter.sortDir === "asc" ? 1 : -1;
-      const col = state.talksFilter.sortCol;
-      const skillOrder = { listening: 1, reading: 2, writing: 3, speaking: 4 };
-      list.sort((a, b) => {
-        if (col === "title") return a.title.localeCompare(b.title) * dir;
-        if (col === "day") {
-          const diff = (skillOrder[a.track] || 9) - (skillOrder[b.track] || 9);
-          return (diff !== 0 ? diff : a.code.localeCompare(b.code)) * dir;
-        }
-        return a.code.localeCompare(b.code) * dir;
-      });
-
-      countEl.textContent = `${list.length} of ${DATA.examFormats.length} official IELTS task types`;
-
-      if (list.length === 0) {
-        wrapEl.innerHTML = `
-          <div class="schedule-empty">
-            <p class="t-lead">No official IELTS task type matches “${esc(state.talksFilter.query)}”.</p>
-            <button type="button" class="btn-text t-small u-anim" id="talks-clear-btn">(Clear filters)</button>
-          </div>
-        `;
-        document.getElementById("talks-clear-btn").addEventListener("click", () => {
-          state.talksFilter.query = "";
-          state.talksFilter.types = [];
-          state.talksFilter.tracks = [];
-          searchInput.value = "";
-          typeBtns.forEach(b => b.setAttribute("aria-pressed", "false"));
-          renderTable();
-        });
-        return;
-      }
-
-      const sortCap = col === "id" ? "code" : col === "title" ? "task type" : "exam order";
-      const triSvg = activeCol => {
-        if (state.talksFilter.sortCol !== activeCol) return "";
-        const icon = state.talksFilter.sortDir === "asc" ? "tri-up" : "tri-down";
-        return `<svg width="10" height="6" viewBox="0 0 5 3" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${
-          icon === "tri-up"
-            ? `<rect x="2" y="0" width="1" height="1"/><rect x="1" y="1" width="3" height="1"/><rect x="0" y="2" width="5" height="1"/>`
-            : `<rect x="0" y="0" width="5" height="1"/><rect x="1" y="1" width="3" height="1"/><rect x="2" y="2" width="1" height="1"/>`
-        }</svg>`;
-      };
-      const ariaSort = activeCol => state.talksFilter.sortCol !== activeCol ? "none" : (state.talksFilter.sortDir === "asc" ? "ascending" : "descending");
-
-      wrapEl.innerHTML = `
-        <table class="data-table responsive-table talks-table">
-          <caption class="t-micro">Official IELTS task types, sorted by ${sortCap}</caption>
-          <thead>
-            <tr>
-              <th class="t-micro" aria-sort="${ariaSort("id")}"><button type="button" class="sort-btn t-micro" data-sort="id">Code ${triSvg("id")}</button></th>
-              <th class="t-micro" aria-sort="${ariaSort("title")}"><button type="button" class="sort-btn t-micro" data-sort="title">Official Task Type ${triSvg("title")}</button></th>
-              <th class="t-micro" aria-sort="${ariaSort("day")}"><button type="button" class="sort-btn t-micro" data-sort="day">Skill ${triSvg("day")}</button></th>
-              <th class="t-micro">Module</th>
-              <th class="t-micro">Section &amp; Timing</th>
-              <th class="t-micro">Scoring</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${list.map(item => {
-              const tr = trackById(item.track);
-              const isOpen = state.talksFilter.openId === item.id;
-              return `
-                <tr class="talk-row" id="talk-row-${esc(item.id)}" data-track="${esc(item.track)}">
-                  <td data-label="Code" class="t-small tnum">${esc(item.code)}</td>
-                  <td data-label="Official Task Type" class="t-small fw-600">
-                    <button type="button" class="btn-text t-small fw-600 u-anim" data-disc="${esc(item.id)}" aria-expanded="${isOpen ? "true" : "false"}" aria-controls="expand-${esc(item.id)}">${highlightText(item.title, state.talksFilter.query)}</button>
-                  </td>
-                  <td data-label="Skill" class="t-small"><span class="track-chip track-chip-${esc(item.track)}">${esc(tr.label)}</span></td>
-                  <td data-label="Module" class="t-small">${esc(item.module)}</td>
-                  <td data-label="Section &amp; Timing" class="t-small tnum">${esc(item.section)}</td>
-                  <td data-label="Scoring" class="t-small tnum">${esc(item.scoring)}</td>
-                </tr>
-                ${isOpen ? `
-                  <tr class="talk-expand-row" id="expand-${esc(item.id)}">
-                    <td colspan="6">
-                      <p class="t-body">${highlightText(item.description, state.talksFilter.query)}</p>
-                      <div class="exam-format-detail-grid">
-                        <div>
-                          <p class="t-micro">(What it tests)</p>
-                          <p class="t-small" style="margin-top:6px;">${highlightText(item.tests, state.talksFilter.query)}</p>
-                        </div>
-                        <div>
-                          <p class="t-micro">(Official exam rules &amp; traps)</p>
-                          <p class="t-small" style="margin-top:6px;">${highlightText(item.rules, state.talksFilter.query)}</p>
-                        </div>
-                      </div>
-                      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
-                        <a class="btn-text t-micro u-anim" href="#/schedule">(Rehearse in Study Plan)</a>
-                        <a class="btn-text t-micro u-anim" href="#/workspace">(Inspect ${esc(tr.label)} workspace)</a>
-                      </div>
-                    </td>
-                  </tr>
-                ` : ""}
-              `;
-            }).join("")}
-          </tbody>
-        </table>
-      `;
-
-      wrapEl.querySelectorAll("[data-sort]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const c = btn.dataset.sort;
-          if (state.talksFilter.sortCol === c) {
-            state.talksFilter.sortDir = state.talksFilter.sortDir === "asc" ? "desc" : "asc";
-          } else {
-            state.talksFilter.sortCol = c;
-            state.talksFilter.sortDir = "asc";
-          }
-          renderTable();
-        });
-      });
-
-      wrapEl.querySelectorAll("[data-disc]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.disc;
-          state.talksFilter.openId = state.talksFilter.openId === id ? null : id;
-          renderTable();
-          const newBtn = wrapEl.querySelector(`[data-disc="${id}"]`);
-          if (newBtn) newBtn.focus();
-        });
-      });
-    }
-
-    ovCards.forEach(card => {
-      card.addEventListener("click", () => {
-        const tid = card.dataset.ovTrack;
-        if (state.talksFilter.tracks.length === 1 && state.talksFilter.tracks[0] === tid) {
-          state.talksFilter.tracks = [];
-        } else {
-          state.talksFilter.tracks = [tid];
-        }
-        renderTable();
-      });
-    });
-
-    searchInput.addEventListener("input", () => {
-      state.talksFilter.query = searchInput.value;
-      renderTable();
-    });
-
-    typeBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tp = btn.dataset.type;
-        const i = state.talksFilter.types.indexOf(tp);
-        if (i === -1) state.talksFilter.types.push(tp);
-        else state.talksFilter.types.splice(i, 1);
-        btn.setAttribute("aria-pressed", i === -1 ? "true" : "false");
-        renderTable();
-      });
-    });
-
-    trackBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tid = btn.dataset.track;
-        const i = state.talksFilter.tracks.indexOf(tid);
-        if (i === -1) state.talksFilter.tracks.push(tid);
-        else state.talksFilter.tracks.splice(i, 1);
-        renderTable();
-      });
-    });
-
-    renderTable();
-
-    if (resolvedId) {
-      const targetRow = document.getElementById(`talk-row-${resolvedId}`);
-      if (targetRow) {
-        window.requestAnimationFrame(() => {
-          const top = targetRow.getBoundingClientRect().top + window.scrollY - 120;
-          window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
-        });
-      }
-    }
-  }
-
-  // Route 6: Interactive Exam Workspace (#/workspace and #/workspace/<tab>?exam=...&section=...&test=...)
+  // Route 5: Interactive Exam Workspace (#/workspace and #/workspace/<tab>?exam=...&section=...&test=...)
   function renderVenue(main, tabParam, queryOpts) {
     document.title = "Workspace" + DATA.copy.siteTitleSuffix;
     const mountInteractive = () => {
       if (window.IEAFL_WORKSPACE && typeof window.IEAFL_WORKSPACE.mount === "function") {
-        window.IEAFL_WORKSPACE.mount(main, tabParam || "reading", queryOpts || undefined);
+        window.IEAFL_WORKSPACE.mount(main, tabParam || "catalog", queryOpts || undefined);
         state.routeCleanup.push(() => {
           if (window.IEAFL_WORKSPACE) window.IEAFL_WORKSPACE.unmount();
         });
@@ -10950,17 +11923,17 @@ const APP = (() => {
       let gridLines = "";
       cfg.chartTicks.forEach(tick => {
         const y = Math.round(yFor(tick));
-        gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(243,172,240,0.18)" stroke-width="1"/>`;
-        gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#F3ACF0" font-weight="600">${esc(cfg.formatShort(tick))}</text>`;
+        gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(197,226,250,0.18)" stroke-width="1"/>`;
+        gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#C5E2FA" font-weight="600">${esc(cfg.formatShort(tick))}</text>`;
       });
 
       if (!fc.hasData) {
         return `
           <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" shape-rendering="crispEdges" role="img" aria-label="${esc(cfg.short)} target trajectory awaiting baseline attempt">
             ${gridLines}
-            <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#F3ACF0" stroke-width="2" stroke-dasharray="6 4"/>
-            <text x="${W - padR}" y="${Math.max(14, targetY - 6)}" text-anchor="end" font-size="10" fill="#F3ACF0" font-weight="700">GOAL ${esc(cfg.formatShort(fc.target))}</text>
-            <rect x="${padL + 24}" y="${Math.round(H / 2 - 18)}" width="${W - padL - padR - 48}" height="36" fill="rgba(10,10,10,0.85)" stroke="rgba(243,172,240,0.45)" stroke-width="1"/>
+            <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#C5E2FA" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="${W - padR}" y="${Math.max(14, targetY - 6)}" text-anchor="end" font-size="10" fill="#C5E2FA" font-weight="700">GOAL ${esc(cfg.formatShort(fc.target))}</text>
+            <rect x="${padL + 24}" y="${Math.round(H / 2 - 18)}" width="${W - padL - padR - 48}" height="36" fill="rgba(10,10,10,0.85)" stroke="rgba(197,226,250,0.45)" stroke-width="1"/>
             <text x="${Math.round((padL + W - padR) / 2)}" y="${Math.round(H / 2 + 4)}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Log your first ${esc(cfg.short)} mock to plot a ${esc(cfg.scaleRangeLabel)} curve</text>
           </svg>
         `;
@@ -10974,13 +11947,13 @@ const APP = (() => {
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" shape-rendering="crispEdges" role="img" aria-label="Monthly ${esc(cfg.short)} trajectory from ${esc(cfg.formatScore(fc.currentScore))} to projected ${esc(cfg.formatScore(fc.projectedScore))}">
           ${gridLines}
           <polygon points="${areaPoints}" fill="rgba(43, 166, 118, 0.22)"/>
-          <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#F3ACF0" stroke-width="2" stroke-dasharray="6 4"/>
-          <text x="${W - padR}" y="${Math.max(14, targetY - 6)}" text-anchor="end" font-size="10" fill="#F3ACF0" font-weight="700">GOAL ${esc(cfg.formatShort(fc.target))}</text>
+          <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#C5E2FA" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="${W - padR}" y="${Math.max(14, targetY - 6)}" text-anchor="end" font-size="10" fill="#C5E2FA" font-weight="700">GOAL ${esc(cfg.formatShort(fc.target))}</text>
           <polyline points="${polyPoints}" fill="none" stroke="#22C98A" stroke-width="3"/>
           ${pts.map((p, idx) => `
-            <rect x="${p.x - 5}" y="${p.y - 5}" width="10" height="10" fill="${idx === pts.length - 1 ? "#F3ACF0" : "#22C98A"}" stroke="#0A0A0A" stroke-width="1.5"/>
+            <rect x="${p.x - 5}" y="${p.y - 5}" width="10" height="10" fill="${idx === pts.length - 1 ? "#C5E2FA" : "#22C98A"}" stroke="#0A0A0A" stroke-width="1.5"/>
             <text x="${p.x}" y="${Math.max(14, p.y - 10)}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">${esc(cfg.formatShort(p.val))}</text>
-            <text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#F3ACF0">${esc(p.label)}</text>
+            <text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#C5E2FA">${esc(p.label)}</text>
           `).join("")}
         </svg>
       `;
@@ -11034,7 +12007,7 @@ const APP = (() => {
                 <div class="profile-card-dark">
                   <p class="t-micro">(Preview · ${esc(cfg.short)} Monthly Forecast · ${esc(fc.monthName)})</p>
                   <h2 class="t-h2" style="margin-top:8px;color:#FFFFFF;">Native scoring for every standardized exam.</h2>
-                  <p class="t-small" style="margin-top:8px;color:#F3ACF0;">${inlineBrandLogo("#F3ACF0")} keeps each exam track completely separate—never translating an IELTS Band into a Digital SAT or NEC score. Each exam builds its own trajectory from its own real sections.</p>
+                  <p class="t-small" style="margin-top:8px;color:#C5E2FA;">${inlineBrandLogo("#C5E2FA")} keeps each exam track completely separate—never translating an IELTS Band into a Digital SAT or NEC score. Each exam builds its own trajectory from its own real sections.</p>
                   <div class="profile-chart-wrap">${renderTrajectorySvg(fc)}</div>
                 </div>
                 <div class="profile-card">
@@ -11118,10 +12091,10 @@ const APP = (() => {
                   <span class="t-micro tnum">${fc.daysLeft}d to exam</span>
                 </div>
                 <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:12px;">
-                  <div>${svgBitmapText(bitmapText, bitmapCell, fc.hasData ? "#22C98A" : "#F3ACF0", { ariaHidden: true, bold: true })}</div>
+                  <div>${svgBitmapText(bitmapText, bitmapCell, fc.hasData ? "#22C98A" : "#C5E2FA", { ariaHidden: true, bold: true })}</div>
                   <div style="flex:1 1 220px;">
                     <p class="t-h2" style="color:#FFFFFF;">${esc(forecastHeading)}</p>
-                    <p class="t-small" style="color:#F3ACF0;margin-top:4px;">${esc(fc.verdict)}</p>
+                    <p class="t-small" style="color:#C5E2FA;margin-top:4px;">${esc(fc.verdict)}</p>
                   </div>
                 </div>
 
@@ -11213,7 +12186,9 @@ const APP = (() => {
                     voiceName: "Zephyr",
                     cameraPreset: "front",
                     silenceDelaySec: 7.0,
-                    autoAdvance: true
+                    autoAdvance: true,
+                    audioDeliveryMode: "server",
+                    liveReactionCues: true
                   };
                   const avatars = exApi ? exApi.BUILTIN_AVATARS : [
                     { id: "examiner-a", name: "Examiner Claire" },
@@ -11271,6 +12246,33 @@ const APP = (() => {
                       ${exPrefs.avatarPreset === "custom" ? `<button type="button" class="chip-toggle t-micro" id="profile-vrm-reset-btn">(Reset Default Avatar)</button>` : ""}
                     </div>
 
+                    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                      <div style="min-width:240px;flex:1 1 320px;">
+                        <p class="t-micro">(Live Examiner Reaction Cues)</p>
+                        <p class="t-small" style="margin-top:4px;">Examiner subtly squints and pops swaying anime '?' cues when speech turns incoherent or rambling, or when silent before an automatic check-in. Uses hidden live transcription — visual realism only, never affects grading.</p>
+                      </div>
+                      <label class="t-micro" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                        <input type="checkbox" id="profile-live-reactions-chk" ${exPrefs.liveReactionCues !== false ? "checked" : ""}>
+                        <span>${exPrefs.liveReactionCues !== false ? "Enabled" : "Disabled"}</span>
+                      </label>
+                    </div>
+
+                    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                      <div style="min-width:240px;flex:1 1 320px;">
+                        <p class="t-micro">(Speaking Monologue Audio Source)</p>
+                        <p class="t-small" style="margin-top:4px;">${exPrefs.audioDeliveryMode === "ondemand" ? "On-Demand Legacy Mode: synthesizes each examiner prompt per session via live TTS." : "Server Pre-Generated Mode: stores monologue .wav files on the server and serves them across retakes and learners."}</p>
+                        <p class="t-micro" id="profile-server-audio-status" style="margin-top:6px;opacity:0.78;">Checking server audio store…</p>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <div class="seg-group" role="group" aria-label="Speaking audio delivery mode">
+                          <button type="button" class="chip-toggle t-micro" data-audio-mode="server" aria-pressed="${exPrefs.audioDeliveryMode !== "ondemand" ? "true" : "false"}">(Server Pre-Generated)</button>
+                          <button type="button" class="chip-toggle t-micro" data-audio-mode="ondemand" aria-pressed="${exPrefs.audioDeliveryMode === "ondemand" ? "true" : "false"}">(On-Demand Legacy)</button>
+                        </div>
+                        <button type="button" class="chip-toggle t-micro" id="profile-pregen-voice-btn">(Pre-generate ${esc(exPrefs.voiceName)})</button>
+                        <button type="button" class="chip-toggle t-micro" id="profile-pregen-all-btn">(Pre-generate All Voices)</button>
+                      </div>
+                    </div>
+
                     <form id="profile-vrm-url-form" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
                       <input type="url" id="profile-vrm-url-input" class="text-input t-small" style="flex:1 1 260px;" placeholder="Or paste a direct .vrm / .glb avatar URL (VRoid Hub / Live3D / Ready Player Me)…" value="${esc(exPrefs.customAvatarUrl || "")}">
                       <button type="submit" class="chip-toggle t-micro">(Load Avatar URL)</button>
@@ -11308,7 +12310,7 @@ const APP = (() => {
                             const exCfg = scoring.EXAM_CONFIGS[c.examId];
                             return `
                             <tr>
-                              <td><span class="track-chip track-chip-${esc(a.skill)} t-micro">${esc(exCfg.short)} · ${esc(c.sectionLabel)}</span></td>
+                              <td class="t-micro">${esc(exCfg.short)} · ${esc(c.sectionLabel)}</td>
                               <td class="t-small">${esc(a.testTitle)}</td>
                               <td class="t-small fw-600 tnum">${esc(c.nativeSectionLabel)}</td>
                               <td class="t-small tnum">${esc(c.nativeScoreLabel)}</td>
@@ -11421,6 +12423,103 @@ const APP = (() => {
               : "Manual stage advance enabled (click Finish Stage when ready).";
             draw();
           });
+        }
+        const liveReactChk = document.getElementById("profile-live-reactions-chk");
+        if (liveReactChk) {
+          liveReactChk.addEventListener("change", () => {
+            exApi.save({ liveReactionCues: Boolean(liveReactChk.checked) });
+            statusMsg = liveReactChk.checked
+              ? "Live examiner reaction cues enabled (visual only — never affects grading)."
+              : "Live examiner reaction cues disabled.";
+            draw();
+          });
+        }
+        main.querySelectorAll("[data-audio-mode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const nextMode = btn.dataset.audioMode === "ondemand" ? "ondemand" : "server";
+            exApi.save({ audioDeliveryMode: nextMode });
+            statusMsg = nextMode === "ondemand"
+              ? "Switched Speaking audio to On-Demand Legacy Mode (synthesized per session)."
+              : "Switched Speaking audio to Server Pre-Generated Mode (shared .wav store).";
+            draw();
+          });
+        });
+
+        const serverStatusEl = document.getElementById("profile-server-audio-status");
+        const pregenVoiceBtn = document.getElementById("profile-pregen-voice-btn");
+        const pregenAllBtn = document.getElementById("profile-pregen-all-btn");
+        let bankPollTimer = null;
+        const stopBankPoll = () => {
+          if (bankPollTimer !== null) {
+            window.clearInterval(bankPollTimer);
+            bankPollTimer = null;
+          }
+        };
+        const renderBankStatus = (st) => {
+          if (!serverStatusEl || !serverStatusEl.isConnected) {
+            stopBankPoll();
+            return;
+          }
+          const curVoice = exApi.get().voiceName || "Zephyr";
+          const vInfo = (st.voices && st.voices[curVoice]) || { cached: 0, total: st.catalogCountPerVoice || 0 };
+          const mb = (Number(st.totalBytesOnDisk || 0) / (1024 * 1024)).toFixed(2);
+          if (st.pregen && st.pregen.running) {
+            serverStatusEl.textContent = `Pre-generating on server (${st.pregen.currentVoice || curVoice}: ${st.pregen.done}/${st.pregen.total}) · ${st.totalFilesOnDisk} files (${mb} MB) on disk…`;
+          } else if (!st.hasGeminiKey) {
+            serverStatusEl.textContent = `Server store: ${vInfo.cached}/${vInfo.total} monologues stored for ${curVoice} (${mb} MB on disk) · Add GEMINI_API_KEY in Secrets to generate missing files.`;
+          } else if (st.pregen && st.pregen.lastError && vInfo.cached < vInfo.total) {
+            serverStatusEl.textContent = `Server store: ${vInfo.cached}/${vInfo.total} for ${curVoice} (${mb} MB) · Note: ${st.pregen.lastError}`;
+          } else {
+            serverStatusEl.textContent = `Server store: ${vInfo.cached}/${vInfo.total} monologues stored for ${curVoice} · ${st.totalFilesOnDisk} total .wav files (${mb} MB) ready.`;
+          }
+          const busy = Boolean(st.pregen && st.pregen.running);
+          if (pregenVoiceBtn) pregenVoiceBtn.disabled = busy;
+          if (pregenAllBtn) pregenAllBtn.disabled = busy;
+          if (!busy) stopBankPoll();
+        };
+        const refreshBankStatus = async () => {
+          if (!exApi.getAudioBankStatus || !serverStatusEl) return;
+          try {
+            const st = await exApi.getAudioBankStatus();
+            renderBankStatus(st);
+            if (st.pregen && st.pregen.running && bankPollTimer === null) {
+              bankPollTimer = window.setInterval(() => {
+                void refreshBankStatus();
+              }, 1400);
+            }
+          } catch {
+            if (serverStatusEl && serverStatusEl.isConnected) {
+              serverStatusEl.textContent = "Server audio store status unavailable.";
+            }
+          }
+        };
+        state.routeCleanup.push(stopBankPoll);
+        void refreshBankStatus();
+
+        const triggerPregen = async (allVoices) => {
+          if (!exApi.pregenerateAudioBank) return;
+          const curVoice = exApi.get().voiceName || "Zephyr";
+          try {
+            const res = await exApi.pregenerateAudioBank(allVoices ? { allVoices: true } : { voiceName: curVoice });
+            renderBankStatus(res.status);
+            if (res.status.pregen && res.status.pregen.running && bankPollTimer === null) {
+              bankPollTimer = window.setInterval(() => {
+                void refreshBankStatus();
+              }, 1200);
+            }
+            statusMsg = allVoices
+              ? "Started server-side pre-generation for all speaking examiner voices."
+              : `Started server-side pre-generation for ${curVoice} speaking monologues.`;
+          } catch (err) {
+            statusMsg = err && err.message ? err.message : "Could not pre-generate server speaking audio.";
+            draw();
+          }
+        };
+        if (pregenVoiceBtn) {
+          pregenVoiceBtn.addEventListener("click", () => void triggerPregen(false));
+        }
+        if (pregenAllBtn) {
+          pregenAllBtn.addEventListener("click", () => void triggerPregen(true));
         }
         const previewBtn = document.getElementById("profile-voice-preview-btn");
         if (previewBtn) {
@@ -11540,12 +12639,9 @@ const APP = (() => {
     if (parts[0] === "schedule" && parts.length === 1) return { view: "schedule", key: "schedule", query };
     if ((parts[0] === "modules" || parts[0] === "speakers") && parts.length === 1) return { view: "speakers", key: "speakers", query };
     if ((parts[0] === "modules" || parts[0] === "speakers") && parts.length === 2) return { view: "speaker", param: parts[1], key: "speaker:" + parts[1], query };
-    if ((parts[0] === "formats" || parts[0] === "talks") && parts.length === 1) return { view: "talks", key: "talks", query };
-    if ((parts[0] === "formats" || parts[0] === "talks") && parts.length === 2) return { view: "talks", param: parts[1], key: "talks:" + parts[1], query };
     if ((parts[0] === "workspace" || parts[0] === "venue") && parts.length === 1) return { view: "venue", param: "reading", key: "venue" + (qsPart ? "?" + qsPart : ""), query };
     if ((parts[0] === "workspace" || parts[0] === "venue") && parts.length === 2) return { view: "venue", param: parts[1], key: "venue:" + parts[1] + (qsPart ? "?" + qsPart : ""), query };
     if ((parts[0] === "access" || parts[0] === "tickets") && parts.length === 1) return { view: "venue", param: "reading", key: "venue", query };
-    if (parts[0] === "badge" && parts.length === 1) return { view: "badge", key: "badge", query };
     if (parts[0] === "profile" && parts.length === 1) return { view: "profile", key: "profile", query };
     return { view: "404", key: "404", query };
   }
@@ -11555,9 +12651,7 @@ const APP = (() => {
       schedule: "#/schedule",
       speakers: "#/modules",
       speaker: "#/modules",
-      talks: "#/formats",
       venue: "#/workspace",
-      badge: "#/badge",
       profile: "#/profile"
     }[route.view] || "";
     document.querySelectorAll("#header-nav a, #menu-nav a").forEach(a => {
@@ -11579,9 +12673,7 @@ const APP = (() => {
       else if (route.view === "schedule") renderSchedule(main);
       else if (route.view === "speakers") renderSpeakers(main);
       else if (route.view === "speaker") renderSpeakerDetail(main, route.param);
-      else if (route.view === "talks") renderTalks(main, route.param);
       else if (route.view === "venue") renderVenue(main, route.param, route.query);
-      else if (route.view === "badge") renderBadge(main);
       else if (route.view === "profile") renderProfile(main);
       else renderNotFound(main);
 
@@ -11593,7 +12685,7 @@ const APP = (() => {
         const target = document.getElementById(state.scrollAfterRoute);
         state.scrollAfterRoute = null;
         if (target) target.scrollIntoView({ behavior: state.motionOn ? "smooth" : "auto" });
-      } else if (!(route.view === "talks" && route.param)) {
+      } else {
         window.scrollTo(0, 0);
       }
 

@@ -1,5 +1,9 @@
 import type { SkillId } from './firebase';
 import type { ExamId } from './examScoring';
+import type { WritingChartSpec } from './charts';
+import { WRITING_CHART_PRESETS } from './charts';
+import type { SentenceTransformItem } from './sentenceTransform';
+import speakingMonologues from './speakingMonologues.json';
 
 export interface ReadingParagraph {
   label: string;
@@ -73,6 +77,9 @@ export interface WritingPrompt {
   durationSec: number;
   minWords: number;
   prompt: string;
+  chartSpec?: WritingChartSpec;
+  transformItems?: SentenceTransformItem[];
+  isCustomLocal?: boolean;
   tableData?: {
     caption: string;
     headers: string[];
@@ -1574,19 +1581,20 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
     sectionKey: 'writing',
     isMock: true,
     task: 'task1',
-    source: '[MOCK EXAM 01] IELTS Academic Writing Task 1',
+    source: '[MOCK EXAM 01] IELTS Academic Writing Task 1 · Line Graph',
     title: 'Grid Battery Storage Capacity by Region (2020–2026)',
     durationSec: 1200,
     minWords: 150,
-    prompt: 'The chart and table below show the percentage share of utility-scale renewable electricity paired with grid battery storage across four regions between 2020 and 2026. Summarise the main trends and make relevant comparisons. Write at least 150 words.',
+    prompt: 'The line graph and table below show the percentage share of utility-scale renewable electricity paired with grid battery storage across four regions between 2020 and 2026. Summarise the main trends and make relevant comparisons. Write at least 150 words.',
+    chartSpec: WRITING_CHART_PRESETS.batteryStorageLine,
     tableData: {
       caption: 'Share of utility renewables backed by battery storage (%)',
-      headers: ['Region', '2020', '2023', '2026', '6-Yr Shift'],
+      headers: ['Region', '2020', '2022', '2024', '2026', '6-Yr Shift'],
       rows: [
-        ['East Asia', 24, 46, 74, '+50%'],
-        ['Western Europe', 18, 39, 65, '+47%'],
-        ['North America', 21, 44, 71, '+50%'],
-        ['Southeast Asia', 9, 22, 48, '+39%']
+        ['East Asia', 24, 38, 56, 74, '+50%'],
+        ['North America', 21, 35, 54, 71, '+50%'],
+        ['Western Europe', 18, 31, 49, 65, '+47%'],
+        ['Southeast Asia', 9, 17, 31, 48, '+39%']
       ]
     }
   },
@@ -1607,11 +1615,12 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
     examId: 'ielts',
     sectionKey: 'writing',
     task: 'task1',
-    source: 'Cambridge IELTS 20 · Academic Writing Task 1',
+    source: 'Cambridge IELTS 20 · Academic Writing Task 1 · Bar Chart',
     title: 'Municipal Renewable Electricity Share (2015–2025)',
     durationSec: 1200,
     minWords: 150,
     prompt: 'The table and bar chart below show the percentage of municipal electricity generated from renewable sources in four European cities between 2015 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.',
+    chartSpec: WRITING_CHART_PRESETS.municipalRenewablesBar,
     tableData: {
       caption: 'Share of municipal electricity from renewables (%)',
       headers: ['City', '2015', '2020', '2025', '10-Yr Change'],
@@ -1620,6 +1629,93 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
         ['Rotterdam', 22, 41, 63, '+41%'],
         ['Vienna', 35, 49, 68, '+33%'],
         ['Milan', 19, 31, 52, '+33%']
+      ]
+    }
+  },
+  {
+    id: 'sample-pie-w1',
+    examId: 'ielts',
+    sectionKey: 'writing',
+    task: 'task1',
+    source: '[SAMPLE · PIE CHARTS] IELTS Academic Writing Task 1',
+    title: 'Household Electricity Demand by End Use (2005 vs. 2025)',
+    durationSec: 1200,
+    minWords: 150,
+    prompt: 'The two pie charts compare how average residential electricity consumption was distributed across five household uses in 2005 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.',
+    chartSpec: WRITING_CHART_PRESETS.householdElectricityPie,
+    tableData: {
+      caption: 'Residential electricity demand share by category (%)',
+      headers: ['End-Use Category', '2005 (%)', '2025 (%)', '20-Yr Shift'],
+      rows: [
+        ['Space Heating', 44, 24, '-20%'],
+        ['Appliances & Lighting', 23, 19, '-4%'],
+        ['Water Heating', 21, 16, '-5%'],
+        ['Cooling & HVAC', 9, 17, '+8%'],
+        ['EV & Home Battery', 3, 24, '+21%']
+      ]
+    }
+  },
+  {
+    id: 'sample-line-w1',
+    examId: 'ielts',
+    sectionKey: 'writing',
+    task: 'task1',
+    source: '[SAMPLE · LINE GRAPH] IELTS Academic Writing Task 1',
+    title: 'Urban Commuter Mode Share in Metro Corridors (2010–2025)',
+    durationSec: 1200,
+    minWords: 150,
+    prompt: 'The line graph illustrates changes in the proportion of morning commuters using four transport modes across metropolitan corridors from 2010 to 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.',
+    chartSpec: WRITING_CHART_PRESETS.commuterModeLine,
+    tableData: {
+      caption: 'Weekday morning commuter mode share (%)',
+      headers: ['Transport Mode', '2010', '2015', '2020', '2025'],
+      rows: [
+        ['Private Petrol Car', 54, 46, 35, 24],
+        ['Metro & Light Rail', 26, 31, 38, 43],
+        ['Electric Bus', 12, 14, 17, 20],
+        ['Cycling & Micro-Mobility', 8, 9, 10, 13]
+      ]
+    }
+  },
+  {
+    id: 'sample-stacked-w1',
+    examId: 'ielts',
+    sectionKey: 'writing',
+    task: 'task1',
+    source: '[SAMPLE · STACKED BAR] IELTS Academic Writing Task 1',
+    title: 'National Electricity Generation Mix by Source (2025)',
+    durationSec: 1200,
+    minWords: 150,
+    prompt: 'The stacked bar chart compares the proportion of electricity generated from four primary energy sources across Norway, Germany, Vietnam, and Australia in 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.',
+    chartSpec: WRITING_CHART_PRESETS.nationalPowerMixStacked,
+    tableData: {
+      caption: '2025 national generation mix by source (%)',
+      headers: ['Country', 'Hydro & Wind', 'Solar PV', 'Nuclear & Bio', 'Fossil Thermal'],
+      rows: [
+        ['Norway', 92, 2, 4, 2],
+        ['Germany', 43, 16, 15, 26],
+        ['Vietnam', 34, 14, 3, 49],
+        ['Australia', 29, 24, 2, 45]
+      ]
+    }
+  },
+  {
+    id: 'sample-combo-w1',
+    examId: 'ielts',
+    sectionKey: 'writing',
+    task: 'task1',
+    source: '[SAMPLE · COMBO CHART] IELTS Academic Writing Task 1',
+    title: 'University Library Print Loans vs. Digital Share (2018–2025)',
+    durationSec: 1200,
+    minWords: 150,
+    prompt: 'The combination chart shows annual physical print book loans (in thousands) alongside the percentage share of total research access conducted through digital databases at a university library between 2018 and 2025. Summarise the main features and make relevant comparisons. Write at least 150 words.',
+    chartSpec: WRITING_CHART_PRESETS.universityLibraryCombo,
+    tableData: {
+      caption: 'Print loans (thousands) & digital access share (%)',
+      headers: ['Metric', '2018', '2020', '2022', '2025'],
+      rows: [
+        ['Print Book Loans (k)', 142, 76, 74, 49],
+        ['Digital Access Share (%)', 32, 78, 80, 93]
       ]
     }
   },
@@ -1664,187 +1760,194 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
     source: 'Olympic 30/4 Tiếng Anh HCM · Part IV Sentence Transformation (20 / 100 pts)',
     title: 'C2 Key-Word Rewrites, Inversion & Synthesis Drill',
     durationSec: 1200,
-    minWords: 120,
-    prompt: 'Rewrite the following five C2 sentences cleanly in full (incorporating each given prompt/keyword without altering meaning), then write a concise 80-word analytical note explaining the grammatical structures used:\n1. She only realized the archive had been mislabelled after the lecture ended. → Not until...\n2. Critics strongly disapproved of the developer’s plan to demolish the observatory. → [DIM] Critics took a...\n3. He didn’t hesitate for a moment before volunteering to translate the treaty. → [BONES] He made...\n4. Although the experiment looked trivial, it reshaped battery chemistry. → Trivial...\n5. We should have audited the sensors much earlier. → It is high time...'
+    minWords: 40,
+    prompt: 'Complete each sentence transformation below so that it has a similar meaning to the first sentence, using the starter or word given in brackets without changing it.',
+    transformItems: [
+      {
+        id: 'oly25-w1-1',
+        num: 1,
+        original: 'She only realized the archive had been mislabelled after the lecture ended.',
+        prefix: 'Not until ',
+        suffix: '.',
+        answers: [
+          'the lecture ended did she realize the archive had been mislabelled',
+          'the lecture had ended did she realize the archive had been mislabelled',
+          'the lecture ended did she realise the archive had been mislabelled',
+          'the lecture ended did she realise the archive had been mislabeled',
+          'the lecture ended did she realize the archive had been mislabeled'
+        ],
+        note: 'Negative time inversion after "Not until + clause": auxiliary "did" precedes subject "she".'
+      },
+      {
+        id: 'oly25-w1-2',
+        num: 2,
+        original: 'Critics strongly disapproved of the developer’s plan to demolish the observatory.',
+        keyword: 'DIM',
+        prefix: 'Critics took a ',
+        suffix: ' the developer’s plan to demolish the observatory.',
+        answers: ['dim view of'],
+        note: 'Idiom: "take a dim view of something" = disapprove strongly of.'
+      },
+      {
+        id: 'oly25-w1-3',
+        num: 3,
+        original: 'He didn’t hesitate for a moment before volunteering to translate the treaty.',
+        keyword: 'BONES',
+        prefix: 'He made ',
+        suffix: ' to translate the treaty.',
+        answers: ['no bones about volunteering'],
+        note: 'Idiom: "make no bones about + V-ing" = do something openly without hesitation.'
+      },
+      {
+        id: 'oly25-w1-4',
+        num: 4,
+        original: 'Although the experiment looked trivial, it reshaped battery chemistry.',
+        prefix: 'Trivial ',
+        suffix: ', it reshaped battery chemistry.',
+        answers: ['as the experiment looked', 'though the experiment looked'],
+        note: 'Concessive fronting: Adjective + as/though + Subject + Verb.'
+      },
+      {
+        id: 'oly25-w1-5',
+        num: 5,
+        original: 'We should have audited the sensors much earlier.',
+        prefix: 'It is high time ',
+        suffix: '.',
+        answers: ['we audited the sensors', 'we audited the sensors earlier', 'we audited the sensors much earlier'],
+        note: 'Subjunctive past tense after "It is high time + Subject + past simple".'
+      }
+    ]
+  },
+  {
+    id: 'oly25-w2',
+    examId: 'olympic304',
+    sectionKey: 'transform',
+    task: 'task1',
+    source: 'Olympic 30/4 & HSG · Key-Word Sentence Transformation (Items 51–60)',
+    title: 'Part IV Sentence Transformation — Key-Word Set (51–60)',
+    durationSec: 1200,
+    minWords: 50,
+    prompt: 'Complete the second sentence so that it has a similar meaning to the first sentence, using the word given in brackets. Do not change the word given.',
+    transformItems: [
+      {
+        id: 'oly25-w2-51',
+        num: 51,
+        original: 'He enrolled in an intensive coding course because he wanted to switch his career to software development.',
+        keyword: 'VIEW',
+        prefix: 'He enrolled in an intensive coding course ',
+        suffix: ' his career to software development.',
+        answers: ['with a view to switching'],
+        note: '"with a view to + V-ing" expresses purpose.'
+      },
+      {
+        id: 'oly25-w2-52',
+        num: 52,
+        original: 'I really regret not listening to my supervisor’s advice before submitting the proposal.',
+        keyword: 'WISH',
+        prefix: 'I ',
+        suffix: ' my supervisor’s advice before submitting the proposal.',
+        answers: ['wish i had listened to', "wish i'd listened to"],
+        note: 'Past regret takes "wish + Subject + past perfect (had listened to)".'
+      },
+      {
+        id: 'oly25-w2-53',
+        num: 53,
+        original: 'She was so shocked by the sudden news that she couldn’t say a single word.',
+        keyword: 'LOSS',
+        prefix: 'The sudden news left ',
+        suffix: '.',
+        answers: ['her at a loss for words', 'her completely at a loss for words'],
+        note: 'Idiom: "leave someone at a loss for words".'
+      },
+      {
+        id: 'oly25-w2-54',
+        num: 54,
+        original: 'The new manager has decided to abolish the outdated dress code policy.',
+        keyword: 'AWAY',
+        prefix: 'The new manager has decided ',
+        suffix: ' the outdated dress code policy.',
+        answers: ['to do away with'],
+        note: 'Phrasal verb: "do away with" = abolish / eliminate.'
+      },
+      {
+        id: 'oly25-w2-55',
+        num: 55,
+        original: 'You should never assume that your best friend will always help you without expressing gratitude.',
+        keyword: 'GRANTED',
+        prefix: 'You should never ',
+        suffix: ' your best friend will always help you.',
+        answers: ['take it for granted that'],
+        note: 'Fixed structure: "take it for granted that + clause".'
+      },
+      {
+        id: 'oly25-w2-56',
+        num: 56,
+        original: 'When assessing their test results, the examiner considered the fact that the students were ill.',
+        keyword: 'ALLOWANCES',
+        prefix: 'When assessing their test results, the examiner ',
+        suffix: ' the fact that the students were ill.',
+        answers: ['made allowances for'],
+        note: 'Collocation: "make allowances for" = take extenuating circumstances into account.'
+      },
+      {
+        id: 'oly25-w2-57',
+        num: 57,
+        original: 'The headmaster praised Mark because he had made rapid progress in mathematics.',
+        keyword: 'LEAPS',
+        prefix: 'The headmaster praised Mark because he had ',
+        suffix: ' in mathematics.',
+        answers: [
+          'come on in leaps and bounds',
+          'come on by leaps and bounds',
+          'made progress by leaps and bounds',
+          'made progress in leaps and bounds',
+          'progressed by leaps and bounds',
+          'progressed in leaps and bounds',
+          'improved by leaps and bounds',
+          'improved in leaps and bounds'
+        ],
+        note: 'Idiom: "come on / progress / improve by (or in) leaps and bounds".'
+      },
+      {
+        id: 'oly25-w2-58',
+        num: 58,
+        original: 'The moment the prime minister stepped onto the podium, the audience burst into applause.',
+        keyword: 'SOONER',
+        prefix: '',
+        suffix: ' podium than the audience burst into applause.',
+        answers: [
+          'no sooner had the prime minister stepped onto the',
+          'no sooner did the prime minister step onto the'
+        ],
+        note: 'Negative inversion: "No sooner had + Subject + past participle ... than ...".'
+      },
+      {
+        id: 'oly25-w2-59',
+        num: 59,
+        original: 'The young novelist became an overnight sensation across the country with her debut thriller.',
+        keyword: 'STORM',
+        prefix: 'The young novelist ',
+        suffix: ' her debut thriller.',
+        answers: ['took the country by storm with'],
+        note: 'Idiom: "take [a place] by storm" = achieve sudden, widespread success.'
+      },
+      {
+        id: 'oly25-w2-60',
+        num: 60,
+        original: 'Despite fierce criticism from the media, the foreign minister refused to make any concessions regarding the new policy.',
+        keyword: 'GROUND',
+        prefix: 'Despite fierce criticism from the media, the foreign minister refused ',
+        suffix: ' regarding the new policy.',
+        answers: ['to give any ground', 'to give ground', 'to yield any ground', 'to yield ground'],
+        note: 'Collocation: "refuse to give (any) ground" = refuse to yield or concede.'
+      }
+    ]
   }
 ];
 
-export const SPEAKING_TESTS: SpeakingTest[] = [
-  {
-    id: 'mock-s1',
-    examId: 'ielts',
-    sectionKey: 'speaking',
-    isMock: true,
-    examMode: 'ielts',
-    source: '[MOCK EXAM 01] IELTS Speaking Full Mock (Parts 1–3)',
-    title: 'Quiet Spaces, Digital Focus & Lifelong Learning',
-    turns: [
-      {
-        part: 1,
-        label: 'Part 1 · Warm-Up (Q1)',
-        prompt: 'Hello, welcome to your mock IELTS Speaking test. Let us start with Part 1: do you usually study in a quiet environment, or do you prefer background sounds like music or a café?',
-        speakSec: 45
-      },
-      {
-        part: 1,
-        label: 'Part 1 · Daily Routines (Q2)',
-        prompt: 'What is one digital app or tool you use every week to stay organized, and how would your routine change without it?',
-        speakSec: 45
-      },
-      {
-        part: 2,
-        label: 'Part 2 · Cue Card Long Turn (1–2 min)',
-        prompt: 'Now I am giving you a Part 2 cue card. You have one minute to jot notes, and then please speak for one to two minutes uninterrupted.',
-        cueCardBullets: [
-          'Describe a challenging academic topic or exam skill you recently improved.',
-          'What the topic or skill was',
-          'Why you found it difficult at first',
-          'What methods or feedback helped you overcome the challenge',
-          'And explain how you felt once you noticed clear progress.'
-        ],
-        prepSec: 60,
-        speakSec: 120
-      },
-      {
-        part: 3,
-        label: 'Part 3 · Discussion (Q1)',
-        prompt: 'Moving into Part 3: why do you think standardized exams remain so influential for university admissions despite growing criticism?',
-        speakSec: 60
-      },
-      {
-        part: 3,
-        label: 'Part 3 · Discussion (Q2)',
-        prompt: 'How should schools balance teaching independent critical thinking with training students for timed competitive tests?',
-        speakSec: 60
-      }
-    ]
-  },
-  {
-    id: 'mock-s2',
-    examId: 'nec',
-    sectionKey: 'speaking',
-    isMock: true,
-    examMode: 'nec',
-    source: 'NEC (HSGQG) · Day 2 Monologue Speaking (2.0 / 20.0 pts)',
-    title: 'Meritocracy, Authorship & Civic Debate (C1–C2)',
-    turns: [
-      {
-        part: 1,
-        label: 'NEC Opening · Position Framing',
-        prompt: 'Welcome to your NEC Day 2 Speaking mock. To begin: should national competitions prioritize spontaneous analytical speaking over memorized rhetorical templates? Give a clear stance.',
-        speakSec: 60
-      },
-      {
-        part: 2,
-        label: 'NEC 5-Min Monologue Prompt (Compressed 2m Mock)',
-        prompt: 'You have one minute to structure a balanced C2 argument on the following prompt, then deliver a cohesive monologue with counter-argument and rebuttal.',
-        cueCardBullets: [
-          'Topic: "When automated tools can draft essays effortlessly, authentic spoken defense becomes the truest test of human understanding."',
-          'Define what constitutes genuine intellectual ownership',
-          'Weigh potential equity drawbacks for introverted or non-native speakers',
-          'Propose a practical assessment model for future national exams'
-        ],
-        prepSec: 60,
-        speakSec: 120
-      },
-      {
-        part: 3,
-        label: 'NEC Cross-Examination (Q1)',
-        prompt: 'Critics argue oral examinations introduce unconscious examiner bias compared with anonymous written papers. How would you rebut or qualify that objection?',
-        speakSec: 60
-      },
-      {
-        part: 3,
-        label: 'NEC Cross-Examination (Q2)',
-        prompt: 'Looking ten years ahead, which communicative skill will distinguish top-tier scholars most sharply from automated systems?',
-        speakSec: 60
-      }
-    ]
-  },
-  {
-    id: 'hsg25-s1',
-    examId: 'hsg',
-    sectionKey: 'speaking',
-    examMode: 'hsg',
-    source: 'HSG Tiếng Anh · Gifted Round 2 Speaking (2.0 / 20.0 pts)',
-    title: 'Youth Innovation, Urban Green Space & Public Libraries',
-    turns: [
-      {
-        part: 1,
-        label: 'HSG Opening · Warm-Up',
-        prompt: 'Welcome to the HSG Gifted Round 2 Speaking assessment. First, what public facility in your city or province has influenced your study habits the most?',
-        speakSec: 45
-      },
-      {
-        part: 2,
-        label: 'HSG Topic Monologue (Prep + 2m Speech)',
-        prompt: 'You have one minute to prepare notes on this provincial topic, then present a clear, structured response with concrete examples.',
-        cueCardBullets: [
-          'Topic: "Cities invest heavily in commercial centres, yet free public libraries and green parks contribute far more to long-term youth potential."',
-          'State your thesis clearly',
-          'Offer two concrete civic or educational arguments',
-          'Acknowledge and address one counter-argument'
-        ],
-        prepSec: 60,
-        speakSec: 120
-      },
-      {
-        part: 3,
-        label: 'HSG Panel Follow-Up (Q1)',
-        prompt: 'How can local high schools encourage students to read beyond exam syllabuses when academic schedules are already packed?',
-        speakSec: 60
-      }
-    ]
-  },
-  {
-    id: 'cam20-s1',
-    examId: 'ielts',
-    sectionKey: 'speaking',
-    examMode: 'ielts',
-    source: 'Cambridge IELTS 20 · Full Speaking Interview (Parts 1–3)',
-    title: 'Self-Directed Learning & Study Habits',
-    turns: [
-      {
-        part: 1,
-        label: 'Part 1 · Introduction (Q1)',
-        prompt: 'Good afternoon. Let us begin with Part 1. Where do you usually prefer to study or work during the week, and why does that space suit you?',
-        speakSec: 45
-      },
-      {
-        part: 1,
-        label: 'Part 1 · Familiar Topics (Q2)',
-        prompt: 'Do you find it easier to concentrate early in the morning or later in the evening? How has that changed over the past few years?',
-        speakSec: 45
-      },
-      {
-        part: 2,
-        label: 'Part 2 · Individual Long Turn (Cue Card)',
-        prompt: 'Now for Part 2. You have one minute to prepare notes on this topic, and then you should speak for one to two minutes uninterrupted.',
-        cueCardBullets: [
-          'Describe a practical skill you taught yourself outside of school or university.',
-          'What the skill was and when you started learning it',
-          'What resources or practice routines you used',
-          'What obstacles you faced while improving',
-          'And explain how this skill has benefited you since.'
-        ],
-        prepSec: 60,
-        speakSec: 120
-      },
-      {
-        part: 3,
-        label: 'Part 3 · Abstract Two-Way Discussion (Q1)',
-        prompt: 'Let us move on to Part 3. Why do you think self-study platforms have become so popular compared with traditional classroom courses?',
-        speakSec: 60
-      },
-      {
-        part: 3,
-        label: 'Part 3 · Abstract Two-Way Discussion (Q2)',
-        prompt: 'In the future, do you believe human teachers will remain essential for high-stakes skills like writing and speaking, or will automated feedback replace much of that role?',
-        speakSec: 60
-      }
-    ]
-  }
-];
+export const PART2_START_CUE: string = speakingMonologues.part2StartCue;
+export const EXAMINER_CHECKIN_LINES: string[] = speakingMonologues.examinerCheckInLines;
+export const SPEAKING_TESTS: SpeakingTest[] = speakingMonologues.speakingTests as SpeakingTest[];
 
 export const SPEAKING_TEST: SpeakingTest = SPEAKING_TESTS[0];
 

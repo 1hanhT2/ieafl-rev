@@ -15,6 +15,7 @@ import {
 import { createWorkspaceController, type CloudSnapshot } from './workspace';
 import { initStudyAgent } from './studyAgent';
 import { initFooterLogoShader } from './footerLogoShader';
+import { initHeroLearnShader } from './heroLearnShader';
 import { enhanceIeaflSelects, closeAllIeaflDropdowns } from './ieaflSelect';
 import { BUILTIN_AVATARS } from './examiner3d';
 import {
@@ -26,6 +27,8 @@ import {
   setCustomAvatarUrlFromSettings,
   previewExaminerVoice,
   stopVoicePreview,
+  fetchSpeakingAudioBankStatus,
+  triggerServerAudioPregenerate,
 } from './examinerSettings';
 import {
   EXAM_CONFIGS,
@@ -72,25 +75,61 @@ function readLocalRoadmapSteps(): string[] {
 }
 
 function renderHeaderAuthControls(): void {
-  const desktopBtn = document.getElementById('auth-btn-desktop');
-  const mobileBtn = document.getElementById('auth-btn-mobile');
-  const targets = [desktopBtn, mobileBtn].filter(Boolean) as HTMLButtonElement[];
-  for (const btn of targets) {
+  const desktopBtn = document.getElementById('auth-btn-desktop') as HTMLButtonElement | null;
+  const mobileBtn = document.getElementById('auth-btn-mobile') as HTMLButtonElement | null;
+
+  if (desktopBtn) {
+    const labelEl = desktopBtn.querySelector<HTMLElement>('.auth-user-label');
+    const setDesktopLabel = (text: string): void => {
+      if (labelEl) {
+        labelEl.textContent = text;
+      } else {
+        desktopBtn.textContent = text;
+      }
+    };
+
     if (!cloudState.authReady) {
-      btn.textContent = '(Auth…)';
-      btn.disabled = true;
+      setDesktopLabel('Auth…');
+      desktopBtn.disabled = true;
+      desktopBtn.removeAttribute('title');
+    } else if (cloudState.user) {
+      const userName = (
+        cloudState.profile?.displayName ||
+        cloudState.user.displayName ||
+        cloudState.user.email?.split('@')[0] ||
+        'Account'
+      ).trim();
+      setDesktopLabel(userName);
+      desktopBtn.disabled = false;
+      desktopBtn.title = `${userName} · Open user profile`;
+      desktopBtn.setAttribute(
+        'aria-label',
+        `Signed in with Google as ${userName}. Open your profile and monthly band forecast.`
+      );
+    } else {
+      setDesktopLabel('Google Sign-In');
+      desktopBtn.disabled = false;
+      desktopBtn.title = 'Sign in with Google';
+      desktopBtn.setAttribute('aria-label', 'Sign in exclusively with Google via Firebase');
+    }
+  }
+
+  if (mobileBtn) {
+    if (!cloudState.authReady) {
+      mobileBtn.textContent = '(Auth…)';
+      mobileBtn.disabled = true;
     } else if (cloudState.user) {
       const firstName = (cloudState.profile?.displayName || cloudState.user.displayName || 'Account')
         .trim()
         .split(/\s+/)[0]
         .slice(0, 14);
-      btn.textContent = `(${firstName} · Profile)`;
-      btn.disabled = false;
-      btn.setAttribute('aria-label', `Signed in as ${cloudState.user.email || firstName}. Open your profile and monthly band forecast.`);
+      mobileBtn.textContent = `(${firstName} · Profile)`;
+      mobileBtn.disabled = false;
+      mobileBtn.setAttribute('aria-label', `Signed in as ${cloudState.user.email || firstName}. Open your profile and monthly band forecast.`);
     } else {
-      btn.textContent = '(Google Sign-In)';
-      btn.disabled = false;
-      btn.setAttribute('aria-label', 'Sign in exclusively with Google via Firebase');
+      mobileBtn.textContent = '(Google Sign-In)';
+      mobileBtn.disabled = false;
+      mobileBtn.setAttribute('aria-label', 'Sign in exclusively with Google via Firebase');
     }
   }
 }
@@ -213,6 +252,8 @@ declare global {
       setCustomAvatarUrl: typeof setCustomAvatarUrlFromSettings;
       previewVoice: typeof previewExaminerVoice;
       stopVoicePreview: typeof stopVoicePreview;
+      getAudioBankStatus: typeof fetchSpeakingAudioBankStatus;
+      pregenerateAudioBank: typeof triggerServerAudioPregenerate;
     };
     IEAFL_EXAM_SCORING?: {
       EXAM_CONFIGS: typeof EXAM_CONFIGS;
@@ -246,6 +287,8 @@ window.IEAFL_EXAMINER_SETTINGS = {
   setCustomAvatarUrl: setCustomAvatarUrlFromSettings,
   previewVoice: previewExaminerVoice,
   stopVoicePreview,
+  getAudioBankStatus: fetchSpeakingAudioBankStatus,
+  pregenerateAudioBank: triggerServerAudioPregenerate,
 };
 
 window.IEAFL_CLOUD = {
@@ -298,6 +341,9 @@ initStudyAgent();
 
 // Mount WebGL GLSL Pac-Man chase hover shader on the footer IEAFL wordmark
 initFooterLogoShader();
+
+// Mount WebGL GLSL animated dithering-dot shader on "LEARN" in the hero tagline
+initHeroLearnShader();
 
 // Stylize any native <select> elements on initial non-workspace views & route changes
 enhanceIeaflSelects(document);

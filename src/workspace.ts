@@ -18,6 +18,8 @@ import {
   LISTENING_TESTS,
   WRITING_PROMPTS,
   SPEAKING_TESTS,
+  PART2_START_CUE,
+  EXAMINER_CHECKIN_LINES,
   SKILL_META,
   evaluateWritingRubric,
   evaluateSpeakingRubric,
@@ -25,6 +27,17 @@ import {
   type WritingRubricResult,
   type SpeakingRubricResult,
 } from './workspaceData';
+import { renderChartModule, tableDataToBarSpec } from './charts';
+import {
+  SAMPLE_WORKSHEET_TEMPLATE,
+  deleteCustomTransformSet,
+  evaluateTransformationAnswers,
+  loadCustomTransformSets,
+  looksLikeTransformationPrompt,
+  parseTransformationWorksheet,
+  type CustomTransformSet,
+  type TransformSetEvaluation,
+} from './sentenceTransform';
 import {
   EXAM_CONFIGS,
   EXAM_ORDER,
@@ -50,12 +63,33 @@ import {
   createSpeakingStageEngine,
   type StageRecorderController,
 } from './speakingEngine';
+import { createLiveReactionMonitor } from './liveReactionMonitor';
 import {
   enhanceIeaflSelects,
   closeAllIeaflDropdowns,
 } from './ieaflSelect';
+import {
+  clearFullExamSitting,
+  computeExamCompletion,
+  computeFullExamComposite,
+  filterCatalogExams,
+  getCatalogExams,
+  loadFullExamSitting,
+  saveFullExamSitting,
+  type CatalogExam,
+  type CatalogFilterState,
+  type CompletionStatusFilter,
+  type FullExamSitting,
+  type PartCode,
+} from './examCatalog';
+import {
+  renderCatalogView,
+  renderExamDetailModal,
+  renderFullExamSummaryView,
+  renderRunnerContextBar,
+} from './catalogView';
 
-export type WorkspaceTab = 'reading' | 'listening' | 'writing' | 'speaking' | 'progress' | 'admin';
+export type WorkspaceTab = 'catalog' | 'reading' | 'listening' | 'writing' | 'speaking' | 'progress' | 'admin';
 
 export interface WorkspaceMountOptions {
   exam?: string;
@@ -112,6 +146,7 @@ function googleMarkSvg(): string {
 
 function pixelIcon(kind: WorkspaceTab): string {
   const colorMap: Record<WorkspaceTab, string> = {
+    catalog: '#2370E8',
     reading: '#D873B3',
     listening: '#2BA676',
     writing: '#A98BF7',
@@ -120,6 +155,7 @@ function pixelIcon(kind: WorkspaceTab): string {
     admin: '#FF5A5A',
   };
   const maps: Record<WorkspaceTab, string[]> = {
+    catalog: ['11111011111','12221012221','12221012221','12221012221','11111011111','00000000000','11111011111','12221012221','12221012221','12221012221','11111011111'],
     reading: ['11111011111','12221012221','12121012121','12221012221','12121012121','12221012221','12121012121','12221012221','11111111111','00001210000','00001110000'],
     listening: ['00011111000','00122222100','01210001210','12100000121','12100000121','11100000111','12100000121','12100000121','12100000121','01100000110','00000000000'],
     writing: ['00000001110','00000012211','00000122121','00001221210','00012212100','00122121000','01221210000','01212100000','01121000000','01110000000','11111111111'],
@@ -159,17 +195,84 @@ function playBeep(): void {
   }
 }
 
+function playCheckInBeep(): void {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [587.33, 783.99];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, now + idx * 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.13);
+      osc.stop(now + idx * 0.13 + 0.12);
+    });
+  } catch {
+    // Ignore audio context block
+  }
+}
+
+function playAutoPauseBeep(): void {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [659.25, 440];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.065, now + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.14);
+      osc.stop(now + idx * 0.14 + 0.15);
+    });
+  } catch {
+    // Ignore audio context block
+  }
+}
+
+type TimedSectionKey = 'reading' | 'listening' | 'writing';
+type TimedSectionPhase = 'idle' | 'active' | 'paused' | 'submitted';
+
+const SECTION_CHECKIN_IDLE_SEC = 45;
+const SECTION_AUTOPAUSE_IDLE_SEC = 75;
+
 export function createWorkspaceController(
   getCloud: () => CloudSnapshot,
   onSyncGoalsSuccess: (profile: UserProfile) => void
 ): WorkspaceController {
   let rootEl: HTMLElement | null = null;
-  let activeTab: WorkspaceTab = 'reading';
+  let activeTab: WorkspaceTab = 'catalog';
   let progressFocusExam: ExamId = getStoredFocusExam();
   let progressShowAllExams = false;
   let statusNotice = '';
   let statusKind: 'ok' | 'err' | '' = '';
   let authBusy = false;
+
+  // Exam Catalog & Full-Length Runner State
+  let catalogFilter: CatalogFilterState = {
+    examId: 'all',
+    sectionCodes: [],
+    status: 'all',
+  };
+  let selectedModalExamId: string | null = null;
+  let runnerMode: 'single' | 'full' | 'standalone' = 'standalone';
+  let activeCatalogExamId: string | null = null;
+  let activeCatalogPartIndex = 0;
+  let activeFullSitting: FullExamSitting | null = null;
+  let showFullSummary = false;
 
   // Reading Player State
   let readingTestIdx = 0;
@@ -177,32 +280,48 @@ export function createWorkspaceController(
   let readingFlags: Record<string, boolean> = {};
   let readingCrossed: Record<string, boolean> = {};
   let readingActiveQ = 1;
-  let readingSubmitted = false;
+  let readingPhase: TimedSectionPhase = 'idle';
   let readingTimeLeft = READING_TESTS[0].durationSec;
-  let readingRunning = false;
   let readingTimerId: number | null = null;
+  let readingPauseReason = '';
+  let readingInactivitySec = 0;
+  let readingPauseOfferVisible = false;
   let readingHighlightColor: 'yellow' | 'pink' | 'mint' = 'yellow';
   let readingSavedCloud = false;
 
   // Listening Player State
   let listeningTestIdx = 0;
   let listeningAnswers: Record<string, string> = {};
-  let listeningSubmitted = false;
+  let listeningPhase: TimedSectionPhase = 'idle';
+  let listeningTimeLeft = LISTENING_TESTS[0].durationSec;
+  let listeningTimerId: number | null = null;
+  let listeningPauseReason = '';
+  let listeningInactivitySec = 0;
+  let listeningPauseOfferVisible = false;
   let listeningPlaying = false;
   let listeningCueIdx = -1;
+  let listeningWasPlayingOnPause = false;
+  let listeningResumeCueIdx = 0;
   let listeningPlayCount = 0;
   let listeningExamLock = true;
   let listeningRate = 1.0;
   let listeningSavedCloud = false;
 
-  // Writing Studio State
+  // Writing Studio & Sentence Transformation State
   let writingPromptId = WRITING_PROMPTS[0].id;
   let writingDrafts: Record<string, string> = {};
+  let writingPhase: TimedSectionPhase = 'idle';
   let writingTimeLeft = WRITING_PROMPTS[0].durationSec;
-  let writingRunning = false;
   let writingTimerId: number | null = null;
+  let writingPauseReason = '';
+  let writingInactivitySec = 0;
+  let writingPauseOfferVisible = false;
   let writingResult: WritingRubricResult | null = null;
   let writingSavedCloud = false;
+
+  let transformAnswers: Record<string, Record<string, string>> = {};
+  let transformEval: TransformSetEvaluation | null = null;
+  let customTransformSets: CustomTransformSet[] = loadCustomTransformSets();
 
   // Speaking Examiner State (3D-Stage-First Game-Level Engine: Pre-Generated Gemini 3.8 TTS + Uninterrupted Recorder + Time-Freeze Pause)
   type SpeakingStagePhase =
@@ -215,14 +334,6 @@ export function createWorkspaceController(
     | 'complete';
   type StageProgressState = 'locked' | 'active' | 'transcribing' | 'cleared';
   type SpeakingPreloadState = 'idle' | 'loading' | 'ready';
-
-  const PART2_START_CUE = 'Your preparation time is up. Please begin speaking now.';
-  const EXAMINER_CHECKIN_LINES = [
-    "Hey, are you there? Take your time, or we can pause the exam whenever you need.",
-    "Hello, are you still with me? Feel free to start speaking, or let me pause the timer for a moment.",
-    "Just checking in — I didn't hear anything yet. Would you like to pause for a quick break?",
-    "Are you still there? No rush at all — begin whenever you're ready, or press pause if you need a minute.",
-  ];
 
   let speakingTestIdx = 0;
   let speakingTurnIdx = 0;
@@ -272,6 +383,34 @@ export function createWorkspaceController(
   const examiner3dHost = document.createElement('div');
   examiner3dHost.className = 'ws-3d-canvas-host';
   let avatarStatus: AvatarStatus = examiner3d.getStatus();
+  let reactionMonitorToken = 0;
+  const liveReactionMonitor = createLiveReactionMonitor({
+    onReaction(state, level) {
+      if (
+        reactionMonitorToken !== speakingSessionToken ||
+        speakingPhase !== 'candidate_speaking' ||
+        speakingPaused ||
+        speakingMicMuted ||
+        speakingCheckInBusy ||
+        !getExaminerSettings().liveReactionCues
+      ) {
+        return;
+      }
+      if (state === 'coherent') {
+        examiner3d.setConfusion(0, { source: 'speech' });
+      } else if (state === 'mild_confusion') {
+        examiner3d.setConfusion(Math.max(0.52, Math.min(0.68, level)), {
+          source: 'speech',
+          holdSec: 3.6,
+        });
+      } else {
+        examiner3d.setConfusion(Math.max(0.84, Math.min(1.0, level)), {
+          source: 'speech',
+          holdSec: 4.4,
+        });
+      }
+    },
+  });
 
   function playStageClearChime(): void {
     try {
@@ -363,13 +502,20 @@ export function createWorkspaceController(
     const audioFillEl = document.getElementById('ws-preload-audio-fill');
     const startWrapEl = document.getElementById('ws-preload-start-wrap');
 
+    const prefs = getExaminerSettings();
+    const isServerStore = prefs.audioDeliveryMode !== 'ondemand';
+
     if (titleEl) {
       titleEl.textContent = allReady ? 'Speaking Room Ready' : 'Preparing Speaking Room…';
     }
     if (subEl) {
       subEl.textContent = allReady
-        ? '3D examiner and all voice prompts are cached for zero-delay transitions.'
-        : 'Loading 3D examiner model and pre-generating examiner voices behind the scenes.';
+        ? isServerStore
+          ? '3D examiner and pre-generated server audio files are loaded for instant transitions.'
+          : '3D examiner and on-demand voice clips are ready for zero-delay transitions.'
+        : isServerStore
+          ? 'Loading 3D examiner model and pre-generated speaking audio files from server…'
+          : 'Loading 3D examiner model and synthesizing examiner voices on demand…';
     }
     if (modelStateEl) {
       if (avatarStatus.state === 'ready') {
@@ -385,15 +531,15 @@ export function createWorkspaceController(
       modelFillEl.classList.toggle('is-done', modelDone);
     }
 
-    const prefs = getExaminerSettings();
     if (audioStateEl) {
       if (audioDone) {
+        const modeLabel = isServerStore ? 'server store' : 'on-demand';
         audioStateEl.textContent =
           speakingPreloadAudioFailed > 0
             ? `${speakingPreloadAudioDone}/${speakingPreloadAudioTotal} clips cached (${speakingPreloadAudioFailed} fallback)`
-            : `All ${speakingPreloadAudioTotal} audio clips ready · ${prefs.voiceName}`;
+            : `All ${speakingPreloadAudioTotal} audio clips ready · ${prefs.voiceName} (${modeLabel})`;
       } else {
-        audioStateEl.textContent = `${speakingPreloadAudioDone}/${speakingPreloadAudioTotal} · ${speakingPreloadAudioLabel || 'Synthesizing voice…'}`;
+        audioStateEl.textContent = `${speakingPreloadAudioDone}/${speakingPreloadAudioTotal} · ${speakingPreloadAudioLabel || (isServerStore ? 'Fetching server audio…' : 'Synthesizing voice…')}`;
       }
     }
     if (audioFillEl) {
@@ -429,7 +575,7 @@ export function createWorkspaceController(
     const activeTest = getActiveSpeakingTest();
     const prefs = getExaminerSettings();
     const examMode = activeTest.examMode || 'ielts';
-    const nextKey = `${activeTest.id}|${prefs.voiceName}|${examMode}`;
+    const nextKey = `${activeTest.id}|${prefs.voiceName}|${examMode}|${prefs.audioDeliveryMode}`;
 
     if (!force && speakingPreloadKey === nextKey && (speakingPreloadState === 'loading' || speakingPreloadState === 'ready')) {
       updatePreloadOverlayDom();
@@ -461,7 +607,8 @@ export function createWorkspaceController(
           speakingPreloadAudioFailed = info.failedCount;
           updatePreloadOverlayDom();
         },
-        abortCtrl.signal
+        abortCtrl.signal,
+        prefs.audioDeliveryMode
       )
       .then((res) => {
         if (abortCtrl.signal.aborted) return;
@@ -483,11 +630,75 @@ export function createWorkspaceController(
   });
 
   function onExaminerSettingsUpdated(): void {
+    const prefs = getExaminerSettings();
+    if (!prefs.liveReactionCues) {
+      liveReactionMonitor.stop();
+      examiner3d.clearConfusion();
+    }
     if (activeTab === 'speaking') {
       void examiner3d.applySavedSettings();
       if (speakingPhase === 'idle') {
         ensureSpeakingPreload(false);
       }
+    }
+  }
+
+  function applyNoSpeechConfusionProgress(
+    elapsedNoSpeechSec: number,
+    checkInSec: number,
+    token: number
+  ): void {
+    if (
+      token !== speakingSessionToken ||
+      speakingPhase !== 'candidate_speaking' ||
+      speakingPaused ||
+      speakingMicMuted ||
+      speakingSpeechHeard ||
+      speakingCheckInBusy ||
+      !getExaminerSettings().liveReactionCues
+    ) {
+      return;
+    }
+    if (speakingCheckInCount === 0) {
+      // First quiet window before automatic check-in dialogue: gently grow puzzled halfway in
+      const startSec = Math.max(3.8, checkInSec * 0.48);
+      if (elapsedNoSpeechSec < startSec) {
+        examiner3d.setConfusion(0, { source: 'absence' });
+        return;
+      }
+      const p = Math.min(1, (elapsedNoSpeechSec - startSec) / Math.max(1, checkInSec - startSec));
+      examiner3d.setConfusion(0.52 + p * 0.28, { source: 'absence' });
+    } else {
+      // Second quiet window before auto-pause: show clearer '?' / '?!' confusion
+      const startSec = Math.max(3.0, checkInSec * 0.36);
+      if (elapsedNoSpeechSec < startSec) {
+        examiner3d.setConfusion(0.18, { source: 'absence' });
+        return;
+      }
+      const p = Math.min(1, (elapsedNoSpeechSec - startSec) / Math.max(1, checkInSec - startSec));
+      examiner3d.setConfusion(0.62 + p * 0.34, { source: 'absence' });
+    }
+  }
+
+  function startLiveReactionStreamForStage(
+    turn: { prompt: string; label: string },
+    examMode: string,
+    token: number
+  ): void {
+    liveReactionMonitor.stop();
+    if (!getExaminerSettings().liveReactionCues) return;
+    const stream = speakingEngine.getMicStream();
+    if (!stream) return;
+    reactionMonitorToken = token;
+    liveReactionMonitor.start({
+      stream,
+      audioCtx: speakingEngine.getAudioContext(),
+      prompt: turn.prompt,
+      stageLabel: turn.label,
+      examMode,
+    });
+    if (speakingPaused || speakingMicMuted) {
+      liveReactionMonitor.setActive(false);
     }
   }
 
@@ -520,6 +731,7 @@ export function createWorkspaceController(
     speakingCheckInBusy = false;
     speakingCheckInCount = 0;
     stopSpeakingClock(true);
+    liveReactionMonitor.stop();
     speakingEngine.setExaminerPaused(false);
     speakingEngine.stopExaminerPlayback();
     if (activeStageRecorder) {
@@ -532,6 +744,7 @@ export function createWorkspaceController(
     }
     speakingMicMuted = false;
     speakingSpeechHeard = false;
+    examiner3d.clearConfusion();
     examiner3d.setPaused(false);
     examiner3d.setAudioLevels(0, 0);
     examiner3d.setMood('idle');
@@ -554,17 +767,26 @@ export function createWorkspaceController(
     speakingMicUnavailableReason = '';
   }
 
-  function clearAllTimers(): void {
-    if (readingTimerId !== null) {
+  function stopSectionTimer(section: TimedSectionKey): void {
+    if (section === 'reading' && readingTimerId !== null) {
       window.clearInterval(readingTimerId);
       readingTimerId = null;
-    }
-    if (writingTimerId !== null) {
+    } else if (section === 'listening' && listeningTimerId !== null) {
+      window.clearInterval(listeningTimerId);
+      listeningTimerId = null;
+    } else if (section === 'writing' && writingTimerId !== null) {
       window.clearInterval(writingTimerId);
       writingTimerId = null;
     }
-    readingRunning = false;
-    writingRunning = false;
+  }
+
+  function clearAllTimers(): void {
+    stopSectionTimer('reading');
+    stopSectionTimer('listening');
+    stopSectionTimer('writing');
+    if (readingPhase === 'active') readingPhase = 'paused';
+    if (listeningPhase === 'active') listeningPhase = 'paused';
+    if (writingPhase === 'active') writingPhase = 'paused';
     stopListeningPlayback();
     cancelSpeakingPreload();
     abortActiveSpeakingRun(true);
@@ -580,6 +802,711 @@ export function createWorkspaceController(
         // ignore
       }
     }
+  }
+
+  function getSectionPhase(section: TimedSectionKey): TimedSectionPhase {
+    if (section === 'reading') return readingPhase;
+    if (section === 'listening') return listeningPhase;
+    return writingPhase;
+  }
+
+  function renderSectionOfferBannerHtml(section: TimedSectionKey): string {
+    return `
+      <div class="ws-pause-offer-card is-inline" id="ws-${section}-offer-card" role="status" aria-live="polite">
+        <div class="ws-pause-offer-copy">
+          <span class="t-micro fw-600" style="color:var(--cobalt);">INACTIVITY CHECK-IN · BEEP ALERT</span>
+          <span class="t-small">No activity detected — pause the exam or click I'm Here to continue.</span>
+        </div>
+        <div class="ws-pause-offer-actions">
+          <button type="button" class="btn-primary btn-sm t-micro" data-sec-offer-pause="${section}"><span>Pause Exam</span></button>
+          <button type="button" class="chip-toggle t-micro" data-sec-offer-here="${section}">(I'm Here)</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindSectionOfferBannerEvents(slot: Element, section: TimedSectionKey): void {
+    slot.querySelector<HTMLButtonElement>(`[data-sec-offer-pause="${section}"]`)?.addEventListener('click', () => {
+      pauseSectionExam(section);
+    });
+    slot.querySelector<HTMLButtonElement>(`[data-sec-offer-here="${section}"]`)?.addEventListener('click', () => {
+      playBeep();
+      resetSectionInactivity(section, true);
+    });
+  }
+
+  function syncSectionOfferDom(section: TimedSectionKey): void {
+    const slot = document.getElementById(`ws-${section}-offer-slot`);
+    if (!slot) return;
+    const visible =
+      section === 'reading'
+        ? readingPauseOfferVisible && readingPhase === 'active'
+        : section === 'listening'
+          ? listeningPauseOfferVisible && listeningPhase === 'active'
+          : writingPauseOfferVisible && writingPhase === 'active';
+    if (!visible) {
+      if (slot.innerHTML !== '') slot.innerHTML = '';
+      return;
+    }
+    slot.innerHTML = renderSectionOfferBannerHtml(section);
+    bindSectionOfferBannerEvents(slot, section);
+  }
+
+  function resetSectionInactivity(section: TimedSectionKey, hideOffer = true): void {
+    if (section === 'reading') {
+      readingInactivitySec = 0;
+      if (hideOffer && readingPauseOfferVisible) {
+        readingPauseOfferVisible = false;
+        syncSectionOfferDom('reading');
+      }
+    } else if (section === 'listening') {
+      listeningInactivitySec = 0;
+      if (hideOffer && listeningPauseOfferVisible) {
+        listeningPauseOfferVisible = false;
+        syncSectionOfferDom('listening');
+      }
+    } else {
+      writingInactivitySec = 0;
+      if (hideOffer && writingPauseOfferVisible) {
+        writingPauseOfferVisible = false;
+        syncSectionOfferDom('writing');
+      }
+    }
+  }
+
+  function pauseSectionExam(section: TimedSectionKey, reason = ''): void {
+    if (getSectionPhase(section) !== 'active') return;
+    stopSectionTimer(section);
+
+    if (section === 'reading') {
+      readingPhase = 'paused';
+      readingPauseReason = reason;
+      readingPauseOfferVisible = false;
+      readingInactivitySec = 0;
+    } else if (section === 'listening') {
+      listeningWasPlayingOnPause = listeningPlaying;
+      listeningResumeCueIdx = Math.max(0, listeningCueIdx);
+      stopListeningPlayback();
+      listeningPhase = 'paused';
+      listeningPauseReason = reason;
+      listeningPauseOfferVisible = false;
+      listeningInactivitySec = 0;
+    } else {
+      writingPhase = 'paused';
+      writingPauseReason = reason;
+      writingPauseOfferVisible = false;
+      writingInactivitySec = 0;
+    }
+    render();
+  }
+
+  function startSectionTimer(section: TimedSectionKey): void {
+    stopSectionTimer(section);
+    const id = window.setInterval(() => {
+      if (getSectionPhase(section) !== 'active') {
+        stopSectionTimer(section);
+        return;
+      }
+
+      if (section === 'reading') {
+        if (readingTimeLeft > 0) {
+          readingTimeLeft--;
+          const el = document.getElementById('ws-reading-clock');
+          if (el) el.textContent = fmtClock(readingTimeLeft);
+        }
+        if (readingTimeLeft <= 0) {
+          stopSectionTimer('reading');
+          playAutoPauseBeep();
+          void submitReadingExam(true);
+          return;
+        }
+        readingInactivitySec++;
+        if (readingInactivitySec === SECTION_CHECKIN_IDLE_SEC && !readingPauseOfferVisible) {
+          readingPauseOfferVisible = true;
+          playCheckInBeep();
+          syncSectionOfferDom('reading');
+        } else if (readingInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
+          playAutoPauseBeep();
+          pauseSectionExam(
+            'reading',
+            `Paused automatically after inactivity — clock frozen at ${fmtClock(readingTimeLeft)}. Click Resume whenever you're ready.`
+          );
+        }
+      } else if (section === 'listening') {
+        if (listeningTimeLeft > 0) {
+          listeningTimeLeft--;
+          const el = document.getElementById('ws-listening-clock');
+          if (el) el.textContent = fmtClock(listeningTimeLeft);
+        }
+        if (listeningTimeLeft <= 0) {
+          stopSectionTimer('listening');
+          playAutoPauseBeep();
+          void submitListeningExam(true);
+          return;
+        }
+        if (listeningPlaying) {
+          listeningInactivitySec = 0;
+        } else {
+          listeningInactivitySec++;
+          if (listeningInactivitySec === SECTION_CHECKIN_IDLE_SEC && !listeningPauseOfferVisible) {
+            listeningPauseOfferVisible = true;
+            playCheckInBeep();
+            syncSectionOfferDom('listening');
+          } else if (listeningInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
+            playAutoPauseBeep();
+            pauseSectionExam(
+              'listening',
+              `Paused automatically after inactivity — clock frozen at ${fmtClock(listeningTimeLeft)}. Click Resume whenever you're ready.`
+            );
+          }
+        }
+      } else {
+        if (writingTimeLeft > 0) {
+          writingTimeLeft--;
+          const el = document.getElementById('ws-writing-clock');
+          if (el) el.textContent = fmtClock(writingTimeLeft);
+        }
+        if (writingTimeLeft <= 0) {
+          stopSectionTimer('writing');
+          playAutoPauseBeep();
+          void submitWritingExam(true);
+          return;
+        }
+        writingInactivitySec++;
+        if (writingInactivitySec === SECTION_CHECKIN_IDLE_SEC && !writingPauseOfferVisible) {
+          writingPauseOfferVisible = true;
+          playCheckInBeep();
+          syncSectionOfferDom('writing');
+        } else if (writingInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
+          playAutoPauseBeep();
+          pauseSectionExam(
+            'writing',
+            `Paused automatically after inactivity — clock frozen at ${fmtClock(writingTimeLeft)}. Click Resume whenever you're ready.`
+          );
+        }
+      }
+    }, 1000);
+
+    if (section === 'reading') readingTimerId = id;
+    else if (section === 'listening') listeningTimerId = id;
+    else writingTimerId = id;
+  }
+
+  function startSectionExam(section: TimedSectionKey): void {
+    if (getSectionPhase(section) !== 'idle') return;
+    playBeep();
+    if (section === 'reading') {
+      readingPhase = 'active';
+      readingPauseReason = '';
+      readingPauseOfferVisible = false;
+      readingInactivitySec = 0;
+      startSectionTimer('reading');
+      render();
+    } else if (section === 'listening') {
+      listeningPhase = 'active';
+      listeningPauseReason = '';
+      listeningPauseOfferVisible = false;
+      listeningInactivitySec = 0;
+      startSectionTimer('listening');
+      startListeningPlayback(0, true);
+    } else {
+      writingPhase = 'active';
+      writingPauseReason = '';
+      writingPauseOfferVisible = false;
+      writingInactivitySec = 0;
+      startSectionTimer('writing');
+      render();
+    }
+  }
+
+  function resumeSectionExam(section: TimedSectionKey): void {
+    if (getSectionPhase(section) !== 'paused') return;
+    playBeep();
+    if (section === 'reading') {
+      readingPhase = 'active';
+      readingPauseReason = '';
+      readingPauseOfferVisible = false;
+      readingInactivitySec = 0;
+      startSectionTimer('reading');
+      render();
+    } else if (section === 'listening') {
+      const shouldResumeAudio = listeningWasPlayingOnPause;
+      const cueIdx = listeningResumeCueIdx;
+      listeningWasPlayingOnPause = false;
+      listeningPhase = 'active';
+      listeningPauseReason = '';
+      listeningPauseOfferVisible = false;
+      listeningInactivitySec = 0;
+      startSectionTimer('listening');
+      if (shouldResumeAudio) {
+        startListeningPlayback(cueIdx, true);
+      } else {
+        render();
+      }
+    } else {
+      writingPhase = 'active';
+      writingPauseReason = '';
+      writingPauseOfferVisible = false;
+      writingInactivitySec = 0;
+      startSectionTimer('writing');
+      render();
+    }
+  }
+
+  function renderGlobalPauseBtn(id: string, paused: boolean, label: string): string {
+    const actionLabel = paused ? `Resume ${label}` : `Pause ${label}`;
+    const iconSvg = paused
+      ? `<svg class="ws-pixel-pause-icon" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="9" fill="currentColor"/><rect x="2" y="1" width="1" height="7" fill="currentColor"/><rect x="3" y="1" width="1" height="7" fill="currentColor"/><rect x="4" y="2" width="1" height="5" fill="currentColor"/><rect x="5" y="2" width="1" height="5" fill="currentColor"/><rect x="6" y="3" width="1" height="3" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/></svg>`
+      : `<svg class="ws-pixel-pause-icon" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="7" fill="currentColor"/><rect x="5" y="1" width="2" height="7" fill="currentColor"/></svg>`;
+    return `<button type="button" class="ws-pixel-pause-btn ws-pause-btn${paused ? ' is-paused' : ''}" id="${id}" aria-pressed="${paused ? 'true' : 'false'}" aria-label="${esc(actionLabel)}" title="${esc(actionLabel)}">${iconSvg}</button>`;
+  }
+
+  function renderGlobalStartBtn(id: string, label: string, showText = false): string {
+    const actionLabel = `Start ${label}`;
+    const playSvg = `<svg class="ws-pixel-pause-icon" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="9" fill="currentColor"/><rect x="2" y="1" width="1" height="7" fill="currentColor"/><rect x="3" y="1" width="1" height="7" fill="currentColor"/><rect x="4" y="2" width="1" height="5" fill="currentColor"/><rect x="5" y="2" width="1" height="5" fill="currentColor"/><rect x="6" y="3" width="1" height="3" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/></svg>`;
+    return `<button type="button" class="ws-pixel-pause-btn${showText ? ' ws-pixel-start-btn t-micro' : ''}" id="${id}" aria-label="${esc(actionLabel)}" title="${esc(actionLabel)}">${playSvg}${showText ? '<span>Start</span>' : ''}</button>`;
+  }
+
+  function renderSectionStartGate(opts: {
+    section: TimedSectionKey;
+    source: string;
+    title: string;
+    summary?: string;
+    meta: string[];
+  }): string {
+    return `
+      <div class="ws-exam-gate">
+        <div class="ws-exam-gate-card">
+          <p class="t-micro fw-600" style="color:var(--cobalt);">${esc(opts.source)}</p>
+          <h2 class="t-h2" style="margin-top:6px;">${esc(opts.title)}</h2>
+          ${opts.summary ? `<p class="t-small" style="margin-top:8px;opacity:0.86;">${esc(opts.summary)}</p>` : ''}
+          <div class="ws-exam-gate-meta t-micro tnum">
+            ${opts.meta.map((m) => `<span>${esc(m)}</span>`).join('<span aria-hidden="true">·</span>')}
+          </div>
+          <div class="ws-exam-gate-footer" style="justify-content:flex-end;">
+            ${renderGlobalStartBtn(`ws-${opts.section}-start-btn-gate`, opts.section, true)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSectionPauseOverlay(section: TimedSectionKey, label: string, timeLeft: number, reason: string): string {
+    return `
+      <div class="ws-pause-overlay" role="dialog" aria-label="${esc(label)} paused">
+        <div class="ws-pause-card">
+          <p class="t-micro fw-600" style="color:var(--sodium);">TIME FROZEN</p>
+          <h3 class="t-h2" style="color:#FFFFFF;margin-top:4px;">${esc(label)} Paused</h3>
+          <p class="t-micro" style="color:rgba(255,255,255,0.84);margin-top:6px;">
+            ${esc(reason || `Clock frozen at ${fmtClock(timeLeft)}. Exam content is hidden until you resume.`)}
+          </p>
+          <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;">
+            <button type="button" class="btn-primary btn-sm t-small" id="ws-${section}-resume-btn"><span>Resume</span></button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function getActiveCatalogExam(snap: CloudSnapshot): CatalogExam | null {
+    if (!activeCatalogExamId) return null;
+    return getCatalogExams(snap.testBank).find((e) => e.id === activeCatalogExamId) || null;
+  }
+
+  function isCurrentRunnerSubmitted(): boolean {
+    if (activeTab === 'reading') return readingPhase === 'submitted';
+    if (activeTab === 'listening') return listeningPhase === 'submitted';
+    if (activeTab === 'writing') return writingPhase === 'submitted';
+    if (activeTab === 'speaking') return speakingPhase === 'complete';
+    return false;
+  }
+
+  function pauseActiveRunnerIfNeeded(reasonPrefix = 'Paused when switching section'): void {
+    if (activeTab === 'reading' && readingPhase === 'active') {
+      stopSectionTimer('reading');
+      readingPhase = 'paused';
+      readingPauseReason = `${reasonPrefix} — clock frozen at ${fmtClock(readingTimeLeft)}.`;
+      readingPauseOfferVisible = false;
+      readingInactivitySec = 0;
+    } else if (activeTab === 'listening' && listeningPhase === 'active') {
+      stopSectionTimer('listening');
+      listeningWasPlayingOnPause = listeningPlaying;
+      listeningResumeCueIdx = Math.max(0, listeningCueIdx);
+      stopListeningPlayback();
+      listeningPhase = 'paused';
+      listeningPauseReason = `${reasonPrefix} — clock frozen at ${fmtClock(listeningTimeLeft)}.`;
+      listeningPauseOfferVisible = false;
+      listeningInactivitySec = 0;
+    } else if (activeTab === 'writing' && writingPhase === 'active') {
+      stopSectionTimer('writing');
+      writingPhase = 'paused';
+      writingPauseReason = `${reasonPrefix} — clock frozen at ${fmtClock(writingTimeLeft)}.`;
+      writingPauseOfferVisible = false;
+      writingInactivitySec = 0;
+    } else {
+      stopListeningPlayback();
+    }
+    if (activeTab === 'speaking') {
+      cancelSpeakingPreload();
+      abortActiveSpeakingRun(true);
+      examiner3d.unmount();
+    }
+  }
+
+  function recordFullExamPartResult(
+    testId: string,
+    payload: {
+      scoreText: string;
+      headline: string;
+      band: number;
+      ratio: number;
+      durationSec: number;
+    }
+  ): void {
+    if (runnerMode !== 'full' || !activeFullSitting) return;
+    const snap = getCloud();
+    const exam = getActiveCatalogExam(snap);
+    if (!exam || activeFullSitting.examId !== exam.id) return;
+    const part =
+      exam.parts[activeCatalogPartIndex] && exam.parts[activeCatalogPartIndex].testId === testId
+        ? exam.parts[activeCatalogPartIndex]
+        : exam.parts.find((p) => p.testId === testId);
+    if (!part) return;
+    activeFullSitting.results[part.id] = {
+      partId: part.id,
+      testId: part.testId,
+      code: part.code,
+      sectionKey: part.sectionKey,
+      scoreText: payload.scoreText,
+      headline: payload.headline,
+      band: payload.band,
+      ratio: payload.ratio,
+      durationSec: payload.durationSec,
+      completedAtMs: Date.now(),
+    };
+    activeFullSitting.updatedAtMs = Date.now();
+    if (snap.user) {
+      saveFullExamSitting(snap.user.uid, activeFullSitting);
+    }
+  }
+
+  function loadCatalogPartIntoPlayer(
+    exam: CatalogExam,
+    partIndex: number,
+    mode: 'single' | 'full',
+    sittingOverride?: FullExamSitting | null
+  ): void {
+    const safeIdx = Math.max(0, Math.min(exam.parts.length - 1, partIndex));
+    const part = exam.parts[safeIdx];
+    if (!part) return;
+
+    pauseActiveRunnerIfNeeded();
+    selectedModalExamId = null;
+    runnerMode = mode;
+    activeCatalogExamId = exam.id;
+    activeCatalogPartIndex = safeIdx;
+    showFullSummary = false;
+
+    if (mode === 'full') {
+      const snap = getCloud();
+      const sitting: FullExamSitting =
+        sittingOverride ||
+        activeFullSitting || {
+          examId: exam.id,
+          partIndex: safeIdx,
+          startedAtMs: Date.now(),
+          updatedAtMs: Date.now(),
+          results: {},
+        };
+      sitting.partIndex = safeIdx;
+      sitting.updatedAtMs = Date.now();
+      activeFullSitting = sitting;
+      if (snap.user) {
+        saveFullExamSitting(snap.user.uid, sitting);
+      }
+    } else {
+      activeFullSitting = null;
+    }
+
+    progressFocusExam = exam.examId;
+    setStoredFocusExam(exam.examId);
+
+    if (part.workspaceTab === 'reading') {
+      const idx = READING_TESTS.findIndex((t) => t.id === part.testId);
+      stopSectionTimer('reading');
+      readingTestIdx = idx >= 0 ? idx : 0;
+      readingAnswers = {};
+      readingFlags = {};
+      readingCrossed = {};
+      readingActiveQ = 1;
+      readingPhase = 'idle';
+      readingPauseReason = '';
+      readingPauseOfferVisible = false;
+      readingInactivitySec = 0;
+      readingSavedCloud = false;
+      readingTimeLeft = READING_TESTS[readingTestIdx].durationSec;
+    } else if (part.workspaceTab === 'listening') {
+      const idx = LISTENING_TESTS.findIndex((t) => t.id === part.testId);
+      stopSectionTimer('listening');
+      stopListeningPlayback();
+      listeningTestIdx = idx >= 0 ? idx : 0;
+      listeningAnswers = {};
+      listeningPhase = 'idle';
+      listeningPauseReason = '';
+      listeningPauseOfferVisible = false;
+      listeningInactivitySec = 0;
+      listeningWasPlayingOnPause = false;
+      listeningResumeCueIdx = 0;
+      listeningCueIdx = -1;
+      listeningPlayCount = 0;
+      listeningSavedCloud = false;
+      listeningTimeLeft = LISTENING_TESTS[listeningTestIdx].durationSec;
+    } else if (part.workspaceTab === 'writing') {
+      const snap = getCloud();
+      const allPrompts = getAllWritingPrompts(snap);
+      const match = allPrompts.find((p) => p.id === part.testId) || allPrompts[0];
+      stopSectionTimer('writing');
+      writingPromptId = match.id;
+      writingTimeLeft = match.durationSec;
+      writingPhase = 'idle';
+      writingPauseReason = '';
+      writingPauseOfferVisible = false;
+      writingInactivitySec = 0;
+      writingResult = null;
+      transformEval = null;
+      writingSavedCloud = false;
+    } else if (part.workspaceTab === 'speaking') {
+      const idx = SPEAKING_TESTS.findIndex((s) => s.id === part.testId);
+      speakingTestIdx = idx >= 0 ? idx : 0;
+      resetSpeakingExamState(false);
+    }
+
+    activeTab = part.workspaceTab;
+    window.history.replaceState(
+      null,
+      '',
+      `#/workspace/${part.workspaceTab}?exam=${encodeURIComponent(exam.examId)}&test=${encodeURIComponent(part.testId)}`
+    );
+    render();
+    rootEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function launchFullLengthExam(exam: CatalogExam, resumeExisting: boolean): void {
+    const snap = getCloud();
+    const uid = snap.user?.uid || 'guest';
+    let sitting: FullExamSitting | null = resumeExisting ? loadFullExamSitting(uid, exam.id) : null;
+    if (!sitting) {
+      clearFullExamSitting(uid, exam.id);
+      sitting = {
+        examId: exam.id,
+        partIndex: 0,
+        startedAtMs: Date.now(),
+        updatedAtMs: Date.now(),
+        results: {},
+      };
+    }
+    let startIdx = 0;
+    if (resumeExisting) {
+      const firstUnfinished = exam.parts.findIndex((p) => !sitting!.results[p.id]);
+      startIdx = firstUnfinished >= 0 ? firstUnfinished : Math.min(sitting.partIndex, exam.parts.length - 1);
+    }
+    loadCatalogPartIntoPlayer(exam, startIdx, 'full', sitting);
+  }
+
+  function returnToCatalog(openModalId: string | null = null): void {
+    pauseActiveRunnerIfNeeded('Paused when returning to Exam Catalog');
+    showFullSummary = false;
+    activeTab = 'catalog';
+    selectedModalExamId = openModalId;
+    window.history.replaceState(null, '', '#/workspace');
+    render();
+  }
+
+  async function submitReadingExam(autoTriggered = false): Promise<void> {
+    const test = READING_TESTS[readingTestIdx] || READING_TESTS[0];
+    stopSectionTimer('reading');
+    readingPauseOfferVisible = false;
+    readingPauseReason = '';
+    readingInactivitySec = 0;
+    readingPhase = 'submitted';
+    let correct = 0;
+    test.questions.forEach((q) => {
+      if ((readingAnswers[q.id] || '').trim().toLowerCase() === q.answer.trim().toLowerCase()) correct++;
+    });
+    const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, correct, test.questions.length);
+    const elapsed = Math.max(10, test.durationSec - readingTimeLeft);
+    recordFullExamPartResult(test.id, {
+      scoreText: nativeScore.scoreText,
+      headline: nativeScore.headline,
+      band: nativeScore.compatBand,
+      ratio: test.questions.length > 0 ? correct / test.questions.length : 0,
+      durationSec: elapsed,
+    });
+    if (autoTriggered) {
+      setNotice(`Time is up — Reading submitted (${nativeScore.headline}).`, 'ok');
+    }
+    render();
+    readingSavedCloud = await persistAttemptToCloud({
+      skill: 'reading',
+      testId: test.id,
+      testTitle: test.title,
+      band: nativeScore.compatBand,
+      scoreText: nativeScore.scoreText,
+      durationSec: elapsed,
+      summary: `${test.source}: ${nativeScore.headline}.`,
+    });
+    render();
+  }
+
+  async function submitListeningExam(autoTriggered = false): Promise<void> {
+    const test = LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0];
+    stopSectionTimer('listening');
+    stopListeningPlayback();
+    listeningWasPlayingOnPause = false;
+    listeningPauseOfferVisible = false;
+    listeningPauseReason = '';
+    listeningInactivitySec = 0;
+    listeningPhase = 'submitted';
+    let correct = 0;
+    test.questions.forEach((q) => {
+      const u = (listeningAnswers[q.id] || '').trim().toLowerCase();
+      if (q.answers.includes(u)) correct++;
+    });
+    const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, correct, test.questions.length);
+    const elapsed = Math.max(10, test.durationSec - listeningTimeLeft);
+    recordFullExamPartResult(test.id, {
+      scoreText: nativeScore.scoreText,
+      headline: nativeScore.headline,
+      band: nativeScore.compatBand,
+      ratio: test.questions.length > 0 ? correct / test.questions.length : 0,
+      durationSec: elapsed,
+    });
+    if (autoTriggered) {
+      setNotice(`Time is up — Listening submitted (${nativeScore.headline}). Transcript unlocked below.`, 'ok');
+    }
+    render();
+    listeningSavedCloud = await persistAttemptToCloud({
+      skill: 'listening',
+      testId: test.id,
+      testTitle: test.title,
+      band: nativeScore.compatBand,
+      scoreText: nativeScore.scoreText,
+      durationSec: elapsed,
+      summary: `${test.source}: ${nativeScore.headline} under ${listeningExamLock ? 'single-play exam lock' : 'practice replay'}.`,
+    });
+    render();
+  }
+
+  async function submitWritingExam(autoTriggered = false): Promise<void> {
+    const snap = getCloud();
+    const allPrompts = getAllWritingPrompts(snap);
+    const current = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
+    const isTransform = Boolean(current.transformItems && current.transformItems.length > 0);
+
+    if (isTransform) {
+      const items = current.transformItems || [];
+      const userMap = transformAnswers[current.id] || {};
+      const evalRes = evaluateTransformationAnswers(items, userMap);
+      if (evalRes.answeredCount === 0 && !autoTriggered) {
+        setNotice('Fill in at least one sentence transformation textbox before checking.', 'err');
+        render();
+        return;
+      }
+      stopSectionTimer('writing');
+      writingPauseOfferVisible = false;
+      writingPauseReason = '';
+      writingInactivitySec = 0;
+      writingPhase = 'submitted';
+      transformEval = evalRes;
+
+      const nativeScore = buildNativeRubricScore(
+        current.examId,
+        current.sectionKey,
+        evalRes.ratio,
+        evalRes.ratio * 9,
+        evalRes.keyedCount > 0
+          ? `${evalRes.correctCount}/${evalRes.keyedCount}`
+          : `${evalRes.answeredCount}/${evalRes.totalCount}`
+      );
+      const elapsed = Math.max(20, current.durationSec - writingTimeLeft);
+      recordFullExamPartResult(current.id, {
+        scoreText: nativeScore.scoreText,
+        headline: nativeScore.headline,
+        band: nativeScore.compatBand,
+        ratio: evalRes.ratio,
+        durationSec: elapsed,
+      });
+      if (autoTriggered) {
+        setNotice(`Time is up — Sentence Transformation scored (${nativeScore.headline}).`, 'ok');
+      }
+      render();
+      writingSavedCloud = await persistAttemptToCloud({
+        skill: 'writing',
+        testId: current.id,
+        testTitle: current.title,
+        band: nativeScore.compatBand,
+        scoreText: nativeScore.scoreText,
+        durationSec: elapsed,
+        summary: `${nativeScore.headline}. ${evalRes.notes[0] || ''}`,
+      });
+      render();
+      return;
+    }
+
+    const text = (writingDrafts[current.id] || '').trim();
+    const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
+    if (wordCount < 20) {
+      if (autoTriggered) {
+        stopSectionTimer('writing');
+        writingPauseOfferVisible = false;
+        setNotice('Time is up (00:00) — write at least 20 words and click Score with Rubric when ready.', 'err');
+        render();
+      } else {
+        setNotice('Write at least 20 words before running the rubric scorer.', 'err');
+        render();
+      }
+      return;
+    }
+
+    stopSectionTimer('writing');
+    writingPauseOfferVisible = false;
+    writingPauseReason = '';
+    writingInactivitySec = 0;
+    writingPhase = 'submitted';
+    writingResult = evaluateWritingRubric(text, current.minWords, current.task === 'task1');
+    const nativeWriting = buildNativeRubricScore(
+      current.examId,
+      current.sectionKey,
+      writingResult.qualityRatio,
+      writingResult.overall,
+      `${writingResult.words}w`
+    );
+    const elapsed = Math.max(30, current.durationSec - writingTimeLeft);
+    recordFullExamPartResult(current.id, {
+      scoreText: nativeWriting.scoreText,
+      headline: nativeWriting.headline,
+      band: nativeWriting.compatBand,
+      ratio: writingResult.qualityRatio,
+      durationSec: elapsed,
+    });
+    if (autoTriggered) {
+      setNotice(`Time is up — Writing scored (${nativeWriting.headline}).`, 'ok');
+    }
+    render();
+    const summaryLine =
+      current.examId === 'ielts'
+        ? `TA/TR ${writingResult.ta.toFixed(1)} · CC ${writingResult.cc.toFixed(1)} · LR ${writingResult.lr.toFixed(1)} · GRA ${writingResult.gra.toFixed(1)}. ${writingResult.notes[0] || ''}`
+        : `${nativeWriting.headline} (${writingResult.words} words). ${writingResult.notes[0] || ''}`;
+    writingSavedCloud = await persistAttemptToCloud({
+      skill: 'writing',
+      testId: current.id,
+      testTitle: current.title,
+      band: nativeWriting.compatBand,
+      scoreText: nativeWriting.scoreText,
+      durationSec: elapsed,
+      summary: summaryLine,
+    });
+    render();
   }
 
   function setNotice(msg: string, kind: 'ok' | 'err' = 'ok'): void {
@@ -708,13 +1635,15 @@ export function createWorkspaceController(
 
   function renderTabStrip(snap: CloudSnapshot): string {
     const tabs: Array<{ id: WorkspaceTab; label: string; route: string }> = [
-      { id: 'reading', label: 'Reading', route: 'app/reading' },
-      { id: 'listening', label: 'Listening', route: 'app/listening' },
-      { id: 'writing', label: 'Writing', route: 'app/writing' },
-      { id: 'speaking', label: 'Speaking', route: 'app/speaking' },
+      { id: 'catalog', label: 'Exam Catalog', route: 'app/catalog' },
       { id: 'progress', label: 'Progress & Results', route: 'app/progress' },
       { id: 'admin', label: 'Test Bank Admin', route: 'app/admin' },
     ];
+    const inRunner =
+      activeTab === 'reading' ||
+      activeTab === 'listening' ||
+      activeTab === 'writing' ||
+      activeTab === 'speaking';
     return `
       <div class="ws-tabs" role="tablist" aria-label="Workspace tools">
         ${tabs
@@ -730,6 +1659,14 @@ export function createWorkspaceController(
             `;
           })
           .join('')}
+        ${
+          inRunner
+            ? `<div class="ws-tab-active-runner t-micro fw-600" aria-live="polite">
+                ${pixelIcon(activeTab)}
+                <span>Active Runner · ${esc(SKILL_META[activeTab as SkillId]?.label || activeTab)}</span>
+              </div>`
+            : ''
+        }
       </div>
     `;
   }
@@ -740,6 +1677,9 @@ export function createWorkspaceController(
     const totalQ = test.questions.length;
     const answeredCount = test.questions.filter((q) => (readingAnswers[q.id] || '').trim().length > 0).length;
     const flaggedCount = test.questions.filter((q) => readingFlags[q.id]).length;
+    const readingSubmitted = readingPhase === 'submitted';
+    const readingPaused = readingPhase === 'paused';
+    const readingActive = readingPhase === 'active';
 
     let correctCount = 0;
     if (readingSubmitted) {
@@ -755,25 +1695,36 @@ export function createWorkspaceController(
     return `
       <div class="ws-toolbar">
         <div class="ws-toolbar-group">
-          <label class="t-micro" for="ws-reading-select">Exam &amp; Section Bank</label>
-          <select id="ws-reading-select" class="text-input ws-select t-small">
+          <select id="ws-reading-select" aria-label="Exam &amp; Section Bank" class="text-input ws-select t-small" ${readingActive || readingPaused ? 'disabled' : ''}>
             ${READING_TESTS.map((t, i) => `<option value="${i}" ${i === readingTestIdx ? 'selected' : ''}>${esc(t.source)} — ${esc(t.title)}</option>`).join('')}
           </select>
         </div>
         <div class="ws-toolbar-group">
-          <span class="ws-clock t-lead tnum" id="ws-reading-clock">${fmtClock(readingTimeLeft)}</span>
-          <button type="button" class="chip-toggle t-micro" id="ws-reading-timer-btn">${readingRunning ? '(Pause)' : '(Start clock)'}</button>
+          <span class="ws-clock t-lead tnum${readingPaused ? ' is-paused' : ''}" id="ws-reading-clock">${fmtClock(readingTimeLeft)}</span>
+          ${
+            readingPhase === 'idle'
+              ? renderGlobalStartBtn('ws-reading-start-btn', 'Reading')
+              : !readingSubmitted
+                ? renderGlobalPauseBtn('ws-reading-pause-btn', readingPaused, 'Reading')
+                : ''
+          }
           <button type="button" class="chip-toggle t-micro" id="ws-reading-reset-btn">(Reset)</button>
         </div>
-        <div class="ws-toolbar-group">
-          <span class="t-micro">Highlighter:</span>
-          <button type="button" class="ws-hl-swatch hl-yellow" data-hl-color="yellow" aria-pressed="${readingHighlightColor === 'yellow' ? 'true' : 'false'}" title="Yellow highlight">Y</button>
-          <button type="button" class="ws-hl-swatch hl-pink" data-hl-color="pink" aria-pressed="${readingHighlightColor === 'pink' ? 'true' : 'false'}" title="Pink highlight">P</button>
-          <button type="button" class="ws-hl-swatch hl-mint" data-hl-color="mint" aria-pressed="${readingHighlightColor === 'mint' ? 'true' : 'false'}" title="Mint highlight">M</button>
-          <button type="button" class="chip-toggle t-micro" id="ws-reading-hl-apply">(Highlight selection)</button>
-          <button type="button" class="chip-toggle t-micro" id="ws-reading-hl-clear">(Clear marks)</button>
-        </div>
+        ${
+          readingActive || readingSubmitted
+            ? `<div class="ws-toolbar-group">
+                <span class="t-micro">Highlighter:</span>
+                <button type="button" class="ws-hl-swatch hl-yellow" data-hl-color="yellow" aria-pressed="${readingHighlightColor === 'yellow' ? 'true' : 'false'}" title="Yellow highlight">Y</button>
+                <button type="button" class="ws-hl-swatch hl-pink" data-hl-color="pink" aria-pressed="${readingHighlightColor === 'pink' ? 'true' : 'false'}" title="Pink highlight">P</button>
+                <button type="button" class="ws-hl-swatch hl-mint" data-hl-color="mint" aria-pressed="${readingHighlightColor === 'mint' ? 'true' : 'false'}" title="Mint highlight">M</button>
+                <button type="button" class="chip-toggle t-micro" id="ws-reading-hl-apply">(Highlight selection)</button>
+                <button type="button" class="chip-toggle t-micro" id="ws-reading-hl-clear">(Clear marks)</button>
+              </div>`
+            : ''
+        }
       </div>
+
+      <div class="ws-section-offer-slot" id="ws-reading-offer-slot">${readingActive && readingPauseOfferVisible ? renderSectionOfferBannerHtml('reading') : ''}</div>
 
       ${
         readingSubmitted && nativeReadingScore
@@ -793,113 +1744,130 @@ export function createWorkspaceController(
           : ''
       }
 
-      <div class="ws-reading-split">
-        <article class="ws-pane ws-passage-pane" id="ws-passage-pane" aria-label="Reading passage">
-          <p class="t-micro">${esc(test.source)}</p>
-          <h2 class="t-h2" style="margin-top:6px;">${esc(test.title)}</h2>
-          <p class="t-micro" style="margin-top:6px;">Select any phrase and press "Highlight selection" (or Alt+H) to annotate evidence.</p>
-          <div class="ws-passage-body" id="ws-passage-body">
-            ${test.paragraphs
-              .map((p) => {
-                const isEvidence =
-                  readingSubmitted &&
-                  test.questions.some(
-                    (q) => q.num === readingActiveQ && q.evidenceParagraph === p.label
-                  );
-                return `
-                  <div class="ws-para${isEvidence ? ' is-evidence' : ''}" data-para="${esc(p.label)}">
-                    <span class="ws-para-tag t-micro fw-600">${esc(p.label)}</span>
-                    <p class="t-body">${esc(p.text)}</p>
+      ${
+        readingPhase === 'idle'
+          ? renderSectionStartGate({
+              section: 'reading',
+              source: test.source,
+              title: test.title,
+              summary: test.subtitle,
+              meta: [
+                `${totalQ} Questions`,
+                `${test.paragraphs.length} Paragraphs`,
+                `Time Limit: ${fmtClock(test.durationSec)}`,
+              ],
+            })
+          : `<div class="ws-pause-host${readingPaused ? ' is-paused' : ''}">
+              <div class="ws-reading-split">
+                <article class="ws-pane ws-passage-pane" id="ws-passage-pane" aria-label="Reading passage">
+                  <p class="t-micro">${esc(test.source)}</p>
+                  <h2 class="t-h2" style="margin-top:6px;">${esc(test.title)}</h2>
+                  <p class="t-micro" style="margin-top:6px;">Select any phrase and press "Highlight selection" (or Alt+H) to annotate evidence.</p>
+                  <div class="ws-passage-body" id="ws-passage-body">
+                    ${test.paragraphs
+                      .map((p) => {
+                        const isEvidence =
+                          readingSubmitted &&
+                          test.questions.some(
+                            (q) => q.num === readingActiveQ && q.evidenceParagraph === p.label
+                          );
+                        return `
+                          <div class="ws-para${isEvidence ? ' is-evidence' : ''}" data-para="${esc(p.label)}">
+                            <span class="ws-para-tag t-micro fw-600">${esc(p.label)}</span>
+                            <p class="t-body">${esc(p.text)}</p>
+                          </div>
+                        `;
+                      })
+                      .join('')}
                   </div>
-                `;
-              })
-              .join('')}
-          </div>
-        </article>
+                </article>
 
-        <section class="ws-pane ws-questions-pane" aria-label="Reading questions">
-          <div class="ws-q-head">
-            <span class="t-micro tnum">${answeredCount}/${totalQ} answered · ${flaggedCount} flagged · Alt+N / Alt+P to navigate</span>
-            ${
-              !readingSubmitted
-                ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-reading-submit-btn" ${savingAttempt ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
-                : ''
-            }
-          </div>
-
-          <div class="ws-questions-list">
-            ${test.questions
-              .map((q) => {
-                const val = readingAnswers[q.id] || '';
-                const flagged = Boolean(readingFlags[q.id]);
-                const isCurrent = readingActiveQ === q.num;
-                const isCorrect =
-                  readingSubmitted && val.trim().toLowerCase() === q.answer.trim().toLowerCase();
-                return `
-                  <div class="ws-q-card${isCurrent ? ' is-current' : ''}${readingSubmitted ? (isCorrect ? ' is-correct' : ' is-wrong') : ''}" id="ws-q-${q.num}" data-q-num="${q.num}">
-                    <div class="ws-q-top">
-                      <span class="t-micro fw-600 tnum">Q${String(q.num).padStart(2, '0')} · ${q.type.toUpperCase()}</span>
-                      <button type="button" class="chip-toggle t-micro" data-flag-q="${esc(q.id)}" aria-pressed="${flagged ? 'true' : 'false'}">
-                        ${flagged ? '(Flagged)' : '(Flag)'}
-                      </button>
-                    </div>
-                    <p class="t-small fw-600" style="margin-top:8px;">${esc(q.prompt)}</p>
+                <section class="ws-pane ws-questions-pane" aria-label="Reading questions">
+                  <div class="ws-q-head">
+                    <span class="t-micro tnum">${answeredCount}/${totalQ} answered · ${flaggedCount} flagged · Alt+N / Alt+P to navigate</span>
                     ${
-                      q.options
-                        ? `<div class="ws-options">
-                            ${q.options
-                              .map((opt, oi) => {
-                                const crossKey = `${q.id}:${oi}`;
-                                const crossed = Boolean(readingCrossed[crossKey]);
-                                const checked = val === opt;
-                                return `
-                                  <div class="ws-opt-row${crossed ? ' is-crossed' : ''}">
-                                    <label class="ws-opt-label t-small">
-                                      <input type="radio" name="rq-${esc(q.id)}" value="${esc(opt)}" ${checked ? 'checked' : ''} ${readingSubmitted ? 'disabled' : ''} data-rq="${esc(q.id)}"/>
-                                      <span>${esc(opt)}</span>
-                                    </label>
-                                    <button type="button" class="ws-strike-btn t-micro" data-cross="${esc(crossKey)}" aria-pressed="${crossed ? 'true' : 'false'}" title="Cross out option">✕</button>
-                                  </div>
-                                `;
-                              })
-                              .join('')}
-                          </div>`
-                        : `<div style="margin-top:10px;">
-                            <input type="text" class="text-input t-small" data-rq-text="${esc(q.id)}" value="${esc(val)}" placeholder="Type ONE WORD from passage…" ${readingSubmitted ? 'disabled' : ''}/>
-                          </div>`
-                    }
-                    ${
-                      readingSubmitted
-                        ? `<div class="ws-solution-box t-micro">
-                            <strong>${isCorrect ? 'Correct' : 'Incorrect'}</strong> · Key: <span class="fw-600">${esc(q.answer)}</span> · Evidence: Paragraph ${esc(q.evidenceParagraph)}<br/>
-                            ${esc(q.explanation)}
-                          </div>`
+                      !readingSubmitted
+                        ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-reading-submit-btn" ${savingAttempt || readingPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
                         : ''
                     }
                   </div>
-                `;
-              })
-              .join('')}
-          </div>
-        </section>
-      </div>
 
-      <div class="ws-palette" aria-label="Question Palette">
-        <span class="t-micro fw-600">Question Palette:</span>
-        <div class="ws-palette-nums">
-          ${test.questions
-            .map((q) => {
-              const answered = (readingAnswers[q.id] || '').trim().length > 0;
-              const flagged = Boolean(readingFlags[q.id]);
-              const isCurrent = readingActiveQ === q.num;
-              const correct =
-                readingSubmitted &&
-                (readingAnswers[q.id] || '').trim().toLowerCase() === q.answer.trim().toLowerCase();
-              return `<button type="button" class="ws-pal-btn t-micro tnum${answered ? ' is-answered' : ''}${flagged ? ' is-flagged' : ''}${isCurrent ? ' is-current' : ''}${readingSubmitted ? (correct ? ' is-correct' : ' is-wrong') : ''}" data-jump-q="${q.num}">${q.num}${flagged ? '*' : ''}</button>`;
-            })
-            .join('')}
-        </div>
-      </div>
+                  <div class="ws-questions-list">
+                    ${test.questions
+                      .map((q) => {
+                        const val = readingAnswers[q.id] || '';
+                        const flagged = Boolean(readingFlags[q.id]);
+                        const isCurrent = readingActiveQ === q.num;
+                        const isCorrect =
+                          readingSubmitted && val.trim().toLowerCase() === q.answer.trim().toLowerCase();
+                        return `
+                          <div class="ws-q-card${isCurrent ? ' is-current' : ''}${readingSubmitted ? (isCorrect ? ' is-correct' : ' is-wrong') : ''}" id="ws-q-${q.num}" data-q-num="${q.num}">
+                            <div class="ws-q-top">
+                              <span class="t-micro fw-600 tnum">Q${String(q.num).padStart(2, '0')} · ${q.type.toUpperCase()}</span>
+                              <button type="button" class="chip-toggle t-micro" data-flag-q="${esc(q.id)}" aria-pressed="${flagged ? 'true' : 'false'}">
+                                ${flagged ? '(Flagged)' : '(Flag)'}
+                              </button>
+                            </div>
+                            <p class="t-small fw-600" style="margin-top:8px;">${esc(q.prompt)}</p>
+                            ${
+                              q.options
+                                ? `<div class="ws-options">
+                                    ${q.options
+                                      .map((opt, oi) => {
+                                        const crossKey = `${q.id}:${oi}`;
+                                        const crossed = Boolean(readingCrossed[crossKey]);
+                                        const checked = val === opt;
+                                        return `
+                                          <div class="ws-opt-row${crossed ? ' is-crossed' : ''}">
+                                            <label class="ws-opt-label t-small">
+                                              <input type="radio" name="rq-${esc(q.id)}" value="${esc(opt)}" ${checked ? 'checked' : ''} ${readingSubmitted || readingPaused ? 'disabled' : ''} data-rq="${esc(q.id)}"/>
+                                              <span>${esc(opt)}</span>
+                                            </label>
+                                            <button type="button" class="ws-strike-btn t-micro" data-cross="${esc(crossKey)}" aria-pressed="${crossed ? 'true' : 'false'}" title="Cross out option">✕</button>
+                                          </div>
+                                        `;
+                                      })
+                                      .join('')}
+                                  </div>`
+                                : `<div style="margin-top:10px;">
+                                    <input type="text" class="text-input t-small" data-rq-text="${esc(q.id)}" value="${esc(val)}" placeholder="Type ONE WORD from passage…" ${readingSubmitted || readingPaused ? 'disabled' : ''}/>
+                                  </div>`
+                            }
+                            ${
+                              readingSubmitted
+                                ? `<div class="ws-solution-box t-micro">
+                                    <strong>${isCorrect ? 'Correct' : 'Incorrect'}</strong> · Key: <span class="fw-600">${esc(q.answer)}</span> · Evidence: Paragraph ${esc(q.evidenceParagraph)}<br/>
+                                    ${esc(q.explanation)}
+                                  </div>`
+                                : ''
+                            }
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </section>
+              </div>
+
+              <div class="ws-palette" aria-label="Question Palette">
+                <span class="t-micro fw-600">Question Palette:</span>
+                <div class="ws-palette-nums">
+                  ${test.questions
+                    .map((q) => {
+                      const answered = (readingAnswers[q.id] || '').trim().length > 0;
+                      const flagged = Boolean(readingFlags[q.id]);
+                      const isCurrent = readingActiveQ === q.num;
+                      const correct =
+                        readingSubmitted &&
+                        (readingAnswers[q.id] || '').trim().toLowerCase() === q.answer.trim().toLowerCase();
+                      return `<button type="button" class="ws-pal-btn t-micro tnum${answered ? ' is-answered' : ''}${flagged ? ' is-flagged' : ''}${isCurrent ? ' is-current' : ''}${readingSubmitted ? (correct ? ' is-correct' : ' is-wrong') : ''}" data-jump-q="${q.num}">${q.num}${flagged ? '*' : ''}</button>`;
+                    })
+                    .join('')}
+                </div>
+              </div>
+              ${readingPaused ? renderSectionPauseOverlay('reading', 'Reading Exam', readingTimeLeft, readingPauseReason) : ''}
+            </div>`
+      }
     `;
   }
 
@@ -907,6 +1875,10 @@ export function createWorkspaceController(
   function renderListeningTab(snap: CloudSnapshot): string {
     const test = LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0];
     const totalQ = test.questions.length;
+    const listeningSubmitted = listeningPhase === 'submitted';
+    const listeningPaused = listeningPhase === 'paused';
+    const listeningActive = listeningPhase === 'active';
+
     let correctCount = 0;
     if (listeningSubmitted) {
       test.questions.forEach((q) => {
@@ -921,300 +1893,469 @@ export function createWorkspaceController(
       listeningCueIdx < 0
         ? 0
         : Math.min(100, Math.round(((listeningCueIdx + 1) / test.cues.length) * 100));
-    const lockBlocked = listeningExamLock && !listeningSubmitted && listeningPlayCount >= 1 && !listeningPlaying;
 
     return `
       <div class="ws-toolbar">
         <div class="ws-toolbar-group">
-          <label class="t-micro" for="ws-listening-select">Listening Section</label>
-          <select id="ws-listening-select" class="text-input ws-select t-small">
+          <select id="ws-listening-select" aria-label="Listening Section" class="text-input ws-select t-small" ${listeningActive || listeningPaused ? 'disabled' : ''}>
             ${LISTENING_TESTS.map((t, i) => `<option value="${i}" ${i === listeningTestIdx ? 'selected' : ''}>${esc(t.source)} — ${esc(t.title)}</option>`).join('')}
           </select>
         </div>
         <div class="ws-toolbar-group">
-          <button type="button" class="chip-toggle t-micro" id="ws-listen-lock-btn" aria-pressed="${listeningExamLock ? 'true' : 'false'}">
-            (${listeningExamLock ? 'Exam Lock: 1 Play Only' : 'Practice Mode: Unlimited Replay'})
+          <span class="ws-clock t-lead tnum${listeningPaused ? ' is-paused' : ''}" id="ws-listening-clock">${fmtClock(listeningTimeLeft)}</span>
+          ${
+            listeningPhase === 'idle'
+              ? renderGlobalStartBtn('ws-listening-start-btn', 'Listening')
+              : !listeningSubmitted
+                ? renderGlobalPauseBtn('ws-listening-pause-btn', listeningPaused, 'Listening')
+                : ''
+          }
+          <button type="button" class="chip-toggle ws-icon-btn t-micro" id="ws-listen-reset-btn" aria-label="Reset Listening section" title="Reset Listening section">
+            <svg class="ws-ctrl-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <path d="M13 8a5 5 0 1 1-1.5-3.5L13 6"/>
+              <path d="M13 2.5V6H9.5"/>
+            </svg>
           </button>
-          <button type="button" class="chip-toggle t-micro" id="ws-listen-speed-btn">(Speed: ${listeningRate.toFixed(1)}×)</button>
         </div>
       </div>
 
-      <div class="ws-audio-deck">
-        <div class="ws-audio-top">
-          <div>
-            <p class="t-micro">${esc(test.partLabel)} · ${esc(test.source)}</p>
-            <h2 class="t-lead" style="margin-top:4px;">${esc(test.title)}</h2>
-            <p class="t-micro" style="margin-top:4px;">${esc(test.instructions)}</p>
-          </div>
-          <div class="ws-toolbar-group">
-            <button type="button" class="btn-primary btn-sm t-small" id="ws-listen-play-btn" ${lockBlocked ? 'disabled' : ''}>
-              <span>${listeningPlaying ? 'Stop Audio' : lockBlocked ? 'Played Once (Locked)' : 'Play Exam Audio'}</span>
-            </button>
-            ${
-              !listeningSubmitted
-                ? `<button type="button" class="chip-toggle t-small" id="ws-listen-submit-btn" ${savingAttempt ? 'disabled' : ''}>(Submit &amp; Unlock Transcript)</button>`
-                : `<button type="button" class="chip-toggle t-small" id="ws-listen-retry-btn">(Retry Section)</button>`
-            }
-          </div>
-        </div>
-        <div class="ws-audio-bar-wrap">
-          <div class="ws-audio-bar"><div class="ws-audio-fill" style="transform:scaleX(${(progressPct / 100).toFixed(3)})"></div></div>
-          <div class="ws-audio-meta t-micro tnum">
-            <span>${listeningPlaying && listeningCueIdx >= 0 ? `Speaking: ${esc(test.cues[listeningCueIdx].speaker)} (Segment ${listeningCueIdx + 1}/${test.cues.length})` : listeningPlayCount > 0 ? `Completed ${listeningPlayCount} playback${listeningPlayCount === 1 ? '' : 's'}` : 'Ready · Audio plays via browser speech synthesis'}</span>
-            <span>${progressPct}%</span>
-          </div>
-        </div>
-      </div>
+      <div class="ws-section-offer-slot" id="ws-listening-offer-slot">${listeningActive && listeningPauseOfferVisible ? renderSectionOfferBannerHtml('listening') : ''}</div>
 
       ${
-        listeningSubmitted && nativeListeningScore
-          ? `
-        <div class="ws-result-banner">
-          <div>
-            <p class="t-micro">(Solution Review · ${esc(nativeListeningScore.sectionBadge)})</p>
-            <h2 class="t-lead tnum">${esc(nativeListeningScore.headline)}</h2>
-            <p class="t-small" style="margin-top:4px;">Full audio transcript is now unlocked below with highlighted answer cues. ${listeningSavedCloud ? 'Saved to Firebase Firestore.' : snap.user ? 'Saving…' : 'Sign in with Google to save.'}</p>
-          </div>
-        </div>
-      `
-          : ''
-      }
-
-      <div class="ws-listening-grid">
-        <div class="ws-pane">
-          <p class="t-micro fw-600">Questions 1–${totalQ}</p>
-          <div class="ws-questions-list" style="margin-top:12px;">
-            ${test.questions
-              .map((q) => {
-                const val = listeningAnswers[q.id] || '';
-                const isCorrect =
-                  listeningSubmitted && q.answers.includes(val.trim().toLowerCase());
-                return `
-                  <div class="ws-q-card${listeningSubmitted ? (isCorrect ? ' is-correct' : ' is-wrong') : ''}">
-                    <div class="ws-q-top">
-                      <span class="t-micro fw-600 tnum">Q${String(q.num).padStart(2, '0')} · ${q.type === 'completion' ? `COMPLETION (${esc(q.wordLimit || 'ONE WORD')})` : 'MULTIPLE CHOICE'}</span>
-                    </div>
-                    <p class="t-small fw-600" style="margin-top:6px;">${esc(q.prompt)}</p>
+        listeningPhase === 'idle'
+          ? renderSectionStartGate({
+              section: 'listening',
+              source: `${test.partLabel} · ${test.source}`,
+              title: test.title,
+              meta: [
+                `${totalQ} Questions`,
+                `${test.cues.length} Audio Segments`,
+                listeningExamLock ? 'Exam Lock: 1 Play Only' : 'Practice Mode: Unlimited Replay',
+                `Time Limit: ${fmtClock(test.durationSec)}`,
+              ],
+            })
+          : `<div class="ws-pause-host${listeningPaused ? ' is-paused' : ''}">
+              <div class="ws-audio-deck">
+                <div class="ws-audio-top">
+                  <div>
+                    <p class="t-micro">${esc(test.partLabel)} · ${esc(test.source)}</p>
+                    <h2 class="t-lead" style="margin-top:4px;">${esc(test.title)}</h2>
+                    <p class="t-micro" style="margin-top:4px;">${esc(test.instructions)}</p>
+                  </div>
+                  <div class="ws-toolbar-group">
                     ${
-                      q.options
-                        ? `<div class="ws-options">
-                            ${q.options
-                              .map(
-                                (opt) => `
-                              <label class="ws-opt-label t-small">
-                                <input type="radio" name="lq-${esc(q.id)}" value="${esc(opt)}" ${val === opt ? 'checked' : ''} ${listeningSubmitted ? 'disabled' : ''} data-lq="${esc(q.id)}"/>
-                                <span>${esc(opt)}</span>
-                              </label>
-                            `
-                              )
-                              .join('')}
-                          </div>`
-                        : `<div style="margin-top:8px;">
-                            <input type="text" class="text-input t-small" data-lq-text="${esc(q.id)}" value="${esc(val)}" placeholder="Enter answer (${esc(q.wordLimit || 'ONE WORD')})…" ${listeningSubmitted ? 'disabled' : ''}/>
-                          </div>`
-                    }
-                    ${
-                      listeningSubmitted
-                        ? `<div class="ws-solution-box t-micro">
-                            <strong>${isCorrect ? 'Correct' : 'Check spelling / distractor'}</strong> · Accepted key: <span class="fw-600">${esc(q.answers[0])}</span><br/>
-                            ${esc(q.explanation)}
-                          </div>`
-                        : ''
+                      !listeningSubmitted
+                        ? `<button type="button" class="chip-toggle ws-icon-btn ws-icon-btn-sq t-small" id="ws-listen-submit-btn" aria-label="Submit &amp; Unlock Transcript" title="Submit &amp; Unlock Transcript" ${savingAttempt || listeningPaused ? 'disabled' : ''}>
+                            <svg class="ws-ctrl-icon ws-ctrl-icon-lg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+                              <path d="M3 8.5l3.5 3.5L13 4.5"/>
+                            </svg>
+                          </button>`
+                        : `<button type="button" class="chip-toggle t-small" id="ws-listen-retry-btn">(Retry Section)</button>`
                     }
                   </div>
-                `;
-              })
-              .join('')}
-          </div>
-        </div>
+                </div>
+                <div class="ws-audio-bar-wrap">
+                  <div class="ws-audio-bar"><div class="ws-audio-fill" style="transform:scaleX(${(progressPct / 100).toFixed(3)})"></div></div>
+                  <div class="ws-audio-meta t-micro tnum">
+                    <span>${listeningPlaying && listeningCueIdx >= 0 ? `Speaking: ${esc(test.cues[listeningCueIdx].speaker)} (Segment ${listeningCueIdx + 1}/${test.cues.length})` : listeningPlayCount > 0 ? `Completed ${listeningPlayCount} playback${listeningPlayCount === 1 ? '' : 's'}` : 'Ready · Auto-plays when timer starts'}</span>
+                    <span>${progressPct}%</span>
+                  </div>
+                </div>
+              </div>
 
-        <div class="ws-pane">
-          <p class="t-micro fw-600">Audio Transcript Verification</p>
-          ${
-            listeningSubmitted
-              ? `<div class="ws-transcript-list">
-                  ${test.cues
-                    .map((c, idx) => {
-                      let htmlText = esc(c.text);
-                      if (c.highlightPhrase) {
-                        const re = new RegExp(`(${c.highlightPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
-                        htmlText = htmlText.replace(re, '<mark class="ws-hl-mint">$1</mark>');
-                      }
-                      return `<div class="ws-cue-row${listeningCueIdx === idx && listeningPlaying ? ' is-live' : ''}">
-                        <span class="t-micro fw-600">${esc(c.speaker)}:</span>
-                        <span class="t-small">${htmlText}</span>
-                      </div>`;
-                    })
-                    .join('')}
-                </div>`
-              : `<div class="ws-locked-transcript">
-                  <p class="t-small fw-600">Transcript hidden during active Listening attempt.</p>
-                  <p class="t-micro" style="margin-top:6px;">Submit your answers to unlock the full synchronized transcript with highlighted distractor corrections and replay controls.</p>
-                </div>`
-          }
-        </div>
-      </div>
+              ${
+                listeningSubmitted && nativeListeningScore
+                  ? `
+                <div class="ws-result-banner">
+                  <div>
+                    <p class="t-micro">(Solution Review · ${esc(nativeListeningScore.sectionBadge)})</p>
+                    <h2 class="t-lead tnum">${esc(nativeListeningScore.headline)}</h2>
+                    <p class="t-small" style="margin-top:4px;">Full audio transcript is now unlocked below with highlighted answer cues. ${listeningSavedCloud ? 'Saved to Firebase Firestore.' : snap.user ? 'Saving…' : 'Sign in with Google to save.'}</p>
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+
+              <div class="ws-listening-grid">
+                <div class="ws-pane">
+                  <p class="t-micro fw-600">Questions 1–${totalQ}</p>
+                  <div class="ws-questions-list" style="margin-top:12px;">
+                    ${test.questions
+                      .map((q) => {
+                        const val = listeningAnswers[q.id] || '';
+                        const isCorrect =
+                          listeningSubmitted && q.answers.includes(val.trim().toLowerCase());
+                        return `
+                          <div class="ws-q-card${listeningSubmitted ? (isCorrect ? ' is-correct' : ' is-wrong') : ''}">
+                            <div class="ws-q-top">
+                              <span class="t-micro fw-600 tnum">Q${String(q.num).padStart(2, '0')} · ${q.type === 'completion' ? `COMPLETION (${esc(q.wordLimit || 'ONE WORD')})` : 'MULTIPLE CHOICE'}</span>
+                            </div>
+                            <p class="t-small fw-600" style="margin-top:6px;">${esc(q.prompt)}</p>
+                            ${
+                              q.options
+                                ? `<div class="ws-options">
+                                    ${q.options
+                                      .map(
+                                        (opt) => `
+                                      <label class="ws-opt-label t-small">
+                                        <input type="radio" name="lq-${esc(q.id)}" value="${esc(opt)}" ${val === opt ? 'checked' : ''} ${listeningSubmitted || listeningPaused ? 'disabled' : ''} data-lq="${esc(q.id)}"/>
+                                        <span>${esc(opt)}</span>
+                                      </label>
+                                    `
+                                      )
+                                      .join('')}
+                                  </div>`
+                                : `<div style="margin-top:8px;">
+                                    <input type="text" class="text-input t-small" data-lq-text="${esc(q.id)}" value="${esc(val)}" placeholder="Enter answer (${esc(q.wordLimit || 'ONE WORD')})…" ${listeningSubmitted || listeningPaused ? 'disabled' : ''}/>
+                                  </div>`
+                            }
+                            ${
+                              listeningSubmitted
+                                ? `<div class="ws-solution-box t-micro">
+                                    <strong>${isCorrect ? 'Correct' : 'Check spelling / distractor'}</strong> · Accepted key: <span class="fw-600">${esc(q.answers[0])}</span><br/>
+                                    ${esc(q.explanation)}
+                                  </div>`
+                                : ''
+                            }
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+
+                <div class="ws-pane">
+                  <p class="t-micro fw-600">Audio Transcript Verification</p>
+                  ${
+                    listeningSubmitted
+                      ? `<div class="ws-transcript-list">
+                          ${test.cues
+                            .map((c, idx) => {
+                              let htmlText = esc(c.text);
+                              if (c.highlightPhrase) {
+                                const re = new RegExp(`(${c.highlightPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
+                                htmlText = htmlText.replace(re, '<mark class="ws-hl-mint">$1</mark>');
+                              }
+                              return `<div class="ws-cue-row${listeningCueIdx === idx && listeningPlaying ? ' is-live' : ''}">
+                                <span class="t-micro fw-600">${esc(c.speaker)}:</span>
+                                <span class="t-small">${htmlText}</span>
+                              </div>`;
+                            })
+                            .join('')}
+                        </div>`
+                      : `<div class="ws-locked-transcript">
+                          <p class="t-small fw-600">Transcript hidden during active Listening attempt.</p>
+                          <p class="t-micro" style="margin-top:6px;">Submit your answers to unlock the full synchronized transcript with highlighted distractor corrections and replay controls.</p>
+                        </div>`
+                  }
+                </div>
+              </div>
+              ${listeningPaused ? renderSectionPauseOverlay('listening', 'Listening Section', listeningTimeLeft, listeningPauseReason) : ''}
+            </div>`
+      }
     `;
   }
 
-  // --- TAB 3: WRITING STUDIO + NATIVE EXAM RUBRIC SCORER ---
+  // --- TAB 3: WRITING STUDIO + SENTENCE TRANSFORMATION + CUSTOM FORM RECEPTION ---
   function getAllWritingPrompts(snap: CloudSnapshot): WritingPrompt[] {
+    const localTransforms: WritingPrompt[] = customTransformSets.map((set) => ({
+      id: set.id,
+      examId: 'olympic304',
+      sectionKey: 'transform',
+      task: 'task1',
+      source: set.source,
+      title: set.title,
+      durationSec: set.durationSec,
+      minWords: Math.max(20, set.items.length * 5),
+      prompt: 'Complete the second sentence so that it has a similar meaning to the first sentence, using the word given in brackets without changing it.',
+      transformItems: set.items,
+      isCustomLocal: true,
+    }));
+
     const customWriting: WritingPrompt[] = snap.testBank
       .filter((item) => item.skill === 'writing' && (item.published || snap.isAdmin))
       .map((item) => {
+        const isTransform = looksLikeTransformationPrompt(item.prompt);
         const srcLower = `${item.source} ${item.title}`.toLowerCase();
-        const examId: ExamId = /olympic/.test(srcLower)
+        const examId: ExamId = isTransform || /olympic/.test(srcLower)
           ? 'olympic304'
           : /\bhsg\b/.test(srcLower)
             ? 'hsg'
             : /\bnec\b|hsgqg/.test(srcLower)
               ? 'nec'
               : 'ielts';
-        const sectionKey = examId === 'olympic304' ? 'transform' : 'writing';
+        const sectionKey = isTransform || examId === 'olympic304' ? 'transform' : 'writing';
+        const parsedItems = isTransform ? parseTransformationWorksheet(item.prompt) : undefined;
         return {
           id: item.id,
           examId,
           sectionKey,
-          task: 'task2' as const,
+          task: (isTransform ? 'task1' : 'task2') as 'task1' | 'task2',
           source: `${item.source} (Custom Bank)`,
           title: item.title,
-          durationSec: 2400,
-          minWords: 250,
-          prompt: item.prompt,
+          durationSec: isTransform ? 1200 : 2400,
+          minWords: isTransform ? Math.max(20, (parsedItems?.length || 4) * 5) : 250,
+          prompt: isTransform
+            ? 'Complete the second sentence so that it has a similar meaning to the first sentence, using the starter or keyword given without changing it.'
+            : item.prompt,
+          transformItems: parsedItems && parsedItems.length > 0 ? parsedItems : undefined,
         };
       });
-    return [...WRITING_PROMPTS, ...customWriting];
+    return [...WRITING_PROMPTS, ...localTransforms, ...customWriting];
   }
 
   function renderWritingTab(snap: CloudSnapshot): string {
     const allPrompts = getAllWritingPrompts(snap);
     const current = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
+
+    const isTransform = Boolean(current.transformItems && current.transformItems.length > 0);
+    const tfItems = current.transformItems || [];
+    const tfMap = transformAnswers[current.id] || {};
+    const tfFilledCount = tfItems.filter((it) => (tfMap[it.id] || '').trim().length > 0).length;
+
     const draft = writingDrafts[current.id] || '';
     const words = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
     const paragraphs = draft.trim() ? draft.trim().split(/\n\s*\n/).filter((p) => p.trim()).length : 0;
     const meetsFloor = words >= current.minWords;
 
-    const chartSvg = current.tableData
-      ? (() => {
-          const rows = current.tableData.rows;
-          const barW = 24;
-          const groupW = 112;
-          const W = rows.length * groupW + 64;
-          const H = 160;
-          const colors = ['#D873B3', '#A98BF7', '#2BA676'];
-          let bars = '';
-          rows.forEach((r, ri) => {
-            const gx = 44 + ri * groupW;
-            const vals = [Number(r[1]), Number(r[2]), Number(r[3])];
-            vals.forEach((v, vi) => {
-              const bh = Math.round((v / 100) * 108);
-              const bx = gx + vi * (barW + 4);
-              const by = 128 - bh;
-              bars += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="${colors[vi]}" stroke="#0A0A0A" stroke-width="1.5"/>`;
-              bars += `<text x="${bx + barW / 2}" y="${by - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="#0A0A0A">${v}%</text>`;
-            });
-            bars += `<text x="${gx + 40}" y="148" text-anchor="middle" font-size="10" font-weight="600" fill="#0A0A0A">${esc(String(r[0]))}</text>`;
-          });
-          return `
-            <div class="ws-chart-box">
-              <div class="ws-chart-legend t-micro">
-                <span><i style="background:#D873B3"></i>2015</span>
-                <span><i style="background:#A98BF7"></i>2020</span>
-                <span><i style="background:#2BA676"></i>2025</span>
-              </div>
-              <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" shape-rendering="crispEdges" role="img" aria-label="${esc(current.tableData.caption)}">
-                <line x1="36" y1="128" x2="${W - 12}" y2="128" stroke="#0A0A0A" stroke-width="2"/>
-                <line x1="36" y1="20" x2="36" y2="128" stroke="#0A0A0A" stroke-width="2"/>
-                ${bars}
-              </svg>
-            </div>
-          `;
-        })()
-      : '';
+    const writingSubmitted = writingPhase === 'submitted';
+    const writingPaused = writingPhase === 'paused';
+    const writingActive = writingPhase === 'active';
+
+    const chartSvg = current.chartSpec
+      ? renderChartModule(current.chartSpec)
+      : current.tableData
+        ? renderChartModule(tableDataToBarSpec(current.tableData))
+        : '';
 
     return `
       <div class="ws-toolbar">
         <div class="ws-toolbar-group">
-          <label class="t-micro" for="ws-writing-select">Writing Task</label>
-          <select id="ws-writing-select" class="text-input ws-select t-small">
+          <select id="ws-writing-select" aria-label="Writing Task" class="text-input ws-select t-small" ${writingActive || writingPaused ? 'disabled' : ''}>
             ${allPrompts.map((p) => `<option value="${esc(p.id)}" ${p.id === current.id ? 'selected' : ''}>${esc(p.source)} — ${esc(p.title)}</option>`).join('')}
           </select>
         </div>
         <div class="ws-toolbar-group">
-          <span class="ws-clock t-lead tnum" id="ws-writing-clock">${fmtClock(writingTimeLeft)}</span>
-          <button type="button" class="chip-toggle t-micro" id="ws-writing-timer-btn">${writingRunning ? '(Pause)' : '(Start clock)'}</button>
+          <span class="ws-clock t-lead tnum${writingPaused ? ' is-paused' : ''}" id="ws-writing-clock">${fmtClock(writingTimeLeft)}</span>
+          ${
+            writingPhase === 'idle'
+              ? renderGlobalStartBtn('ws-writing-start-btn', 'Writing')
+              : !writingSubmitted
+                ? renderGlobalPauseBtn('ws-writing-pause-btn', writingPaused, 'Writing')
+                : ''
+          }
           <button type="button" class="chip-toggle t-micro" id="ws-writing-reset-btn">(Reset)</button>
         </div>
       </div>
 
-      <div class="ws-reading-split">
-        <article class="ws-pane">
-          <p class="t-micro">${esc(current.source)} · ${current.task === 'task1' ? '1/3 Weight · 20 min' : '2/3 Weight · 40 min'}</p>
-          <h2 class="t-h2" style="margin-top:6px;">${esc(current.title)}</h2>
-          <p class="t-body" style="margin-top:12px;">${esc(current.prompt)}</p>
-          ${chartSvg}
-          ${
-            current.tableData
-              ? `
-            <table class="data-table" style="margin-top:16px;">
-              <caption class="t-micro">${esc(current.tableData.caption)}</caption>
-              <thead><tr>${current.tableData.headers.map((h) => `<th class="t-micro">${esc(h)}</th>`).join('')}</tr></thead>
-              <tbody>
-                ${current.tableData.rows.map((row) => `<tr>${row.map((cell) => `<td class="t-small tnum">${esc(String(cell))}</td>`).join('')}</tr>`).join('')}
-              </tbody>
-            </table>
-          `
-              : ''
-          }
-        </article>
+      <div class="ws-section-offer-slot" id="ws-writing-offer-slot">${writingActive && writingPauseOfferVisible ? renderSectionOfferBannerHtml('writing') : ''}</div>
 
-        <section class="ws-pane">
-          <div class="ws-q-head">
-            <span class="t-micro tnum" id="ws-writing-stats">
-              <strong style="color:${meetsFloor ? '#1A7A54' : '#0A0A0A'}">${words} / ${current.minWords}+ words</strong> · ${paragraphs} paragraph${paragraphs === 1 ? '' : 's'}
-            </span>
-            <button type="button" class="btn-primary btn-sm t-small" id="ws-writing-submit-btn" ${savingAttempt ? 'disabled' : ''}><span>Score with Rubric</span></button>
-          </div>
-          <textarea id="ws-writing-editor" class="ws-textarea t-body" rows="15" placeholder="Write your IELTS response here. Separate paragraphs with a blank line...">${esc(draft)}</textarea>
+      ${
+        writingPhase === 'idle'
+            ? renderSectionStartGate({
+                section: 'writing',
+                source: current.source,
+                title: current.title,
+                summary: isTransform
+                  ? `${tfItems.length} inline-textbox sentence transformation items. Click Start to reveal the items and start the countdown clock.`
+                  : `${current.task === 'task1' ? 'Task 1 Visual Data Report' : 'Task 2 Academic Essay'} (minimum ${current.minWords} words). Click Start to reveal the prompt and begin writing.`,
+                meta: isTransform
+                  ? [`${tfItems.length} Transformation Items`, `Time Limit: ${fmtClock(current.durationSec)}`]
+                  : [`${current.task === 'task1' ? '1/3 Weight' : '2/3 Weight'}`, `Target: ${current.minWords}+ words`, `Time Limit: ${fmtClock(current.durationSec)}`],
+              })
+            : `<div class="ws-pause-host${writingPaused ? ' is-paused' : ''}">
+                ${
+                  isTransform
+                    ? (() => {
+                        const evalById = new Map(
+                          (transformEval?.itemResults || []).map((r) => [r.itemId, r])
+                        );
+                        const nativeTransformScore = transformEval
+                          ? buildNativeRubricScore(
+                              current.examId,
+                              current.sectionKey,
+                              transformEval.ratio,
+                              transformEval.ratio * 9,
+                              `${transformEval.keyedCount > 0 ? `${transformEval.correctCount}/${transformEval.keyedCount}` : `${transformEval.answeredCount}/${transformEval.totalCount}`}`
+                            )
+                          : null;
+                        return `
+                          <section class="ws-tf-sheet">
+                            <div class="ws-tf-sheet-head">
+                              <div>
+                                <p class="t-micro">${esc(current.source)} · ${tfItems.length} item${tfItems.length === 1 ? '' : 's'}</p>
+                                <h2 class="t-h2" style="margin-top:6px;">${esc(current.title)}</h2>
+                                <p class="t-body" style="margin-top:8px;">${esc(current.prompt)}</p>
+                              </div>
+                              <div class="ws-toolbar-group">
+                                <span class="t-micro tnum" id="ws-tf-filled-stats">${tfFilledCount} / ${tfItems.length} blanks filled</span>
+                                ${
+                                  current.isCustomLocal
+                                    ? `<button type="button" class="btn-text t-micro u-anim" id="ws-tf-delete-local-btn">(Delete Custom Set)</button>`
+                                    : ''
+                                }
+                                ${
+                                  !writingSubmitted
+                                    ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-tf-submit-btn" ${savingAttempt || writingPaused ? 'disabled' : ''}><span>Check &amp; Score Transformations</span></button>`
+                                    : `<button type="button" class="chip-toggle t-small" id="ws-writing-retry-btn">(Retry Drill)</button>`
+                                }
+                              </div>
+                            </div>
 
-          ${
-            writingResult
-              ? (() => {
-                  const nativeWriting = buildNativeRubricScore(
-                    current.examId,
-                    current.sectionKey,
-                    writingResult.qualityRatio,
-                    writingResult.overall,
-                    `${writingResult.words}w`
-                  );
-                  const isIeltsW = current.examId === 'ielts';
-                  const fmtCrit = (bandVal: number) =>
-                    isIeltsW ? bandVal.toFixed(1) : `${Math.round((bandVal / 9) * 100)}%`;
-                  return `
-            <div class="ws-rubric-panel">
-              <div class="ws-rubric-head">
-                <div>
-                  <p class="t-micro">(${esc(nativeWriting.sectionBadge)} Rubric Evaluation)</p>
-                  <h3 class="t-lead tnum">${esc(nativeWriting.headline)}</h3>
-                </div>
-                <span class="t-micro">${writingSavedCloud ? 'Saved to Firebase' : snap.user ? 'Syncing…' : 'Local score only'}</span>
-              </div>
-              <div class="ws-rubric-grid tnum">
-                <div class="ws-rubric-cell"><span class="t-micro">${current.task === 'task1' ? 'Task Fulfillment' : 'Task Response'}</span><strong class="t-lead">${fmtCrit(writingResult.ta)}</strong></div>
-                <div class="ws-rubric-cell"><span class="t-micro">Coherence &amp; Cohesion</span><strong class="t-lead">${fmtCrit(writingResult.cc)}</strong></div>
-                <div class="ws-rubric-cell"><span class="t-micro">Lexical Resource</span><strong class="t-lead">${fmtCrit(writingResult.lr)}</strong></div>
-                <div class="ws-rubric-cell"><span class="t-micro">Grammatical Precision</span><strong class="t-lead">${fmtCrit(writingResult.gra)}</strong></div>
-              </div>
-              <ul class="access-list t-small" style="margin-top:12px;">
-                ${writingResult.notes.map((n) => `<li>${esc(n)}</li>`).join('')}
-              </ul>
-            </div>
-          `;
-                })()
-              : ''
-          }
-        </section>
-      </div>
+                            <ol class="ws-tf-list">
+                              ${tfItems
+                                .map((item) => {
+                                  const userVal = tfMap[item.id] || '';
+                                  const res = evalById.get(item.id);
+                                  const inputCls = res
+                                    ? res.isCorrect === true
+                                      ? ' is-correct'
+                                      : res.isCorrect === false
+                                        ? ' is-wrong'
+                                        : ''
+                                    : '';
+                                  return `
+                                    <li class="ws-tf-item">
+                                      <div class="ws-tf-prompt-line t-body">
+                                        <span class="ws-tf-num tnum">${item.num}.</span>
+                                        <span>${esc(item.original)}</span>
+                                        ${item.keyword ? `<strong class="ws-tf-kw">(${esc(item.keyword)})</strong>` : ''}
+                                      </div>
+                                      <div class="ws-tf-blank-row t-body">
+                                        ${item.prefix ? `<span>${esc(item.prefix)}</span>` : ''}
+                                        <input
+                                          type="text"
+                                          class="ws-tf-input t-body${inputCls}"
+                                          data-tf-item="${esc(item.id)}"
+                                          value="${esc(userVal)}"
+                                          placeholder="Type answer..."
+                                          autocomplete="off"
+                                          spellcheck="false"
+                                          aria-label="Item ${item.num} transformation textbox"
+                                          ${writingPaused ? 'disabled' : ''}
+                                        />
+                                        ${item.suffix ? `<span>${esc(item.suffix)}</span>` : ''}
+                                      </div>
+                                      ${
+                                        res
+                                          ? `<div class="ws-tf-feedback t-small">
+                                              ${
+                                                res.isCorrect === true
+                                                  ? `<strong style="color:#1A7A54;">Correct</strong>`
+                                                  : res.isCorrect === false
+                                                    ? `<strong style="color:#B42318;">Review</strong> · Suggested key: <strong>${esc(res.acceptedAnswers[0] || '')}</strong>${res.acceptedAnswers.length > 1 ? ` (or ${res.acceptedAnswers.slice(1, 3).map((a) => esc(a)).join(' / ')})` : ''}`
+                                                    : `<strong>Recorded</strong>${res.filled ? '' : ' (left blank)'}`
+                                              }
+                                              ${res.note ? ` · <span style="opacity:0.82;">${esc(res.note)}</span>` : ''}
+                                            </div>`
+                                          : ''
+                                      }
+                                    </li>
+                                  `;
+                                })
+                                .join('')}
+                            </ol>
+
+                            ${
+                              transformEval && nativeTransformScore
+                                ? `
+                              <div class="ws-rubric-panel">
+                                <div class="ws-rubric-head">
+                                  <div>
+                                    <p class="t-micro">(${esc(nativeTransformScore.sectionBadge)} Score Breakdown)</p>
+                                    <h3 class="t-lead tnum">${esc(nativeTransformScore.headline)}</h3>
+                                  </div>
+                                  <span class="t-micro">${writingSavedCloud ? 'Saved to Firebase' : snap.user ? 'Syncing…' : 'Local score only'}</span>
+                                </div>
+                                <ul class="access-list t-small" style="margin-top:10px;">
+                                  ${transformEval.notes.map((n) => `<li>${esc(n)}</li>`).join('')}
+                                </ul>
+                              </div>
+                            `
+                                : ''
+                            }
+                          </section>
+                        `;
+                      })()
+                    : `
+                      <div class="ws-reading-split">
+                        <article class="ws-pane">
+                          <p class="t-micro">${esc(current.source)} · ${current.task === 'task1' ? '1/3 Weight · 20 min' : '2/3 Weight · 40 min'}</p>
+                          <h2 class="t-h2" style="margin-top:6px;">${esc(current.title)}</h2>
+                          <p class="t-body" style="margin-top:12px;">${esc(current.prompt)}</p>
+                          ${chartSvg}
+                          ${
+                            current.tableData
+                              ? `
+                            <table class="data-table" style="margin-top:16px;">
+                              <caption class="t-micro">${esc(current.tableData.caption)}</caption>
+                              <thead><tr>${current.tableData.headers.map((h) => `<th class="t-micro">${esc(h)}</th>`).join('')}</tr></thead>
+                              <tbody>
+                                ${current.tableData.rows.map((row) => `<tr>${row.map((cell) => `<td class="t-small tnum">${esc(String(cell))}</td>`).join('')}</tr>`).join('')}
+                              </tbody>
+                            </table>
+                          `
+                              : ''
+                          }
+                        </article>
+
+                        <section class="ws-pane">
+                          <div class="ws-q-head">
+                            <span class="t-micro tnum" id="ws-writing-stats">
+                              <strong style="color:${meetsFloor ? '#1A7A54' : '#0A0A0A'}">${words} / ${current.minWords}+ words</strong> · ${paragraphs} paragraph${paragraphs === 1 ? '' : 's'}
+                            </span>
+                            ${
+                              !writingSubmitted
+                                ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-writing-submit-btn" ${savingAttempt || writingPaused ? 'disabled' : ''}><span>Score with Rubric</span></button>`
+                                : `<button type="button" class="chip-toggle t-small" id="ws-writing-retry-btn">(Retry Task)</button>`
+                            }
+                          </div>
+                          <textarea id="ws-writing-editor" class="ws-textarea t-body" rows="15" placeholder="Write your IELTS response here. Separate paragraphs with a blank line..." ${writingPaused ? 'disabled' : ''}>${esc(draft)}</textarea>
+
+                          ${
+                            writingResult
+                              ? (() => {
+                                  const nativeWriting = buildNativeRubricScore(
+                                    current.examId,
+                                    current.sectionKey,
+                                    writingResult.qualityRatio,
+                                    writingResult.overall,
+                                    `${writingResult.words}w`
+                                  );
+                                  const isIeltsW = current.examId === 'ielts';
+                                  const fmtCrit = (bandVal: number) =>
+                                    isIeltsW ? bandVal.toFixed(1) : `${Math.round((bandVal / 9) * 100)}%`;
+                                  return `
+                            <div class="ws-rubric-panel">
+                              <div class="ws-rubric-head">
+                                <div>
+                                  <p class="t-micro">(${esc(nativeWriting.sectionBadge)} Rubric Evaluation)</p>
+                                  <h3 class="t-lead tnum">${esc(nativeWriting.headline)}</h3>
+                                </div>
+                                <span class="t-micro">${writingSavedCloud ? 'Saved to Firebase' : snap.user ? 'Syncing…' : 'Local score only'}</span>
+                              </div>
+                              <div class="ws-rubric-grid tnum">
+                                <div class="ws-rubric-cell"><span class="t-micro">${current.task === 'task1' ? 'Task Fulfillment' : 'Task Response'}</span><strong class="t-lead">${fmtCrit(writingResult.ta)}</strong></div>
+                                <div class="ws-rubric-cell"><span class="t-micro">Coherence &amp; Cohesion</span><strong class="t-lead">${fmtCrit(writingResult.cc)}</strong></div>
+                                <div class="ws-rubric-cell"><span class="t-micro">Lexical Resource</span><strong class="t-lead">${fmtCrit(writingResult.lr)}</strong></div>
+                                <div class="ws-rubric-cell"><span class="t-micro">Grammatical Precision</span><strong class="t-lead">${fmtCrit(writingResult.gra)}</strong></div>
+                              </div>
+                              <ul class="access-list t-small" style="margin-top:12px;">
+                                ${writingResult.notes.map((n) => `<li>${esc(n)}</li>`).join('')}
+                              </ul>
+                            </div>
+                          `;
+                                })()
+                              : ''
+                          }
+                        </section>
+                      </div>
+                    `
+                }
+                ${writingPaused ? renderSectionPauseOverlay('writing', isTransform ? 'Sentence Transformation' : 'Writing Exam', writingTimeLeft, writingPauseReason) : ''}
+              </div>`
+      }
     `;
   }
 
@@ -1273,8 +2414,7 @@ export function createWorkspaceController(
     return `
       <div class="ws-toolbar ws-sp-toolbar">
         <div class="ws-toolbar-group">
-          <label class="t-micro" for="ws-speaking-select">Speaking Exam</label>
-          <select id="ws-speaking-select" class="text-input ws-select t-small" ${isRunning ? 'disabled' : ''}>
+          <select id="ws-speaking-select" aria-label="Speaking Exam" class="text-input ws-select t-small" ${isRunning ? 'disabled' : ''}>
             ${SPEAKING_TESTS.map((t, i) => `<option value="${i}" ${i === speakingTestIdx ? 'selected' : ''}>${esc(t.source)} — ${esc(t.title)}</option>`).join('')}
           </select>
         </div>
@@ -1404,9 +2544,7 @@ export function createWorkspaceController(
 
                   <div class="ws-preload-footer" id="ws-preload-start-wrap" style="display:${preloadAllReady ? 'flex' : 'none'};">
                     <span class="t-micro" style="opacity:0.75;">${prefs.autoAdvance ? `${prefs.silenceDelaySec.toFixed(0)}s silence auto-advance` : 'Manual advance'} · ${esc(prefs.voiceName)}</span>
-                    <button type="button" class="btn-primary btn-sm t-small" id="ws-speak-start-exam-btn">
-                      <span>Start</span>
-                    </button>
+                    ${renderGlobalStartBtn('ws-speak-start-exam-btn', 'Speaking', true)}
                   </div>
                 </div>
               </div>`
@@ -1507,9 +2645,7 @@ export function createWorkspaceController(
                 <div class="ws-3d-action-bar">
                   ${
                     canPause
-                      ? `<button type="button" class="chip-toggle ws-pause-btn t-micro${speakingPaused ? ' is-active' : ''}" id="ws-speak-pause-btn" aria-pressed="${speakingPaused ? 'true' : 'false'}">
-                          ${speakingPaused ? '▶ Resume' : '⏸ Pause'}
-                        </button>`
+                      ? renderGlobalPauseBtn('ws-speak-pause-btn', speakingPaused, 'Speaking')
                       : ''
                   }
                   ${
@@ -1840,8 +2976,11 @@ export function createWorkspaceController(
                 <input id="adm-title" class="text-input t-small" type="text" maxlength="160" required placeholder="e.g. Urban Transit vs. Green Spaces"/>
               </div>
               <div class="field-group">
-                <label class="t-micro" for="adm-prompt">Prompt / Passage Content</label>
-                <textarea id="adm-prompt" class="ws-textarea t-small" rows="5" maxlength="4000" required placeholder="Paste the full IELTS prompt or passage text..."></textarea>
+                <div class="ws-q-head">
+                  <label class="t-micro" for="adm-prompt">Prompt / Passage / Transformation Content</label>
+                  <button type="button" class="chip-toggle t-micro" id="adm-insert-tf-btn">(Insert Transformation Template)</button>
+                </div>
+                <textarea id="adm-prompt" class="ws-textarea t-small" rows="5" maxlength="4000" required placeholder="Paste the full IELTS prompt, passage, or numbered Sentence Transformation lines using ____ for inline textboxes..."></textarea>
               </div>
               <label class="ws-opt-label t-small">
                 <input id="adm-pub" type="checkbox" checked/>
@@ -1938,45 +3077,82 @@ export function createWorkspaceController(
     `;
   }
 
-  function renderMockSuiteBar(): string {
-    return `
-      <div class="ws-mock-suite" role="region" aria-label="Mock exam quick launcher">
-        <div>
-          <span class="ws-mock-badge t-micro">MOCK SUITE UNLOCKED</span>
-          <span class="t-small fw-600">Staging Mock Exams (Login-Only Sandbox)</span>
-          <p class="t-micro" style="margin-top:3px;">Test every skill player, live voice examiner, and Firebase attempt logging before uploading your official exams in Test Bank Admin.</p>
-        </div>
-        <div class="ws-mock-suite-actions">
-          <button type="button" class="chip-toggle t-micro" data-launch-mock="reading">(Mock Reading)</button>
-          <button type="button" class="chip-toggle t-micro" data-launch-mock="listening">(Mock Listening)</button>
-          <button type="button" class="chip-toggle t-micro" data-launch-mock="writing">(Mock Writing)</button>
-          <button type="button" class="chip-toggle t-micro" data-launch-mock="speaking">(Mock 3D Speaking)</button>
-        </div>
-      </div>
-    `;
-  }
-
   function render(): void {
     if (!rootEl) return;
     const snap = getCloud();
     const isAuthenticated = Boolean(snap.authReady && snap.user);
+    const catalogExams = getCatalogExams(snap.testBank);
+    const allCompletions = catalogExams.map((ex) => computeExamCompletion(ex, snap.attempts));
+    const uid = snap.user?.uid || 'guest';
 
     let bodyHtml = '';
+    let modalHtml = '';
+    const isRunnerTab =
+      activeTab === 'reading' ||
+      activeTab === 'listening' ||
+      activeTab === 'writing' ||
+      activeTab === 'speaking';
+
     if (!isAuthenticated) {
+      selectedModalExamId = null;
       bodyHtml = renderWorkspaceLoginGate(snap);
-    } else if (activeTab === 'reading') {
-      bodyHtml = renderReadingTab(snap);
-    } else if (activeTab === 'listening') {
-      bodyHtml = renderListeningTab(snap);
-    } else if (activeTab === 'writing') {
-      bodyHtml = renderWritingTab(snap);
-    } else if (activeTab === 'speaking') {
-      bodyHtml = renderSpeakingTab(snap);
+    } else if (activeTab === 'catalog') {
+      const filtered = filterCatalogExams(allCompletions, catalogFilter);
+      const activeSittings: Record<string, FullExamSitting | null> = {};
+      for (const ex of catalogExams) {
+        activeSittings[ex.id] = loadFullExamSitting(uid, ex.id);
+      }
+      bodyHtml = renderCatalogView({
+        allItems: allCompletions,
+        filteredItems: filtered,
+        filter: catalogFilter,
+        activeSittings,
+      });
     } else if (activeTab === 'progress') {
       bodyHtml = renderProgressTab(snap);
-    } else {
+    } else if (activeTab === 'admin') {
       bodyHtml = renderAdminTab(snap);
+    } else {
+      const activeExam = getActiveCatalogExam(snap);
+      const activePart = activeExam ? activeExam.parts[activeCatalogPartIndex] || null : null;
+      const runnerHeader = renderRunnerContextBar({
+        mode: activeExam ? runnerMode : 'standalone',
+        exam: activeExam,
+        activePart,
+        partIndex: activeCatalogPartIndex,
+        sitting: activeFullSitting,
+        showFullSummary,
+        currentPartSubmitted: isCurrentRunnerSubmitted(),
+        currentTabLabel: SKILL_META[activeTab as SkillId]?.label || activeTab,
+      });
+
+      if (runnerMode === 'full' && showFullSummary && activeExam && activeFullSitting) {
+        const composite = computeFullExamComposite(activeExam, activeFullSitting, snap.attempts);
+        bodyHtml = runnerHeader + renderFullExamSummaryView({ exam: activeExam, summary: composite });
+      } else if (activeTab === 'reading') {
+        bodyHtml = runnerHeader + renderReadingTab(snap);
+      } else if (activeTab === 'listening') {
+        bodyHtml = runnerHeader + renderListeningTab(snap);
+      } else if (activeTab === 'writing') {
+        bodyHtml = runnerHeader + renderWritingTab(snap);
+      } else {
+        bodyHtml = runnerHeader + renderSpeakingTab(snap);
+      }
     }
+
+    if (isAuthenticated && selectedModalExamId && (activeTab === 'catalog' || isRunnerTab)) {
+      const modalItem = allCompletions.find((c) => c.exam.id === selectedModalExamId);
+      if (modalItem) {
+        modalHtml = renderExamDetailModal({
+          item: modalItem,
+          activeSitting: loadFullExamSitting(uid, modalItem.exam.id),
+        });
+      } else {
+        selectedModalExamId = null;
+      }
+    }
+
+    document.documentElement.classList.toggle('ws-modal-open', Boolean(modalHtml));
 
     rootEl.innerHTML = `
       <section class="sub-sec ws-shell" data-surface="paper" data-pager="Workspace">
@@ -1984,12 +3160,10 @@ export function createWorkspaceController(
           <div class="col-full">
             <div class="ws-top-head">
               <div>
-                <p class="t-micro">(Interactive Multi-Exam Workspace · Login-Gated Mock Exams)</p>
-                <h1 class="t-h1" tabindex="-1" style="margin-top:6px;">ieafl Practice Studio</h1>
+                <h1 class="t-h1" tabindex="-1" style="margin-top:6px;">Practice Studio</h1>
               </div>
             </div>
             ${renderAuthBar(snap)}
-            ${isAuthenticated ? renderMockSuiteBar() : ''}
             ${
               statusNotice || snap.authError
                 ? `<div class="ws-notice ${statusKind === 'err' || snap.authError ? 'is-err' : 'is-ok'} t-small" role="status" aria-live="polite">
@@ -2003,9 +3177,12 @@ export function createWorkspaceController(
           </div>
         </div>
       </section>
+      ${modalHtml}
     `;
 
-    if (isAuthenticated && activeTab === 'speaking') {
+    const speakingStageVisible =
+      isAuthenticated && activeTab === 'speaking' && !(runnerMode === 'full' && showFullSummary);
+    if (speakingStageVisible) {
       const slot = rootEl.querySelector('#ws-3d-stage-slot');
       if (slot) {
         slot.appendChild(examiner3dHost);
@@ -2056,24 +3233,28 @@ export function createWorkspaceController(
     }
   }
 
-  function startListeningPlayback(): void {
+  function startListeningPlayback(startIdx = 0, skipBeep = false): void {
     const test = LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0];
-    if (listeningExamLock && !listeningSubmitted && listeningPlayCount >= 1) return;
+    const listeningSubmitted = listeningPhase === 'submitted';
+    if (!skipBeep && listeningExamLock && !listeningSubmitted && listeningPlayCount >= 1) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       setNotice('Browser speech synthesis is unavailable here. Submit to view the full Listening transcript.', 'err');
       render();
       return;
     }
     stopListeningPlayback();
-    playBeep();
+    if (!skipBeep) playBeep();
     listeningPlaying = true;
-    listeningCueIdx = 0;
+    const safeStart = Math.max(0, Math.min(test.cues.length - 1, startIdx));
+    listeningCueIdx = safeStart;
+    listeningInactivitySec = 0;
 
     const speakNext = (idx: number) => {
-      if (!listeningPlaying) return;
+      if (!listeningPlaying || listeningPhase === 'paused') return;
       if (idx >= test.cues.length) {
         listeningPlaying = false;
         listeningPlayCount++;
+        listeningInactivitySec = 0;
         render();
         return;
       }
@@ -2085,16 +3266,17 @@ export function createWorkspaceController(
       u.rate = listeningRate;
       u.pitch = cue.voiceRole === 'guest' ? 1.12 : cue.voiceRole === 'lecturer' ? 0.92 : 1.0;
       u.onend = () => {
-        if (listeningPlaying) speakNext(idx + 1);
+        if (listeningPlaying && listeningPhase !== 'paused') speakNext(idx + 1);
       };
       u.onerror = () => {
+        if (listeningPhase === 'paused') return;
         listeningPlaying = false;
         render();
       };
       window.speechSynthesis.speak(u);
     };
 
-    speakNext(0);
+    speakNext(safeStart);
   }
 
   // --- Game-Level Speaking Stage Runner (Pre-Generated TTS + Uninterrupted Recording + Time-Freeze Pause) ---
@@ -2183,16 +3365,39 @@ export function createWorkspaceController(
         const elapsed = performance.now() - speakingTransitionStartedAt;
         speakingTransitionRemainingMs = Math.max(150, speakingTransitionRemainingMs - elapsed);
       }
+      liveReactionMonitor.setActive(false);
+      liveReactionMonitor.resetWindow();
+      examiner3d.clearConfusion();
       speakingEngine.setExaminerPaused(true);
       activeStageRecorder?.setPaused(true);
       examiner3d.setPaused(true);
     } else {
       speakingPauseReason = '';
       speakingCheckInCount = 0;
+      examiner3d.clearConfusion();
       examiner3d.setPaused(false);
       speakingEngine.setExaminerPaused(false);
       activeStageRecorder?.resetNoSpeechTimer();
       activeStageRecorder?.setPaused(false);
+      if (
+        speakingPhase === 'candidate_speaking' &&
+        !speakingMicMuted &&
+        getExaminerSettings().liveReactionCues
+      ) {
+        if (liveReactionMonitor.isRunning()) {
+          liveReactionMonitor.setActive(true);
+        } else {
+          const activeTest = getActiveSpeakingTest();
+          const turn = activeTest.turns[speakingTurnIdx];
+          if (turn) {
+            startLiveReactionStreamForStage(
+              turn,
+              activeTest.examMode || 'ielts',
+              speakingSessionToken
+            );
+          }
+        }
+      }
       if (
         (speakingPhase === 'prep' || speakingPhase === 'candidate_speaking') &&
         speakingClockOnZero &&
@@ -2239,18 +3444,29 @@ export function createWorkspaceController(
     // First quiet threshold -> examiner plays a pre-generated check-in line & offers to pause
     speakingCheckInBusy = true;
     speakingPauseOfferVisible = true;
-    // Briefly pause mic capture while the examiner speaks so speaker audio never leaks into transcript
+    // Briefly pause mic capture & live-STT while examiner speaks so speaker audio never leaks in
+    liveReactionMonitor.setActive(false);
+    liveReactionMonitor.resetWindow();
     activeStageRecorder?.setPaused(true);
+    if (prefs.liveReactionCues) {
+      examiner3d.setConfusion(0.52, { source: 'absence' });
+    }
     examiner3d.setMood('speaking');
     examiner3d.setAudioLevels(0, 0);
     render();
 
     const line = pickExaminerCheckInLine();
-    await speakingEngine.speakExaminerPrompt(line, prefs.voiceName, examMode, (rms) => {
-      if (token === speakingSessionToken && !speakingPaused) {
-        examiner3d.setAudioLevels(rms, 0);
-      }
-    });
+    await speakingEngine.speakExaminerPrompt(
+      line,
+      prefs.voiceName,
+      examMode,
+      (rms) => {
+        if (token === speakingSessionToken && !speakingPaused) {
+          examiner3d.setAudioLevels(rms, 0);
+        }
+      },
+      prefs.audioDeliveryMode
+    );
 
     if (token !== speakingSessionToken) return;
     speakingCheckInBusy = false;
@@ -2258,8 +3474,14 @@ export function createWorkspaceController(
     if (!speakingPaused && speakingPhase === 'candidate_speaking') {
       examiner3d.setAudioLevels(0, 0);
       examiner3d.setMood('listening');
+      if (getExaminerSettings().liveReactionCues) {
+        examiner3d.setConfusion(0.18, { source: 'absence' });
+      }
       activeStageRecorder?.resetNoSpeechTimer();
       activeStageRecorder?.setPaused(false);
+      if (!speakingMicMuted && getExaminerSettings().liveReactionCues) {
+        liveReactionMonitor.setActive(true);
+      }
     }
   }
 
@@ -2333,6 +3555,13 @@ export function createWorkspaceController(
       speakingResult.overall,
       `${speakingResult.turnsAnswered}/${activeTest.turns.length} stages`
     );
+    recordFullExamPartResult(activeTest.id, {
+      scoreText: nativeSpeak.scoreText,
+      headline: nativeSpeak.headline,
+      band: nativeSpeak.compatBand,
+      ratio: speakingResult.qualityRatio,
+      durationSec: totalSec,
+    });
     const summaryDetail =
       activeTest.examId === 'ielts'
         ? `FC ${speakingResult.fc.toFixed(1)} · LR ${speakingResult.lr.toFixed(1)} · GRA ${speakingResult.gra.toFixed(1)} · Pron ${speakingResult.pron.toFixed(1)}.`
@@ -2356,7 +3585,8 @@ export function createWorkspaceController(
     const capturedIdx = speakingTurnIdx;
     const capturedTurn = activeTest.turns[capturedIdx];
 
-    // Stop active stage recorder cleanly and grab its exact audio blob
+    // Stop active stage recorder & hidden live-STT reaction monitor cleanly
+    liveReactionMonitor.stop();
     let recordedBlob: Blob | null = null;
     if (activeStageRecorder) {
       const rec = activeStageRecorder;
@@ -2365,6 +3595,7 @@ export function createWorkspaceController(
     }
     if (token !== speakingSessionToken) return;
 
+    examiner3d.clearConfusion();
     examiner3d.setAudioLevels(0, 0);
     examiner3d.setMood('idle');
     speakingMicMuted = false;
@@ -2439,6 +3670,7 @@ export function createWorkspaceController(
     speakingCheckInCount = 0;
     speakingMicMuted = false;
     speakingStageStates[stageIdx] = 'active';
+    examiner3d.clearConfusion();
     examiner3d.setMood('listening');
     examiner3d.setAudioLevels(0, 0);
     render();
@@ -2469,11 +3701,15 @@ export function createWorkspaceController(
             if (token !== speakingSessionToken) return;
             speakingSpeechHeard = true;
             speakingCheckInCount = 0;
+            examiner3d.setConfusion(0, { source: 'absence' });
             if (speakingPauseOfferVisible) {
               speakingPauseOfferVisible = false;
               const offerEl = document.getElementById('ws-pause-offer-card');
               if (offerEl) offerEl.style.display = 'none';
             }
+          },
+          onNoSpeechProgress(elapsedSec, checkInTotalSec) {
+            applyNoSpeechConfusionProgress(elapsedSec, checkInTotalSec, token);
           },
           onNoSpeechCheckIn() {
             if (token !== speakingSessionToken || speakingPaused) return;
@@ -2491,6 +3727,7 @@ export function createWorkspaceController(
         if (speakingPaused && activeStageRecorder) {
           activeStageRecorder.setPaused(true);
         }
+        startLiveReactionStreamForStage(turn, activeTest.examMode || 'ielts', token);
       } catch (err) {
         if (token !== speakingSessionToken) return;
         speakingMicUnavailableReason =
@@ -2543,7 +3780,8 @@ export function createWorkspaceController(
       examMode,
       (rms) => {
         if (token === speakingSessionToken && !speakingPaused) examiner3d.setAudioLevels(rms, 0);
-      }
+      },
+      prefs.audioDeliveryMode
     );
     if (token !== speakingSessionToken) return;
     await beginCandidateRecordingPhase(stageIdx, token);
@@ -2566,14 +3804,15 @@ export function createWorkspaceController(
     examiner3d.setAudioLevels(0, 0);
     render();
 
-    // Play pre-generated Gemini 3.8 TTS audio immediately from cache
+    // Play pre-generated server audio or on-demand Gemini 3.8 TTS audio
     const ttsRes = await speakingEngine.speakExaminerPrompt(
       turn.prompt,
       prefs.voiceName,
       examMode,
       (rms) => {
         if (token === speakingSessionToken && !speakingPaused) examiner3d.setAudioLevels(rms, 0);
-      }
+      },
+      prefs.audioDeliveryMode
     );
     if (token !== speakingSessionToken) return;
     if (ttsRes.usedFallback && ttsRes.error) {
@@ -2653,6 +3892,10 @@ export function createWorkspaceController(
             if (token !== speakingSessionToken) return;
             speakingSpeechHeard = true;
             speakingCheckInCount = 0;
+            examiner3d.setConfusion(0, { source: 'absence' });
+          },
+          onNoSpeechProgress(elapsedSec, checkInTotalSec) {
+            applyNoSpeechConfusionProgress(elapsedSec, checkInTotalSec, token);
           },
           onNoSpeechCheckIn() {
             if (token !== speakingSessionToken || speakingPaused) return;
@@ -2667,6 +3910,9 @@ export function createWorkspaceController(
             void completeActiveStageAndTransition(token);
           },
         });
+        if (turn) {
+          startLiveReactionStreamForStage(turn, activeTest.examMode || 'ielts', token);
+        }
       }
       render();
     } catch (err) {
@@ -2693,116 +3939,223 @@ export function createWorkspaceController(
       render();
     });
 
-    rootEl.querySelectorAll<HTMLButtonElement>('[data-launch-mock]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const skill = btn.dataset.launchMock as WorkspaceTab;
-        if (!skill) return;
-        stopListeningPlayback();
-        if (activeTab === 'speaking' && skill !== 'speaking') {
-          cancelSpeakingPreload();
-          abortActiveSpeakingRun(true);
-          examiner3d.unmount();
-        }
-        if (skill === 'reading') {
-          readingTestIdx = 0;
-          readingAnswers = {};
-          readingFlags = {};
-          readingCrossed = {};
-          readingActiveQ = 1;
-          readingSubmitted = false;
-          readingSavedCloud = false;
-          readingTimeLeft = READING_TESTS[0].durationSec;
-        } else if (skill === 'listening') {
-          listeningTestIdx = 0;
-          listeningAnswers = {};
-          listeningSubmitted = false;
-          listeningCueIdx = -1;
-          listeningPlayCount = 0;
-          listeningSavedCloud = false;
-        } else if (skill === 'writing') {
-          writingPromptId = WRITING_PROMPTS[0].id;
-          writingTimeLeft = WRITING_PROMPTS[0].durationSec;
-          writingResult = null;
-          writingSavedCloud = false;
-        } else if (skill === 'speaking') {
-          speakingTestIdx = 0;
-          resetSpeakingExamState(false);
-        }
-        activeTab = skill;
-        window.history.replaceState(null, '', `#/workspace/${skill}`);
-        setNotice(`Loaded login-only ${skill.toUpperCase()} Mock Exam 01.`, 'ok');
-        render();
-      });
-    });
-
     rootEl.querySelectorAll<HTMLButtonElement>('[data-ws-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = btn.dataset.wsTab as WorkspaceTab;
         if (!next || next === activeTab) return;
-        stopListeningPlayback();
-        if (activeTab === 'speaking' && next !== 'speaking') {
-          cancelSpeakingPreload();
-          abortActiveSpeakingRun(true);
-          examiner3d.unmount();
-        }
+        pauseActiveRunnerIfNeeded();
+        selectedModalExamId = null;
+        showFullSummary = false;
         activeTab = next;
-        window.history.replaceState(null, '', `#/workspace/${next}`);
+        window.history.replaceState(null, '', next === 'catalog' ? '#/workspace' : `#/workspace/${next}`);
         render();
       });
     });
 
+    // --- Catalog Filter & Card Events ---
+    if (activeTab === 'catalog') {
+      const examSel = rootEl.querySelector<HTMLSelectElement>('#ws-cat-exam-select');
+      examSel?.addEventListener('change', () => {
+        const val = examSel.value;
+        catalogFilter = {
+          ...catalogFilter,
+          examId: val === 'all' ? 'all' : (val as ExamId),
+        };
+        render();
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-section]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.catSection as PartCode;
+          if (!code) return;
+          const exists = catalogFilter.sectionCodes.includes(code);
+          catalogFilter = {
+            ...catalogFilter,
+            sectionCodes: exists
+              ? catalogFilter.sectionCodes.filter((c) => c !== code)
+              : [...catalogFilter.sectionCodes, code],
+          };
+          render();
+        });
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-status]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const st = btn.dataset.catStatus as CompletionStatusFilter;
+          if (!st) return;
+          catalogFilter = { ...catalogFilter, status: st };
+          render();
+        });
+      });
+
+      const resetFilters = () => {
+        catalogFilter = { examId: 'all', sectionCodes: [], status: 'all' };
+        render();
+      };
+      rootEl.querySelector('#ws-cat-reset-btn')?.addEventListener('click', resetFilters);
+      rootEl.querySelector('#ws-cat-empty-reset')?.addEventListener('click', resetFilters);
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-open-exam]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.catOpenExam || null;
+          if (!id) return;
+          selectedModalExamId = id;
+          render();
+        });
+      });
+    }
+
+    // --- Exam Detail Modal Events ---
+    const modalBackdrop = rootEl.querySelector('#ws-exam-modal-backdrop');
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          selectedModalExamId = null;
+          render();
+        }
+      });
+      rootEl.querySelector('#ws-exam-modal-close')?.addEventListener('click', () => {
+        selectedModalExamId = null;
+        render();
+      });
+
+      const snap = getCloud();
+      const exams = getCatalogExams(snap.testBank);
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-modal-start-full]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ex = exams.find((x) => x.id === btn.dataset.modalStartFull);
+          if (!ex) return;
+          if (ex.parts.length <= 1) {
+            loadCatalogPartIntoPlayer(ex, 0, 'single');
+          } else {
+            launchFullLengthExam(ex, false);
+          }
+        });
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-modal-resume-full]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ex = exams.find((x) => x.id === btn.dataset.modalResumeFull);
+          if (!ex) return;
+          launchFullLengthExam(ex, true);
+        });
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-modal-start-part]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ex = exams.find((x) => x.id === btn.dataset.modalExamId);
+          if (!ex) return;
+          const idx = ex.parts.findIndex((p) => p.id === btn.dataset.modalStartPart);
+          if (idx < 0) return;
+          loadCatalogPartIntoPlayer(ex, idx, 'single');
+        });
+      });
+    }
+
+    // --- Runner Context Bar, Guided Stepper & Composite Summary Events ---
+    rootEl.querySelector('#ws-back-to-catalog')?.addEventListener('click', () => returnToCatalog(null));
+    rootEl.querySelector('#ws-single-done-catalog')?.addEventListener('click', () => returnToCatalog(null));
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-runner-open-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.runnerOpenModal || null;
+        if (!id) return;
+        selectedModalExamId = id;
+        render();
+      });
+    });
+
+    const activeExam = getActiveCatalogExam(getCloud());
+    if (activeExam && runnerMode === 'full') {
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-stepper-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.stepperIdx);
+          if (!Number.isFinite(idx)) return;
+          if (showFullSummary || idx !== activeCatalogPartIndex) {
+            loadCatalogPartIntoPlayer(activeExam, idx, 'full', activeFullSitting);
+          }
+        });
+      });
+
+      rootEl.querySelector('#ws-full-next-part')?.addEventListener('click', () => {
+        const nextIdx = activeCatalogPartIndex + 1;
+        if (nextIdx < activeExam.parts.length) {
+          loadCatalogPartIntoPlayer(activeExam, nextIdx, 'full', activeFullSitting);
+        }
+      });
+
+      const openSummary = () => {
+        pauseActiveRunnerIfNeeded();
+        showFullSummary = true;
+        render();
+      };
+      rootEl.querySelector('#ws-full-finish-summary')?.addEventListener('click', openSummary);
+      rootEl.querySelector('#ws-open-full-summary')?.addEventListener('click', openSummary);
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-summary-open-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.summaryOpenIdx);
+          if (!Number.isFinite(idx)) return;
+          loadCatalogPartIntoPlayer(activeExam, idx, 'full', activeFullSitting);
+        });
+      });
+
+      rootEl.querySelector('#ws-summary-back-catalog')?.addEventListener('click', () => returnToCatalog(null));
+      rootEl.querySelector('#ws-summary-open-progress')?.addEventListener('click', () => {
+        showFullSummary = false;
+        progressFocusExam = activeExam.examId;
+        setStoredFocusExam(activeExam.examId);
+        activeTab = 'progress';
+        window.history.replaceState(null, '', '#/workspace/progress');
+        render();
+      });
+      rootEl.querySelector('#ws-summary-retake-full')?.addEventListener('click', () => {
+        launchFullLengthExam(activeExam, false);
+      });
+    }
+
     // --- Reading events ---
     if (activeTab === 'reading') {
+      const offerSlot = rootEl.querySelector('#ws-reading-offer-slot');
+      if (offerSlot) bindSectionOfferBannerEvents(offerSlot, 'reading');
+
       const selEl = rootEl.querySelector<HTMLSelectElement>('#ws-reading-select');
       selEl?.addEventListener('change', () => {
+        stopSectionTimer('reading');
         readingTestIdx = Number(selEl.value) || 0;
         readingAnswers = {};
         readingFlags = {};
         readingCrossed = {};
         readingActiveQ = 1;
-        readingSubmitted = false;
+        readingPhase = 'idle';
+        readingPauseReason = '';
+        readingPauseOfferVisible = false;
+        readingInactivitySec = 0;
         readingSavedCloud = false;
         readingTimeLeft = READING_TESTS[readingTestIdx].durationSec;
-        if (readingTimerId !== null) window.clearInterval(readingTimerId);
-        readingTimerId = null;
-        readingRunning = false;
         render();
       });
 
-      rootEl.querySelector('#ws-reading-timer-btn')?.addEventListener('click', () => {
-        if (readingRunning) {
-          if (readingTimerId !== null) window.clearInterval(readingTimerId);
-          readingTimerId = null;
-          readingRunning = false;
-        } else {
-          readingRunning = true;
-          readingTimerId = window.setInterval(() => {
-            if (readingTimeLeft > 0) {
-              readingTimeLeft--;
-              const el = document.getElementById('ws-reading-clock');
-              if (el) el.textContent = fmtClock(readingTimeLeft);
-            } else if (readingTimerId !== null) {
-              window.clearInterval(readingTimerId);
-              readingTimerId = null;
-              readingRunning = false;
-              render();
-            }
-          }, 1000);
-        }
-        render();
+      rootEl.querySelector('#ws-reading-start-btn')?.addEventListener('click', () => startSectionExam('reading'));
+      rootEl.querySelector('#ws-reading-start-btn-gate')?.addEventListener('click', () => startSectionExam('reading'));
+      rootEl.querySelector('#ws-reading-pause-btn')?.addEventListener('click', () => {
+        if (readingPhase === 'active') pauseSectionExam('reading');
+        else if (readingPhase === 'paused') resumeSectionExam('reading');
       });
+      rootEl.querySelector('#ws-reading-resume-btn')?.addEventListener('click', () => resumeSectionExam('reading'));
 
       const resetReading = () => {
+        stopSectionTimer('reading');
         readingAnswers = {};
         readingFlags = {};
         readingCrossed = {};
-        readingSubmitted = false;
+        readingPhase = 'idle';
+        readingPauseReason = '';
+        readingPauseOfferVisible = false;
+        readingInactivitySec = 0;
         readingSavedCloud = false;
         readingActiveQ = 1;
         readingTimeLeft = READING_TESTS[readingTestIdx].durationSec;
-        if (readingTimerId !== null) window.clearInterval(readingTimerId);
-        readingTimerId = null;
-        readingRunning = false;
         render();
       };
       rootEl.querySelector('#ws-reading-reset-btn')?.addEventListener('click', resetReading);
@@ -2862,64 +4215,42 @@ export function createWorkspaceController(
         });
       });
 
-      rootEl.querySelector('#ws-reading-submit-btn')?.addEventListener('click', async () => {
-        const test = READING_TESTS[readingTestIdx];
-        if (readingTimerId !== null) window.clearInterval(readingTimerId);
-        readingTimerId = null;
-        readingRunning = false;
-        readingSubmitted = true;
-        let correct = 0;
-        test.questions.forEach((q) => {
-          if ((readingAnswers[q.id] || '').trim().toLowerCase() === q.answer.trim().toLowerCase()) correct++;
-        });
-        const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, correct, test.questions.length);
-        const elapsed = Math.max(10, test.durationSec - readingTimeLeft);
-        render();
-        readingSavedCloud = await persistAttemptToCloud({
-          skill: 'reading',
-          testId: test.id,
-          testTitle: test.title,
-          band: nativeScore.compatBand,
-          scoreText: nativeScore.scoreText,
-          durationSec: elapsed,
-          summary: `${test.source}: ${nativeScore.headline}.`,
-        });
-        render();
+      rootEl.querySelector('#ws-reading-submit-btn')?.addEventListener('click', () => {
+        void submitReadingExam(false);
       });
     }
 
     // --- Listening events ---
     if (activeTab === 'listening') {
+      const offerSlot = rootEl.querySelector('#ws-listening-offer-slot');
+      if (offerSlot) bindSectionOfferBannerEvents(offerSlot, 'listening');
+
       const selEl = rootEl.querySelector<HTMLSelectElement>('#ws-listening-select');
       selEl?.addEventListener('change', () => {
+        stopSectionTimer('listening');
         stopListeningPlayback();
         listeningTestIdx = Number(selEl.value) || 0;
         listeningAnswers = {};
-        listeningSubmitted = false;
+        listeningPhase = 'idle';
+        listeningPauseReason = '';
+        listeningPauseOfferVisible = false;
+        listeningInactivitySec = 0;
+        listeningWasPlayingOnPause = false;
+        listeningResumeCueIdx = 0;
         listeningCueIdx = -1;
         listeningPlayCount = 0;
         listeningSavedCloud = false;
+        listeningTimeLeft = LISTENING_TESTS[listeningTestIdx].durationSec;
         render();
       });
 
-      rootEl.querySelector('#ws-listen-lock-btn')?.addEventListener('click', () => {
-        listeningExamLock = !listeningExamLock;
-        render();
+      rootEl.querySelector('#ws-listening-start-btn')?.addEventListener('click', () => startSectionExam('listening'));
+      rootEl.querySelector('#ws-listening-start-btn-gate')?.addEventListener('click', () => startSectionExam('listening'));
+      rootEl.querySelector('#ws-listening-pause-btn')?.addEventListener('click', () => {
+        if (listeningPhase === 'active') pauseSectionExam('listening');
+        else if (listeningPhase === 'paused') resumeSectionExam('listening');
       });
-
-      rootEl.querySelector('#ws-listen-speed-btn')?.addEventListener('click', () => {
-        listeningRate = listeningRate >= 1.2 ? 0.9 : Math.round((listeningRate + 0.1) * 10) / 10;
-        render();
-      });
-
-      rootEl.querySelector('#ws-listen-play-btn')?.addEventListener('click', () => {
-        if (listeningPlaying) {
-          stopListeningPlayback();
-          render();
-        } else {
-          startListeningPlayback();
-        }
-      });
+      rootEl.querySelector('#ws-listening-resume-btn')?.addEventListener('click', () => resumeSectionExam('listening'));
 
       rootEl.querySelectorAll<HTMLInputElement>('[data-lq]').forEach((inp) => {
         inp.addEventListener('change', () => {
@@ -2935,91 +4266,123 @@ export function createWorkspaceController(
         });
       });
 
-      rootEl.querySelector('#ws-listen-retry-btn')?.addEventListener('click', () => {
+      const resetListening = () => {
+        stopSectionTimer('listening');
         stopListeningPlayback();
         listeningAnswers = {};
-        listeningSubmitted = false;
+        listeningPhase = 'idle';
+        listeningPauseReason = '';
+        listeningPauseOfferVisible = false;
+        listeningInactivitySec = 0;
+        listeningWasPlayingOnPause = false;
+        listeningResumeCueIdx = 0;
         listeningCueIdx = -1;
         listeningPlayCount = 0;
         listeningSavedCloud = false;
+        listeningTimeLeft = LISTENING_TESTS[listeningTestIdx].durationSec;
         render();
-      });
+      };
+      rootEl.querySelector('#ws-listen-reset-btn')?.addEventListener('click', resetListening);
+      rootEl.querySelector('#ws-listen-retry-btn')?.addEventListener('click', resetListening);
 
-      rootEl.querySelector('#ws-listen-submit-btn')?.addEventListener('click', async () => {
-        const test = LISTENING_TESTS[listeningTestIdx];
-        stopListeningPlayback();
-        listeningSubmitted = true;
-        let correct = 0;
-        test.questions.forEach((q) => {
-          const u = (listeningAnswers[q.id] || '').trim().toLowerCase();
-          if (q.answers.includes(u)) correct++;
-        });
-        const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, correct, test.questions.length);
-        render();
-        listeningSavedCloud = await persistAttemptToCloud({
-          skill: 'listening',
-          testId: test.id,
-          testTitle: test.title,
-          band: nativeScore.compatBand,
-          scoreText: nativeScore.scoreText,
-          durationSec: 180,
-          summary: `${test.source}: ${nativeScore.headline} under ${listeningExamLock ? 'single-play exam lock' : 'practice replay'}.`,
-        });
-        render();
+      rootEl.querySelector('#ws-listen-submit-btn')?.addEventListener('click', () => {
+        void submitListeningExam(false);
       });
     }
 
-    // --- Writing events ---
+    // --- Writing & Sentence Transformation events ---
     if (activeTab === 'writing') {
+      const offerSlot = rootEl.querySelector('#ws-writing-offer-slot');
+      if (offerSlot) bindSectionOfferBannerEvents(offerSlot, 'writing');
+
       const snap = getCloud();
       const allPrompts = getAllWritingPrompts(snap);
       const current = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
 
       const selEl = rootEl.querySelector<HTMLSelectElement>('#ws-writing-select');
       selEl?.addEventListener('change', () => {
+        stopSectionTimer('writing');
         writingPromptId = selEl.value;
         const nextP = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
         writingTimeLeft = nextP.durationSec;
+        writingPhase = 'idle';
+        writingPauseReason = '';
+        writingPauseOfferVisible = false;
+        writingInactivitySec = 0;
         writingResult = null;
+        transformEval = null;
         writingSavedCloud = false;
-        if (writingTimerId !== null) window.clearInterval(writingTimerId);
-        writingTimerId = null;
-        writingRunning = false;
         render();
       });
 
-      rootEl.querySelector('#ws-writing-timer-btn')?.addEventListener('click', () => {
-        if (writingRunning) {
-          if (writingTimerId !== null) window.clearInterval(writingTimerId);
-          writingTimerId = null;
-          writingRunning = false;
-        } else {
-          writingRunning = true;
-          writingTimerId = window.setInterval(() => {
-            if (writingTimeLeft > 0) {
-              writingTimeLeft--;
-              const el = document.getElementById('ws-writing-clock');
-              if (el) el.textContent = fmtClock(writingTimeLeft);
-            } else if (writingTimerId !== null) {
-              window.clearInterval(writingTimerId);
-              writingTimerId = null;
-              writingRunning = false;
-              render();
-            }
-          }, 1000);
-        }
-        render();
+      rootEl.querySelector('#ws-writing-start-btn')?.addEventListener('click', () => startSectionExam('writing'));
+      rootEl.querySelector('#ws-writing-start-btn-gate')?.addEventListener('click', () => startSectionExam('writing'));
+      rootEl.querySelector('#ws-writing-pause-btn')?.addEventListener('click', () => {
+        if (writingPhase === 'active') pauseSectionExam('writing');
+        else if (writingPhase === 'paused') resumeSectionExam('writing');
       });
+      rootEl.querySelector('#ws-writing-resume-btn')?.addEventListener('click', () => resumeSectionExam('writing'));
 
-      rootEl.querySelector('#ws-writing-reset-btn')?.addEventListener('click', () => {
+      const resetWriting = () => {
+        stopSectionTimer('writing');
         writingDrafts[current.id] = '';
+        transformAnswers[current.id] = {};
         writingTimeLeft = current.durationSec;
+        writingPhase = 'idle';
+        writingPauseReason = '';
+        writingPauseOfferVisible = false;
+        writingInactivitySec = 0;
         writingResult = null;
+        transformEval = null;
         writingSavedCloud = false;
-        if (writingTimerId !== null) window.clearInterval(writingTimerId);
-        writingTimerId = null;
-        writingRunning = false;
         render();
+      };
+      rootEl.querySelector('#ws-writing-reset-btn')?.addEventListener('click', resetWriting);
+      rootEl.querySelector('#ws-writing-retry-btn')?.addEventListener('click', resetWriting);
+
+      // Inline sentence transformation textbox handlers
+      const tfInputs = Array.from(rootEl.querySelectorAll<HTMLInputElement>('[data-tf-item]'));
+      tfInputs.forEach((inp, idx) => {
+        inp.addEventListener('input', () => {
+          const itemId = inp.dataset.tfItem;
+          if (!itemId) return;
+          if (!transformAnswers[current.id]) transformAnswers[current.id] = {};
+          transformAnswers[current.id][itemId] = inp.value;
+          const items = current.transformItems || [];
+          const filled = items.filter((it) => (transformAnswers[current.id][it.id] || '').trim().length > 0).length;
+          const statsEl = document.getElementById('ws-tf-filled-stats');
+          if (statsEl) {
+            statsEl.textContent = `${filled} / ${items.length} blanks filled`;
+          }
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const nextInp = tfInputs[idx + 1];
+            if (nextInp) nextInp.focus();
+          }
+        });
+      });
+
+      rootEl.querySelector('#ws-tf-delete-local-btn')?.addEventListener('click', () => {
+        if (!current.isCustomLocal) return;
+        stopSectionTimer('writing');
+        customTransformSets = deleteCustomTransformSet(current.id);
+        delete transformAnswers[current.id];
+        writingPromptId = WRITING_PROMPTS[0].id;
+        writingTimeLeft = WRITING_PROMPTS[0].durationSec;
+        writingPhase = 'idle';
+        writingPauseReason = '';
+        writingPauseOfferVisible = false;
+        writingInactivitySec = 0;
+        transformEval = null;
+        writingResult = null;
+        setNotice(`Removed custom transformation set "${current.title}".`, 'ok');
+        render();
+      });
+
+      rootEl.querySelector('#ws-tf-submit-btn')?.addEventListener('click', () => {
+        void submitWritingExam(false);
       });
 
       const editor = rootEl.querySelector<HTMLTextAreaElement>('#ws-writing-editor');
@@ -3033,40 +4396,8 @@ export function createWorkspaceController(
         }
       });
 
-      rootEl.querySelector('#ws-writing-submit-btn')?.addEventListener('click', async () => {
-        const text = (writingDrafts[current.id] || '').trim();
-        if (text.split(/\s+/).filter(Boolean).length < 20) {
-          setNotice('Write at least 20 words before running the rubric scorer.', 'err');
-          render();
-          return;
-        }
-        if (writingTimerId !== null) window.clearInterval(writingTimerId);
-        writingTimerId = null;
-        writingRunning = false;
-        writingResult = evaluateWritingRubric(text, current.minWords, current.task === 'task1');
-        const nativeWriting = buildNativeRubricScore(
-          current.examId,
-          current.sectionKey,
-          writingResult.qualityRatio,
-          writingResult.overall,
-          `${writingResult.words}w`
-        );
-        const elapsed = Math.max(30, current.durationSec - writingTimeLeft);
-        render();
-        const summaryLine =
-          current.examId === 'ielts'
-            ? `TA/TR ${writingResult.ta.toFixed(1)} · CC ${writingResult.cc.toFixed(1)} · LR ${writingResult.lr.toFixed(1)} · GRA ${writingResult.gra.toFixed(1)}. ${writingResult.notes[0] || ''}`
-            : `${nativeWriting.headline} (${writingResult.words} words). ${writingResult.notes[0] || ''}`;
-        writingSavedCloud = await persistAttemptToCloud({
-          skill: 'writing',
-          testId: current.id,
-          testTitle: current.title,
-          band: nativeWriting.compatBand,
-          scoreText: nativeWriting.scoreText,
-          durationSec: elapsed,
-          summary: summaryLine,
-        });
-        render();
+      rootEl.querySelector('#ws-writing-submit-btn')?.addEventListener('click', () => {
+        void submitWritingExam(false);
       });
     }
 
@@ -3112,6 +4443,7 @@ export function createWorkspaceController(
       rootEl.querySelector('#ws-pause-offer-dismiss-btn')?.addEventListener('click', () => {
         speakingPauseOfferVisible = false;
         speakingCheckInCount = 0;
+        examiner3d.setConfusion(0, { source: 'absence' });
         if (speakingCheckInBusy) {
           speakingCheckInBusy = false;
           speakingEngine.stopExaminerPlayback();
@@ -3120,6 +4452,9 @@ export function createWorkspaceController(
         }
         activeStageRecorder?.resetNoSpeechTimer();
         activeStageRecorder?.setPaused(false);
+        if (!speakingMicMuted && getExaminerSettings().liveReactionCues) {
+          liveReactionMonitor.setActive(true);
+        }
         render();
       });
 
@@ -3133,6 +4468,13 @@ export function createWorkspaceController(
         if (!activeStageRecorder || speakingPaused) return;
         speakingMicMuted = !speakingMicMuted;
         activeStageRecorder.setMuted(speakingMicMuted);
+        if (speakingMicMuted) {
+          liveReactionMonitor.setActive(false);
+          liveReactionMonitor.resetWindow();
+          examiner3d.clearConfusion();
+        } else if (getExaminerSettings().liveReactionCues) {
+          liveReactionMonitor.setActive(true);
+        }
         render();
       });
 
@@ -3255,6 +4597,16 @@ export function createWorkspaceController(
     // --- Admin events ---
     if (activeTab === 'admin') {
       const snap = getCloud();
+      rootEl.querySelector('#adm-insert-tf-btn')?.addEventListener('click', () => {
+        const skillEl = rootEl?.querySelector<HTMLSelectElement>('#adm-skill');
+        const srcEl = rootEl?.querySelector<HTMLInputElement>('#adm-source');
+        const titleEl = rootEl?.querySelector<HTMLInputElement>('#adm-title');
+        const promptEl = rootEl?.querySelector<HTMLTextAreaElement>('#adm-prompt');
+        if (skillEl) skillEl.value = 'writing';
+        if (srcEl && !srcEl.value.trim()) srcEl.value = 'Olympic 30/4 · Key-Word Sentence Transformation';
+        if (titleEl && !titleEl.value.trim()) titleEl.value = 'Part IV Sentence Transformation Set';
+        if (promptEl) promptEl.value = SAMPLE_WORKSHEET_TEMPLATE;
+      });
       rootEl.querySelector<HTMLFormElement>('#ws-admin-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!snap.user || !snap.isAdmin) return;
@@ -3309,22 +4661,49 @@ export function createWorkspaceController(
     }
   }
 
+  function onSectionUserActivity(e: Event): void {
+    if (!rootEl) return;
+    if (activeTab !== 'reading' && activeTab !== 'listening' && activeTab !== 'writing') return;
+    const section = activeTab as TimedSectionKey;
+    if (getSectionPhase(section) !== 'active') return;
+    const target = e.target as Element | null;
+    if (
+      target?.closest(
+        '[data-sec-offer-pause], [data-sec-offer-here], .ws-pause-btn, #ws-reading-pause-btn, #ws-listening-pause-btn, #ws-writing-pause-btn'
+      )
+    ) {
+      return;
+    }
+    resetSectionInactivity(section, e.type !== 'scroll');
+  }
+
   function onGlobalKeyDown(e: KeyboardEvent): void {
-    if (!rootEl || activeTab !== 'reading') return;
+    if (!rootEl) return;
+    if (e.key === 'Escape' && selectedModalExamId) {
+      e.preventDefault();
+      selectedModalExamId = null;
+      render();
+      return;
+    }
+    if (activeTab !== 'reading') return;
+    if (readingPhase !== 'active' && readingPhase !== 'submitted') return;
     if (!e.altKey) return;
     const test = READING_TESTS[readingTestIdx];
     if (e.key.toLowerCase() === 'n') {
       e.preventDefault();
+      resetSectionInactivity('reading', true);
       readingActiveQ = Math.min(test.questions.length, readingActiveQ + 1);
       render();
       document.getElementById(`ws-q-${readingActiveQ}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else if (e.key.toLowerCase() === 'p') {
       e.preventDefault();
+      resetSectionInactivity('reading', true);
       readingActiveQ = Math.max(1, readingActiveQ - 1);
       render();
       document.getElementById(`ws-q-${readingActiveQ}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else if (e.key.toLowerCase() === 'h') {
       e.preventDefault();
+      resetSectionInactivity('reading', true);
       applyReadingHighlight();
     }
   }
@@ -3332,15 +4711,28 @@ export function createWorkspaceController(
   return {
     mount(container: HTMLElement, initialTab?: string, opts?: WorkspaceMountOptions) {
       rootEl = container;
-      const validTabs: WorkspaceTab[] = ['reading', 'listening', 'writing', 'speaking', 'progress', 'admin'];
+      const validTabs: WorkspaceTab[] = ['catalog', 'reading', 'listening', 'writing', 'speaking', 'progress', 'admin'];
       if (initialTab && validTabs.includes(initialTab as WorkspaceTab)) {
         activeTab = initialTab as WorkspaceTab;
+      } else {
+        activeTab = 'catalog';
+      }
+      selectedModalExamId = null;
+      showFullSummary = false;
+      if (activeTab === 'reading' || activeTab === 'listening' || activeTab === 'writing' || activeTab === 'speaking') {
+        if (runnerMode !== 'full') {
+          runnerMode = 'standalone';
+          activeCatalogExamId = null;
+        }
       }
 
       // Sync exam focus & auto-select matching exam/section test when deep-linked from Profile or Progress
       if (opts?.exam && isValidExamId(opts.exam)) {
         progressFocusExam = opts.exam;
         setStoredFocusExam(opts.exam);
+        if (activeTab === 'catalog') {
+          catalogFilter = { ...catalogFilter, examId: opts.exam };
+        }
       } else {
         progressFocusExam = getStoredFocusExam();
       }
@@ -3353,12 +4745,16 @@ export function createWorkspaceController(
               (opts.exam && t.examId === opts.exam && (!opts.section || t.sectionKey === opts.section))
           );
           if (idx >= 0 && idx !== readingTestIdx) {
+            stopSectionTimer('reading');
             readingTestIdx = idx;
             readingAnswers = {};
             readingFlags = {};
             readingCrossed = {};
             readingActiveQ = 1;
-            readingSubmitted = false;
+            readingPhase = 'idle';
+            readingPauseReason = '';
+            readingPauseOfferVisible = false;
+            readingInactivitySec = 0;
             readingSavedCloud = false;
             readingTimeLeft = READING_TESTS[idx].durationSec;
           }
@@ -3369,13 +4765,20 @@ export function createWorkspaceController(
               (opts.exam && t.examId === opts.exam)
           );
           if (idx >= 0 && idx !== listeningTestIdx) {
+            stopSectionTimer('listening');
             stopListeningPlayback();
             listeningTestIdx = idx;
             listeningAnswers = {};
-            listeningSubmitted = false;
+            listeningPhase = 'idle';
+            listeningPauseReason = '';
+            listeningPauseOfferVisible = false;
+            listeningInactivitySec = 0;
+            listeningWasPlayingOnPause = false;
+            listeningResumeCueIdx = 0;
             listeningCueIdx = -1;
             listeningPlayCount = 0;
             listeningSavedCloud = false;
+            listeningTimeLeft = LISTENING_TESTS[idx].durationSec;
           }
         } else if (activeTab === 'writing') {
           const match = WRITING_PROMPTS.find(
@@ -3384,9 +4787,15 @@ export function createWorkspaceController(
               (opts.exam && p.examId === opts.exam)
           );
           if (match && match.id !== writingPromptId) {
+            stopSectionTimer('writing');
             writingPromptId = match.id;
             writingTimeLeft = match.durationSec;
+            writingPhase = 'idle';
+            writingPauseReason = '';
+            writingPauseOfferVisible = false;
+            writingInactivitySec = 0;
             writingResult = null;
+            transformEval = null;
             writingSavedCloud = false;
           }
         } else if (activeTab === 'speaking') {
@@ -3402,12 +4811,25 @@ export function createWorkspaceController(
         }
       }
 
+      rootEl.addEventListener('pointerdown', onSectionUserActivity);
+      rootEl.addEventListener('keydown', onSectionUserActivity);
+      rootEl.addEventListener('input', onSectionUserActivity);
+      rootEl.addEventListener('change', onSectionUserActivity);
+      rootEl.addEventListener('scroll', onSectionUserActivity, true);
       window.addEventListener('keydown', onGlobalKeyDown);
       window.addEventListener(EXAMINER_SETTINGS_EVENT, onExaminerSettingsUpdated);
       render();
     },
     unmount() {
       closeAllIeaflDropdowns(false);
+      document.documentElement.classList.remove('ws-modal-open');
+      if (rootEl) {
+        rootEl.removeEventListener('pointerdown', onSectionUserActivity);
+        rootEl.removeEventListener('keydown', onSectionUserActivity);
+        rootEl.removeEventListener('input', onSectionUserActivity);
+        rootEl.removeEventListener('change', onSectionUserActivity);
+        rootEl.removeEventListener('scroll', onSectionUserActivity, true);
+      }
       window.removeEventListener('keydown', onGlobalKeyDown);
       window.removeEventListener(EXAMINER_SETTINGS_EVENT, onExaminerSettingsUpdated);
       clearAllTimers();

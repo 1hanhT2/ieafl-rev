@@ -342,7 +342,7 @@ const FRAGMENT_SHADER = /* glsl */ `
       discard;
     }
 
-    vec3 sodiumCol = vec3(0.95294, 0.67451, 0.94118); // exact #F3ACF0
+    vec3 sodiumCol = vec3(0.77255, 0.88627, 0.98039); // exact #C5E2FA
 
     int letterIdx = int(floor(maskData.g * 4.0 + 0.5));
     float h = 0.0;

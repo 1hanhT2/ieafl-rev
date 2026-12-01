@@ -12,6 +12,8 @@ export const EXAMINER_VOICES: Array<{ id: LiveVoiceName; label: string; note: st
   { id: 'Fenrir', label: 'Fenrir', note: 'Steady, authoritative debate panel' },
 ];
 
+export type SpeakingAudioMode = 'server' | 'ondemand';
+
 export interface ExaminerSettings {
   avatarPreset: BuiltInAvatarId | 'custom';
   customAvatarUrl: string;
@@ -20,10 +22,12 @@ export interface ExaminerSettings {
   cameraPreset: ExaminerCameraPreset;
   silenceDelaySec: number;
   autoAdvance: boolean;
+  audioDeliveryMode: SpeakingAudioMode;
+  liveReactionCues: boolean;
   settingsVersion?: number;
 }
 
-const SETTINGS_VERSION = 2;
+const SETTINGS_VERSION = 4;
 
 const DEFAULT_SETTINGS: ExaminerSettings = {
   avatarPreset: 'examiner-a',
@@ -33,6 +37,8 @@ const DEFAULT_SETTINGS: ExaminerSettings = {
   cameraPreset: 'front',
   silenceDelaySec: 7.0,
   autoAdvance: true,
+  audioDeliveryMode: 'server',
+  liveReactionCues: true,
   settingsVersion: SETTINGS_VERSION,
 };
 
@@ -140,6 +146,8 @@ export function getExaminerSettings(): ExaminerSettings {
       Number.isFinite(migratedSilenceVal) && migratedSilenceVal >= 3.0 && migratedSilenceVal <= 15.0
         ? Math.round(migratedSilenceVal * 10) / 10
         : DEFAULT_SETTINGS.silenceDelaySec;
+    const validAudioMode: SpeakingAudioMode =
+      parsed.audioDeliveryMode === 'ondemand' ? 'ondemand' : 'server';
     return {
       avatarPreset: validPreset,
       customAvatarUrl: typeof parsed.customAvatarUrl === 'string' ? parsed.customAvatarUrl : '',
@@ -148,6 +156,8 @@ export function getExaminerSettings(): ExaminerSettings {
       cameraPreset: validCam,
       silenceDelaySec: validSilence,
       autoAdvance: parsed.autoAdvance !== false,
+      audioDeliveryMode: validAudioMode,
+      liveReactionCues: parsed.liveReactionCues !== false,
       settingsVersion: SETTINGS_VERSION,
     };
   } catch {
@@ -209,17 +219,46 @@ export async function selectBuiltInAvatarFromSettings(
   });
 }
 
-// --- Client helper for server-side Gemini 3.8 Flash Lite TTS ---
-export async function requestGeminiTtsWav(
+// --- Client helpers for Server-Stored Pre-Generated WAVs & Legacy On-Demand Gemini TTS ---
+export async function requestServerStoredSpeakingWav(
   text: string,
   voiceName: LiveVoiceName,
   examMode: LiveExamMode = 'ielts',
   signal?: AbortSignal
 ): Promise<ArrayBuffer> {
+  const params = new URLSearchParams({
+    voiceName,
+    examMode,
+    text: text.trim().slice(0, 1200),
+  });
+  const res = await fetch(`/api/speaking-audio/clip?${params.toString()}`, {
+    method: 'GET',
+    signal,
+  });
+  if (!res.ok) {
+    let errMsg = 'Could not load stored speaking audio from server.';
+    try {
+      const data = (await res.json()) as { error?: string };
+      if (data?.error) errMsg = data.error;
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new Error(errMsg);
+  }
+  return res.arrayBuffer();
+}
+
+export async function requestGeminiTtsWav(
+  text: string,
+  voiceName: LiveVoiceName,
+  examMode: LiveExamMode = 'ielts',
+  signal?: AbortSignal,
+  audioMode: SpeakingAudioMode = 'server'
+): Promise<ArrayBuffer> {
   const res = await fetch('/api/gemini/tts', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voiceName, examMode }),
+    body: JSON.stringify({ text, voiceName, examMode, mode: audioMode }),
     signal,
   });
   const data = (await res.json()) as {
@@ -236,6 +275,52 @@ export async function requestGeminiTtsWav(
     bytes[i] = binary.charCodeAt(i);
   }
   return bytes.buffer;
+}
+
+export interface SpeakingAudioBankStatus {
+  hasGeminiKey: boolean;
+  catalogCountPerVoice: number;
+  totalFilesOnDisk: number;
+  totalBytesOnDisk: number;
+  voices: Record<string, { cached: number; total: number }>;
+  pregen: {
+    running: boolean;
+    currentVoice: string | null;
+    done: number;
+    total: number;
+    failed: number;
+    lastError: string | null;
+    lastFinishedAt: number | null;
+  };
+}
+
+export async function fetchSpeakingAudioBankStatus(): Promise<SpeakingAudioBankStatus> {
+  const res = await fetch('/api/speaking-audio/status');
+  const data = (await res.json()) as SpeakingAudioBankStatus & { error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || 'Could not check server speaking audio store.');
+  }
+  return data;
+}
+
+export async function triggerServerAudioPregenerate(opts?: {
+  voiceName?: LiveVoiceName;
+  allVoices?: boolean;
+}): Promise<{ started: boolean; status: SpeakingAudioBankStatus }> {
+  const res = await fetch('/api/speaking-audio/pregenerate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(opts || {}),
+  });
+  const data = (await res.json()) as {
+    started?: boolean;
+    status?: SpeakingAudioBankStatus;
+    error?: string;
+  };
+  if (!res.ok || !data.status) {
+    throw new Error(data.error || 'Could not start server speaking audio pre-generation.');
+  }
+  return { started: Boolean(data.started), status: data.status };
 }
 
 let activePreviewAudio: HTMLAudioElement | null = null;
@@ -260,7 +345,11 @@ export function stopVoicePreview(): void {
 export async function previewExaminerVoice(voiceName: LiveVoiceName): Promise<void> {
   stopVoicePreview();
   const sample = `Hello, I am your ${voiceName} speaking examiner. Take a breath, speak naturally, and I will never interrupt your answer.`;
-  const wavBuf = await requestGeminiTtsWav(sample, voiceName, 'ielts');
+  const audioMode = getExaminerSettings().audioDeliveryMode;
+  const wavBuf =
+    audioMode === 'server'
+      ? await requestServerStoredSpeakingWav(sample, voiceName, 'ielts')
+      : await requestGeminiTtsWav(sample, voiceName, 'ielts', undefined, 'ondemand');
   const blob = new Blob([wavBuf], { type: 'audio/wav' });
   const url = URL.createObjectURL(blob);
   activePreviewUrl = url;

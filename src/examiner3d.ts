@@ -19,6 +19,7 @@ import {
 export type ExaminerMood = 'idle' | 'listening' | 'speaking' | 'thinking';
 export type ExaminerCameraPreset = 'front' | 'closeup' | 'desk';
 export type BuiltInAvatarId = 'examiner-a' | 'examiner-b';
+export type ExaminerConfusionSource = 'speech' | 'absence';
 
 export interface AvatarStatus {
   state: 'loading' | 'ready' | 'error';
@@ -63,6 +64,8 @@ export interface Examiner3DController {
   clearCustomAvatar: () => Promise<void>;
   applySavedSettings: () => Promise<void>;
   setPaused: (paused: boolean) => void;
+  setConfusion: (level: number, opts?: { source?: ExaminerConfusionSource; holdSec?: number }) => void;
+  clearConfusion: () => void;
   getStatus: () => AvatarStatus;
   onStatusChange: (listener: (status: AvatarStatus) => void) => () => void;
 }
@@ -113,7 +116,7 @@ function makeBackdropGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.fillText('IEAFL · VRM / LIVE3D EXAMINER STUDIO', 44, 58);
     ctx.fillStyle = '#2370E8';
     ctx.fillRect(44, 72, 112, 5);
-    ctx.fillStyle = '#F3ACF0';
+    ctx.fillStyle = '#C5E2FA';
     ctx.fillRect(162, 72, 42, 5);
   }
   const tex = new THREE.CanvasTexture(c);
@@ -140,10 +143,95 @@ function makeContactShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+const PIXEL_GLYPH_Q: readonly string[] = [
+  '....KKKKK.......',
+  '...KHHFFFK......',
+  '..KHHFFFFFK.....',
+  '..KHFKKKFFKS....',
+  '..KKK..KFFKS....',
+  '.....KKHFFKS....',
+  '.....KHFFKKS....',
+  '.....KFFKKS.....',
+  '.....KDDKS......',
+  '.....KKKKS......',
+  '......SSS.......',
+  '.....KKKK.......',
+  '.....KHFKS......',
+  '.....KDDKS......',
+  '.....KKKKS......',
+  '......SSS.......',
+];
+
+const PIXEL_GLYPH_Q_BANG: readonly string[] = [
+  '....KKKKK....KKKK...',
+  '...KHHFFFK...KHFK...',
+  '..KHHFFFFFK..KHFKS..',
+  '..KHFKKKFFKS.KFFKS..',
+  '..KKK..KFFKS.KFFKS..',
+  '.....KKHFFKS.KFFKS..',
+  '.....KHFFKKS.KFFKS..',
+  '.....KFFKKS..KFFKS..',
+  '.....KDDKS...KDDKS..',
+  '.....KKKKS...KKKKS..',
+  '......SSS.....SSS...',
+  '.....KKKK....KKKK...',
+  '.....KHFKS...KHFKS..',
+  '.....KDDKS...KDDKS..',
+  '.....KKKKS...KKKKS..',
+  '......SSS.....SSS...',
+];
+
+function makeAnimeCueTexture(
+  glyph: '?' | '?!',
+  palette: { fill: string; highlight: string; shade: string }
+): THREE.CanvasTexture {
+  const rows = glyph === '?!' ? PIXEL_GLYPH_Q_BANG : PIXEL_GLYPH_Q;
+  const gridCols = rows[0].length;
+  const gridRows = rows.length;
+  const gridSize = Math.max(gridCols, gridRows);
+  const pixelScale = 8;
+  const canvasSize = gridSize * pixelScale;
+
+  const c = document.createElement('canvas');
+  c.width = canvasSize;
+  c.height = canvasSize;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvasSize, canvasSize);
+
+    const padX = Math.floor((gridSize - gridCols) / 2);
+    const padY = Math.floor((gridSize - gridRows) / 2);
+
+    for (let r = 0; r < gridRows; r++) {
+      const row = rows[r];
+      for (let col = 0; col < gridCols; col++) {
+        const ch = row[col];
+        if (ch === '.' || ch === ' ') continue;
+        if (ch === 'K') ctx.fillStyle = '#0A0A0A';
+        else if (ch === 'S') ctx.fillStyle = 'rgba(10, 10, 10, 0.28)';
+        else if (ch === 'H') ctx.fillStyle = palette.highlight;
+        else if (ch === 'D') ctx.fillStyle = palette.shade;
+        else ctx.fillStyle = palette.fill;
+        ctx.fillRect((padX + col) * pixelScale, (padY + r) * pixelScale, pixelScale, pixelScale);
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 // Pre-allocated math helpers outside render loop (zero GC)
 const _camTargetPos = new THREE.Vector3();
 const _lookAtTarget = new THREE.Vector3();
 const _headWorldPos = new THREE.Vector3();
+const _cueAnchorTarget = new THREE.Vector3();
 const _box = new THREE.Box3();
 const _boxSize = new THREE.Vector3();
 const _boxCenter = new THREE.Vector3();
@@ -152,6 +240,20 @@ const _ringColorSpeaking = new THREE.Color('#2370E8');
 const _ringColorListening = new THREE.Color('#22C98A');
 const _ringColorThinking = new THREE.Color('#A98BF7');
 const _ringColorIdle = new THREE.Color('#0A0A0A');
+
+interface AnimeCueSprite {
+  sprite: THREE.Sprite;
+  baseOffset: [number, number, number];
+  baseScale: number;
+  baseTilt: number;
+  swaySpeed: number;
+  swayAmp: number;
+  bobSpeed: number;
+  bobAmp: number;
+  phase: number;
+  threshold: number;
+  pop: number;
+}
 
 interface GlbRig {
   root: THREE.Object3D;
@@ -209,6 +311,14 @@ export function createExaminer3DController(): Examiner3DController {
   let elapsedAnimTime = 0;
   let blinkTimer = 2.6;
   let blinkAmount = 0;
+
+  // Confusion / realism reaction state (eye squint, head tilt & anime swaying '?' cues)
+  let speechConfusionTarget = 0;
+  let speechConfusionHoldTimer = 0;
+  let absenceConfusionTarget = 0;
+  let smoothConfusion = 0;
+  let confusionCueGroup: THREE.Group | null = null;
+  let animeCueSprites: AnimeCueSprite[] = [];
 
   // Status notifications
   let status: AvatarStatus = {
@@ -613,7 +723,7 @@ export function createExaminer3DController(): Examiner3DController {
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xf3acf0, 0.9);
+    const rimLight = new THREE.DirectionalLight(0xc5e2fa, 0.9);
     rimLight.position.set(-1.8, 2.1, -1.6);
     scene.add(rimLight);
 
@@ -779,6 +889,175 @@ export function createExaminer3DController(): Examiner3DController {
     // Root container for loaded VRM / Live3D GLB avatar
     avatarRootGroup = new THREE.Group();
     scene.add(avatarRootGroup);
+
+    // Floating pixelated anime-style swaying '?' / '?!' reaction cluster beside examiner's head
+    confusionCueGroup = new THREE.Group();
+    confusionCueGroup.visible = false;
+    confusionCueGroup.position.set(0, avatarEyeY, 0);
+
+    const cueSpecs: Array<{
+      glyph: '?' | '?!';
+      palette: { fill: string; highlight: string; shade: string };
+      offset: [number, number, number];
+      scale: number;
+      tilt: number;
+      swaySpeed: number;
+      swayAmp: number;
+      bobSpeed: number;
+      bobAmp: number;
+      phase: number;
+      threshold: number;
+    }> = [
+      {
+        glyph: '?',
+        palette: { fill: '#2370E8', highlight: '#C5E2FA', shade: '#164BB0' },
+        offset: [0.19, 0.1, 0.06],
+        scale: 0.125,
+        tilt: -0.12,
+        swaySpeed: 3.1,
+        swayAmp: 0.18,
+        bobSpeed: 2.3,
+        bobAmp: 0.012,
+        phase: 0.0,
+        threshold: 0.24,
+      },
+      {
+        glyph: '?',
+        palette: { fill: '#D873B3', highlight: '#FCE0F2', shade: '#9E3F7C' },
+        offset: [0.27, 0.16, 0.04],
+        scale: 0.092,
+        tilt: -0.24,
+        swaySpeed: 3.7,
+        swayAmp: 0.21,
+        bobSpeed: 2.8,
+        bobAmp: 0.01,
+        phase: 1.55,
+        threshold: 0.52,
+      },
+      {
+        glyph: '?!',
+        palette: { fill: '#FF5A5A', highlight: '#FFD4D4', shade: '#C42F2F' },
+        offset: [-0.2, 0.12, 0.06],
+        scale: 0.12,
+        tilt: 0.16,
+        swaySpeed: 3.4,
+        swayAmp: 0.19,
+        bobSpeed: 2.6,
+        bobAmp: 0.011,
+        phase: 3.1,
+        threshold: 0.74,
+      },
+    ];
+
+    animeCueSprites = cueSpecs.map((spec) => {
+      const tex = trackScene(makeAnimeCueTexture(spec.glyph, spec.palette));
+      const mat = trackScene(
+        new THREE.SpriteMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0,
+          depthTest: true,
+          depthWrite: false,
+        })
+      );
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.set(spec.offset[0], spec.offset[1], spec.offset[2]);
+      sprite.scale.set(0.001, 0.001, 1);
+      sprite.renderOrder = 12;
+      confusionCueGroup?.add(sprite);
+      return {
+        sprite,
+        baseOffset: spec.offset,
+        baseScale: spec.scale,
+        baseTilt: spec.tilt,
+        swaySpeed: spec.swaySpeed,
+        swayAmp: spec.swayAmp,
+        bobSpeed: spec.bobSpeed,
+        bobAmp: spec.bobAmp,
+        phase: spec.phase,
+        threshold: spec.threshold,
+        pop: 0,
+      };
+    });
+
+    scene.add(confusionCueGroup);
+  }
+
+  function updateAnimeConfusionCues(dt: number, t: number): void {
+    if (!confusionCueGroup || animeCueSprites.length === 0) return;
+
+    // Anchor snugly to live head bone world position (temple / hairline height)
+    let anchorX = 0;
+    let anchorY = avatarEyeY;
+    let anchorZ = 0;
+    if (currentVrm?.humanoid) {
+      const headNode = currentVrm.humanoid.getNormalizedBoneNode(VRMHumanBoneName.Head);
+      if (headNode) {
+        headNode.getWorldPosition(_headWorldPos);
+        anchorX = _headWorldPos.x;
+        anchorY = _headWorldPos.y + 0.05;
+        anchorZ = _headWorldPos.z;
+      }
+    } else if (currentGlbRig?.headBone) {
+      currentGlbRig.headBone.getWorldPosition(_headWorldPos);
+      anchorX = _headWorldPos.x;
+      anchorY = _headWorldPos.y + 0.04;
+      anchorZ = _headWorldPos.z;
+    }
+
+    _cueAnchorTarget.set(anchorX, anchorY, anchorZ);
+    confusionCueGroup.position.x = THREE.MathUtils.damp(
+      confusionCueGroup.position.x,
+      _cueAnchorTarget.x,
+      10,
+      dt
+    );
+    confusionCueGroup.position.y = THREE.MathUtils.damp(
+      confusionCueGroup.position.y,
+      _cueAnchorTarget.y,
+      10,
+      dt
+    );
+    confusionCueGroup.position.z = THREE.MathUtils.damp(
+      confusionCueGroup.position.z,
+      _cueAnchorTarget.z,
+      10,
+      dt
+    );
+
+    let anyVisible = false;
+    for (const item of animeCueSprites) {
+      const wantsVisible = smoothConfusion >= item.threshold;
+      const targetPop = wantsVisible ? 1 : 0;
+      const lambda = wantsVisible ? 9.5 : 8.0;
+      item.pop = THREE.MathUtils.damp(item.pop, targetPop, lambda, dt);
+      if (item.pop < 0.008) {
+        item.pop = 0;
+        item.sprite.visible = false;
+        continue;
+      }
+
+      anyVisible = true;
+      item.sprite.visible = true;
+      // Playful anime overshoot on pop-in
+      const elastic = item.pop * (1 + 0.2 * Math.sin(item.pop * Math.PI));
+      const scale = Math.max(0.001, item.baseScale * elastic);
+      item.sprite.scale.set(scale, scale, 1);
+
+      const sway = Math.sin(t * item.swaySpeed + item.phase) * item.swayAmp;
+      const bob = Math.sin(t * item.bobSpeed + item.phase) * item.bobAmp;
+      const liftIn = (1 - item.pop) * -0.05;
+
+      item.sprite.position.set(
+        item.baseOffset[0] + Math.sin(t * item.swaySpeed * 0.5 + item.phase) * 0.008,
+        item.baseOffset[1] + bob + liftIn,
+        item.baseOffset[2]
+      );
+      item.sprite.material.rotation = item.baseTilt + sway;
+      item.sprite.material.opacity = THREE.MathUtils.clamp(item.pop * 1.15, 0, 1);
+    }
+
+    confusionCueGroup.visible = anyVisible;
   }
 
   function animateVrmAvatar(vrm: VRM, dt: number, t: number, vocalOpen: number): void {
@@ -792,15 +1071,21 @@ export function createExaminer3DController(): Examiner3DController {
     const head = h?.getNormalizedBoneNode(VRMHumanBoneName.Head);
 
     const breath = Math.sin(t * 1.45) * 0.016;
+    const confusion = smoothConfusion;
     if (spine) {
-      spine.rotation.x = THREE.MathUtils.damp(spine.rotation.x, breath, 6, dt);
+      spine.rotation.x = THREE.MathUtils.damp(spine.rotation.x, breath + confusion * 0.028, 6, dt);
     }
     if (chest) {
-      chest.rotation.x = THREE.MathUtils.damp(chest.rotation.x, breath * 0.7, 6, dt);
+      chest.rotation.x = THREE.MathUtils.damp(
+        chest.rotation.x,
+        breath * 0.7 + confusion * 0.032,
+        6,
+        dt
+      );
       chest.rotation.y = THREE.MathUtils.damp(chest.rotation.y, Math.sin(t * 0.38) * 0.025, 4, dt);
     }
 
-    // 2. Expressive Head & Neck Kinematics (speaking, attentive listening nods, thinking tilt)
+    // 2. Expressive Head & Neck Kinematics (speaking, attentive listening nods, thinking tilt, puzzled squint tilt)
     let targetPitch = Math.sin(t * 0.85) * 0.024;
     let targetYaw = Math.sin(t * 0.52) * 0.04 + pointerNdcX * 0.07;
     let targetRoll = Math.sin(t * 0.41) * 0.022;
@@ -810,12 +1095,23 @@ export function createExaminer3DController(): Examiner3DController {
       targetYaw += Math.sin(t * 1.7) * 0.055;
       targetRoll += Math.sin(t * 2.1) * 0.025;
     } else if (currentMood === 'listening') {
-      targetPitch += 0.035 + Math.sin(t * 2.7) * 0.042 * Math.min(1, 0.28 + smoothStudentLevel * 2.4);
+      // Dampen agreeable nods when the examiner is confused or puzzled
+      const nodScale = Math.max(0.15, 1 - confusion * 0.85);
+      targetPitch +=
+        0.035 * nodScale +
+        Math.sin(t * 2.7) * 0.042 * Math.min(1, 0.28 + smoothStudentLevel * 2.4) * nodScale;
       targetRoll += 0.038;
     } else if (currentMood === 'thinking') {
       targetPitch -= 0.05;
       targetYaw += 0.09;
       targetRoll -= 0.03;
+    }
+
+    // Inquisitive puzzled head tilt + slight chin tuck / peering lean when confused
+    if (confusion > 0.01) {
+      targetRoll += (0.145 + Math.sin(t * 1.4) * 0.026) * confusion;
+      targetPitch -= 0.048 * confusion;
+      targetYaw -= 0.058 * confusion;
     }
 
     if (neck) {
@@ -874,6 +1170,7 @@ export function createExaminer3DController(): Examiner3DController {
       const gy =
         avatarEyeY +
         (currentMood === 'thinking' ? 0.18 : 0) +
+        confusion * 0.03 +
         pointerNdcY * 0.22 +
         Math.cos(t * 0.5) * 0.03;
       lookAtTargetObj.position.x = THREE.MathUtils.damp(lookAtTargetObj.position.x, gx, 5, dt);
@@ -881,7 +1178,7 @@ export function createExaminer3DController(): Examiner3DController {
       lookAtTargetObj.position.z = Math.max(1.4, camera.position.z);
     }
 
-    // 4. Real-Time 5-Vowel Viseme Lip-Sync + Natural Blinking + Mood Expressions
+    // 4. Real-Time 5-Vowel Viseme Lip-Sync + Natural Blinking + Eye Squint & Puzzled Brow Expressions
     if (expr) {
       // Multi-vowel formant modulation so speech articulates smoothly across aa/oh/ih/ee/ou
       const vAa = vocalOpen * (0.55 + 0.45 * Math.max(0, Math.sin(t * 14.2)));
@@ -896,17 +1193,43 @@ export function createExaminer3DController(): Examiner3DController {
       expr.setValue(VRMExpressionPresetName.Ee, THREE.MathUtils.clamp(vEe, 0, 0.55));
       expr.setValue(VRMExpressionPresetName.Ou, THREE.MathUtils.clamp(vOu, 0, 0.6));
 
-      // Natural blinking
+      // Natural blinking layered over subtle narrowed-eye squint floor
       const blinkWeight = Math.sin(blinkAmount * Math.PI);
-      expr.setValue(VRMExpressionPresetName.Blink, blinkWeight);
+      const squintFloor = THREE.MathUtils.clamp(
+        confusion * (0.34 + 0.04 * Math.sin(t * 2.2)),
+        0,
+        0.42
+      );
+      expr.setValue(VRMExpressionPresetName.Blink, Math.max(blinkWeight, squintFloor));
 
-      // Subtle warm mood smile / composure
-      const targetHappy =
+      // Subtle brow furrow + quizzical inner-brow mix (gentle confusion, never hostile)
+      const prevAngry = expr.getValue(VRMExpressionPresetName.Angry) ?? 0;
+      const prevSad = expr.getValue(VRMExpressionPresetName.Sad) ?? 0;
+      expr.setValue(
+        VRMExpressionPresetName.Angry,
+        THREE.MathUtils.damp(prevAngry, confusion * 0.24, 5, dt)
+      );
+      expr.setValue(
+        VRMExpressionPresetName.Sad,
+        THREE.MathUtils.damp(prevSad, confusion * 0.16, 5, dt)
+      );
+
+      // Drive optional custom/ARKit squint morphs if the loaded VRM includes them
+      if (expr.getExpression('eyeSquintLeft')) {
+        expr.setValue('eyeSquintLeft', confusion * 0.68);
+      }
+      if (expr.getExpression('eyeSquintRight')) {
+        expr.setValue('eyeSquintRight', confusion * 0.62);
+      }
+
+      // Relax the polite listening smile when the examiner looks puzzled
+      const baseHappy =
         currentMood === 'listening' ? 0.22 : currentMood === 'speaking' ? 0.14 : 0.08;
+      const targetHappy = baseHappy * Math.max(0, 1 - confusion * 0.95);
       const prevHappy = expr.getValue(VRMExpressionPresetName.Happy) ?? 0;
       expr.setValue(
         VRMExpressionPresetName.Happy,
-        THREE.MathUtils.damp(prevHappy, targetHappy, 4, dt)
+        THREE.MathUtils.damp(prevHappy, targetHappy, 5, dt)
       );
     }
 
@@ -916,31 +1239,47 @@ export function createExaminer3DController(): Examiner3DController {
 
   function animateGlbAvatar(rig: GlbRig, dt: number, t: number, vocalOpen: number): void {
     rig.mixer?.update(dt);
+    const confusion = smoothConfusion;
 
     if (rig.spineBone) {
-      rig.spineBone.rotation.x = rig.baseSpineRot.x + Math.sin(t * 1.45) * 0.015;
+      rig.spineBone.rotation.x =
+        rig.baseSpineRot.x + Math.sin(t * 1.45) * 0.015 + confusion * 0.03;
     }
     if (rig.headBone) {
+      const nodScale = Math.max(0.15, 1 - confusion * 0.85);
       const pitch =
         rig.baseHeadRot.x +
         Math.sin(t * 0.9) * 0.025 +
-        (currentMood === 'listening' ? 0.03 + Math.sin(t * 2.8) * 0.035 * (0.3 + smoothStudentLevel) : 0);
+        (currentMood === 'listening'
+          ? (0.03 + Math.sin(t * 2.8) * 0.035 * (0.3 + smoothStudentLevel)) * nodScale
+          : 0) -
+        confusion * 0.045;
       const yaw =
         rig.baseHeadRot.y +
         Math.sin(t * 0.55) * 0.04 +
         pointerNdcX * 0.06 +
-        (currentMood === 'speaking' ? Math.sin(t * 1.8) * 0.05 : 0);
+        (currentMood === 'speaking' ? Math.sin(t * 1.8) * 0.05 : 0) -
+        confusion * 0.055;
+      const roll =
+        rig.baseHeadRot.z + (0.14 + Math.sin(t * 1.4) * 0.025) * confusion;
       rig.headBone.rotation.x = THREE.MathUtils.damp(rig.headBone.rotation.x, pitch, 6, dt);
       rig.headBone.rotation.y = THREE.MathUtils.damp(rig.headBone.rotation.y, yaw, 5, dt);
+      rig.headBone.rotation.z = THREE.MathUtils.damp(rig.headBone.rotation.z, roll, 5, dt);
     }
 
     // Drive Ready Player Me / ARKit / Live3D morph targets if present
     const blinkWeight = Math.sin(blinkAmount * Math.PI);
+    const squintFloor = confusion * 0.34;
     setGlbMorph(rig, ['jawOpen', 'viseme_aa', 'mouthOpen', 'MouthOpen', 'A', 'aa'], vocalOpen * 0.85);
     setGlbMorph(rig, ['viseme_O', 'mouthFunnel', 'O', 'oh'], vocalOpen * 0.35 * Math.abs(Math.sin(t * 9.5)));
-    setGlbMorph(rig, ['eyeBlinkLeft', 'eyesClosed', 'blink_L', 'Blink'], blinkWeight);
-    setGlbMorph(rig, ['eyeBlinkRight', 'blink_R'], blinkWeight);
-    const smile = currentMood === 'listening' ? 0.25 : 0.1;
+    setGlbMorph(rig, ['eyeBlinkLeft', 'eyesClosed', 'blink_L', 'Blink'], Math.max(blinkWeight, squintFloor));
+    setGlbMorph(rig, ['eyeBlinkRight', 'blink_R'], Math.max(blinkWeight, squintFloor));
+    setGlbMorph(rig, ['eyeSquintLeft'], confusion * 0.72);
+    setGlbMorph(rig, ['eyeSquintRight'], confusion * 0.68);
+    setGlbMorph(rig, ['browDownLeft'], confusion * 0.36);
+    setGlbMorph(rig, ['browDownRight'], confusion * 0.32);
+    setGlbMorph(rig, ['browInnerUp'], confusion * 0.2);
+    const smile = (currentMood === 'listening' ? 0.25 : 0.1) * Math.max(0, 1 - confusion * 0.95);
     setGlbMorph(rig, ['mouthSmileLeft', 'mouthSmile', 'smile'], smile);
     setGlbMorph(rig, ['mouthSmileRight'], smile);
   }
@@ -979,6 +1318,26 @@ export function createExaminer3DController(): Examiner3DController {
         smoothExaminerLevel = THREE.MathUtils.damp(smoothExaminerLevel, targetExaminerLevel, 16, dt);
         smoothStudentLevel = THREE.MathUtils.damp(smoothStudentLevel, targetStudentLevel, 10, dt);
 
+        // Hold & decay timer for speech-driven confusion so cues never flicker or get stuck
+        if (speechConfusionTarget > 0) {
+          if (speechConfusionHoldTimer > 0) {
+            speechConfusionHoldTimer = Math.max(0, speechConfusionHoldTimer - dt);
+          } else {
+            speechConfusionTarget = Math.max(0, speechConfusionTarget - dt * 0.38);
+          }
+        }
+        const effectiveConfusion = Math.max(speechConfusionTarget, absenceConfusionTarget);
+        const confusionLambda = effectiveConfusion > smoothConfusion ? 5.2 : 3.4;
+        smoothConfusion = THREE.MathUtils.damp(
+          smoothConfusion,
+          effectiveConfusion,
+          confusionLambda,
+          dt
+        );
+        if (smoothConfusion < 0.004 && effectiveConfusion === 0) {
+          smoothConfusion = 0;
+        }
+
         const vocalOpen = THREE.MathUtils.clamp(
           smoothExaminerLevel * 2.5 +
             (currentMood === 'speaking' ? Math.abs(Math.sin(t * 13.5)) * 0.12 : 0),
@@ -999,6 +1358,7 @@ export function createExaminer3DController(): Examiner3DController {
         } else if (currentGlbRig) {
           animateGlbAvatar(currentGlbRig, dt, t, vocalOpen);
         }
+        updateAnimeConfusionCues(dt, t);
 
         // Desk status strip smooth color shift (no distracting pulse)
         if (micRingMat) {
@@ -1185,6 +1545,12 @@ export function createExaminer3DController(): Examiner3DController {
       avatarRootGroup = null;
       lookAtTargetObj = null;
       micRingMat = null;
+      confusionCueGroup = null;
+      animeCueSprites = [];
+      speechConfusionTarget = 0;
+      speechConfusionHoldTimer = 0;
+      absenceConfusionTarget = 0;
+      smoothConfusion = 0;
     },
 
     setAudioLevels(examinerLevel: number, studentLevel: number) {
@@ -1258,6 +1624,23 @@ export function createExaminer3DController(): Examiner3DController {
 
     setPaused(paused: boolean) {
       isPaused = Boolean(paused);
+    },
+
+    setConfusion(level: number, opts?: { source?: ExaminerConfusionSource; holdSec?: number }) {
+      const clamped = THREE.MathUtils.clamp(Number.isFinite(level) ? level : 0, 0, 1);
+      const source: ExaminerConfusionSource = opts?.source === 'absence' ? 'absence' : 'speech';
+      if (source === 'absence') {
+        absenceConfusionTarget = clamped;
+      } else {
+        speechConfusionTarget = clamped;
+        speechConfusionHoldTimer = clamped > 0.05 ? Math.max(1.2, opts?.holdSec ?? 3.6) : 0;
+      }
+    },
+
+    clearConfusion() {
+      speechConfusionTarget = 0;
+      speechConfusionHoldTimer = 0;
+      absenceConfusionTarget = 0;
     },
 
     getStatus() {

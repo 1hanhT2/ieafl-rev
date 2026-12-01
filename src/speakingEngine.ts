@@ -1,4 +1,8 @@
-import { requestGeminiTtsWav } from './examinerSettings';
+import {
+  requestGeminiTtsWav,
+  requestServerStoredSpeakingWav,
+  type SpeakingAudioMode,
+} from './examinerSettings';
 import { transcribeAudioBlob, type LiveExamMode, type LiveVoiceName } from './liveSpeaking';
 
 export interface TtsPlaybackHandle {
@@ -23,6 +27,8 @@ export interface StageRecorderOptions {
   noSpeechCheckInSec?: number;
   /** Fired when no speech has been detected for noSpeechCheckInSec active seconds */
   onNoSpeechCheckIn?: () => void;
+  /** Periodic pre-speech inactivity progress so the examiner can show puzzled cues before checking in */
+  onNoSpeechProgress?: (elapsedNoSpeechSec: number, checkInSec: number) => void;
   /** Fired when silence threshold completes cleanly */
   onAutoSilenceComplete: () => void;
 }
@@ -80,19 +86,25 @@ export function createSpeakingStageEngine() {
   function fetchClip(
     text: string,
     voiceName: LiveVoiceName,
-    examMode: LiveExamMode
+    examMode: LiveExamMode,
+    audioMode: SpeakingAudioMode = 'server'
   ): Promise<ArrayBuffer> {
-    const key = `${voiceName}|${examMode}|${text.trim()}`;
+    const key = `${audioMode}|${voiceName}|${examMode}|${text.trim()}`;
     const existing = wavBufferCache.get(key);
     if (existing) return existing;
 
-    const promise = requestGeminiTtsWav(text, voiceName, examMode)
+    const load = () =>
+      audioMode === 'server'
+        ? requestServerStoredSpeakingWav(text, voiceName, examMode)
+        : requestGeminiTtsWav(text, voiceName, examMode, undefined, 'ondemand');
+
+    const promise = load()
       .catch(async (firstErr) => {
         const msg = firstErr instanceof Error ? firstErr.message : String(firstErr ?? '');
         // Retry once after a short backoff if Gemini TTS hits transient rate-limit or network error
         if (/429|quota|rate|502|503|network|fetch/i.test(msg)) {
           await new Promise((r) => window.setTimeout(r, 700));
-          return requestGeminiTtsWav(text, voiceName, examMode);
+          return load();
         }
         throw firstErr;
       })
@@ -110,14 +122,15 @@ export function createSpeakingStageEngine() {
     voiceName: LiveVoiceName,
     examMode: LiveExamMode,
     onProgress?: (info: PregenProgressInfo) => void,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    audioMode: SpeakingAudioMode = 'server'
   ): Promise<{ done: number; total: number; failedCount: number }> {
     const cleanItems: PregenClipItem[] = [];
     const seenKeys = new Set<string>();
     for (const item of items) {
       const txt = item.text.trim();
       if (!txt) continue;
-      const dedupeKey = `${voiceName}|${examMode}|${txt}`;
+      const dedupeKey = `${audioMode}|${voiceName}|${examMode}|${txt}`;
       if (seenKeys.has(dedupeKey)) continue;
       seenKeys.add(dedupeKey);
       cleanItems.push({ label: item.label, text: txt });
@@ -138,7 +151,7 @@ export function createSpeakingStageEngine() {
     }
 
     let cursor = 0;
-    const concurrency = 1;
+    const concurrency = audioMode === 'server' ? 4 : 1;
 
     const worker = async () => {
       while (cursor < total) {
@@ -152,7 +165,7 @@ export function createSpeakingStageEngine() {
           failedCount,
         });
         try {
-          await fetchClip(entry.text, voiceName, examMode);
+          await fetchClip(entry.text, voiceName, examMode, audioMode);
         } catch {
           failedCount++;
         }
@@ -226,14 +239,15 @@ export function createSpeakingStageEngine() {
     text: string,
     voiceName: LiveVoiceName,
     examMode: LiveExamMode,
-    onExaminerLevel: (rms: number) => void
+    onExaminerLevel: (rms: number) => void,
+    audioMode: SpeakingAudioMode = 'server'
   ): Promise<{ usedFallback: boolean; error?: string }> {
     stopExaminerPlayback();
     const abortCtrl = new AbortController();
     activeAbort = abortCtrl;
 
     try {
-      const wavData = await fetchClip(text, voiceName, examMode);
+      const wavData = await fetchClip(text, voiceName, examMode, audioMode);
       if (abortCtrl.signal.aborted) {
         onExaminerLevel(0);
         return { usedFallback: false };
@@ -524,11 +538,11 @@ export function createSpeakingStageEngine() {
           !muted &&
           !hasSpoken &&
           opts.noSpeechCheckInSec &&
-          opts.noSpeechCheckInSec > 0 &&
-          opts.onNoSpeechCheckIn
+          opts.noSpeechCheckInSec > 0
         ) {
           noSpeechAccumMs += dtMs;
-          if (noSpeechAccumMs >= opts.noSpeechCheckInSec * 1000) {
+          opts.onNoSpeechProgress?.(noSpeechAccumMs / 1000, opts.noSpeechCheckInSec);
+          if (opts.onNoSpeechCheckIn && noSpeechAccumMs >= opts.noSpeechCheckInSec * 1000) {
             noSpeechAccumMs = 0;
             opts.onNoSpeechCheckIn();
           }
@@ -648,6 +662,8 @@ export function createSpeakingStageEngine() {
     stopExaminerPlayback,
     ensureMicrophone,
     releaseMicrophone,
+    getMicStream: () => persistentMicStream,
+    getAudioContext: () => ensureAudioContext(),
     startStageRecording,
     transcribeStageBlob,
     dispose,

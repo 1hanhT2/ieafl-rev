@@ -12,7 +12,8 @@
   "include": [
     "vite.config.ts",
     "server.ts",
-    "src/**/*.ts"
+    "src/**/*.ts",
+    "src/**/*.d.ts"
   ],
   "exclude": [
     "node_modules",
