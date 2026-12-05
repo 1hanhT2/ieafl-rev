@@ -513,7 +513,7 @@ export const BUILTIN_CATALOG_EXAMS: CatalogExam[] = [
       makePart({
         id: 'ex7-lg',
         code: 'LG',
-        label: 'Part II · Lexico-Grammar & Phonology',
+        label: 'Part II · Lexico-Grammar & Error Correction',
         shortLabel: 'Lexico',
         sectionKey: 'lexico',
         workspaceTab: 'reading',

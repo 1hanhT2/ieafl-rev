@@ -394,8 +394,6 @@ export function renderRunnerContextBar(params: {
               exam
                 ? `
                   <span class="fw-600 tnum">Exam ${fmtExamNum(exam.number)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span class="fw-600">${esc(exam.title)}</span>
                   ${
                     mode === 'full'
                       ? `<span aria-hidden="true">·</span><span>Full-Length Exam</span>`
@@ -404,7 +402,7 @@ export function renderRunnerContextBar(params: {
                       : ''
                   }
                 `
-                : `<span class="fw-600">${esc(currentTabLabel)}</span><span aria-hidden="true">·</span><span>Direct Practice</span>`
+                : `<span class="fw-600">${esc(currentTabLabel)}</span>`
             }
           </div>
         </div>

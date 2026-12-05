@@ -310,10 +310,16 @@ function attachShaderToLearnSpan(el: HTMLElement): () => void {
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
+  let resizeRaf = 0;
   const resizeObserver = new ResizeObserver(() => {
-    if (syncMaskAndSize()) {
-      renderFrame();
-    }
+    if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
+    resizeRaf = window.requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (disposed) return;
+      if (syncMaskAndSize()) {
+        renderFrame();
+      }
+    });
   });
   resizeObserver.observe(el);
 
@@ -351,6 +357,7 @@ function attachShaderToLearnSpan(el: HTMLElement): () => void {
   return () => {
     disposed = true;
     stopLoop();
+    if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     resizeObserver.disconnect();
     intersectionObserver.disconnect();

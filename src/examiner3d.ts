@@ -1481,17 +1481,26 @@ export function createExaminer3DController(): Examiner3DController {
 
       container.addEventListener('pointermove', handlePointerMove, { passive: true });
 
+      let resizeRaf = 0;
+      let lastObservedW = 0;
+      let lastObservedH = 0;
       if (typeof ResizeObserver !== 'undefined') {
         resizeObserver = new ResizeObserver((entries) => {
-          for (const entry of entries) {
-            const w = Math.max(200, Math.floor(entry.contentRect.width));
-            const h = Math.max(180, Math.floor(entry.contentRect.height));
-            if (camera && renderer) {
-              camera.aspect = w / h;
-              camera.updateProjectionMatrix();
-              renderer.setSize(w, h);
-            }
-          }
+          const entry = entries[entries.length - 1];
+          if (!entry) return;
+          const w = Math.max(200, Math.floor(entry.contentRect.width));
+          const h = Math.max(180, Math.floor(entry.contentRect.height));
+          if (w === lastObservedW && h === lastObservedH) return;
+          lastObservedW = w;
+          lastObservedH = h;
+          if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
+          resizeRaf = window.requestAnimationFrame(() => {
+            resizeRaf = 0;
+            if (!isMounted || !camera || !renderer) return;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+          });
         });
         resizeObserver.observe(container);
       }

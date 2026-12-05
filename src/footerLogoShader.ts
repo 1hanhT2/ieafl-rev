@@ -844,8 +844,13 @@ function attachShaderToSvg(svg: SVGSVGElement): () => void {
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
+  let resizeRaf = 0;
   const resizeObserver = new ResizeObserver(() => {
-    renderOnce();
+    if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
+    resizeRaf = window.requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (!disposed) renderOnce();
+    });
   });
   resizeObserver.observe(svg);
 
@@ -873,6 +878,7 @@ function attachShaderToSvg(svg: SVGSVGElement): () => void {
   return () => {
     disposed = true;
     stopLoop();
+    if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
     canvas.removeEventListener('pointermove', onPointerMove);
     canvas.removeEventListener('pointerleave', onPointerLeave);
     canvas.removeEventListener('pointerdown', onPointerDown);

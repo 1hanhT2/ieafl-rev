@@ -384,6 +384,10 @@ export function initStudyAgent(): void {
   let draftInput = '';
   let pendingSelection: ActiveSelectionPayload | null = null;
   let contextSelection: ActiveSelectionPayload | null = null;
+  type HighlightColor = 'yellow' | 'pink' | 'mint';
+  let activeHighlightColor: HighlightColor = 'yellow';
+  let contextRange: Range | null = null;
+  let contextExistingMark: HTMLElement | null = null;
   let mediaRecorder: MediaRecorder | null = null;
   let audioChunks: BlobPart[] = [];
 
@@ -424,14 +428,121 @@ export function initStudyAgent(): void {
 
   function hideContextMenu(): void {
     menuEl.hidden = true;
+    contextRange = null;
+    contextExistingMark = null;
   }
 
   function hideSelectionPill(): void {
     floatBtn.hidden = true;
   }
 
-  function showContextMenu(x: number, y: number, payload: ActiveSelectionPayload): void {
+  function resolvePassageBody(node: Node | null): HTMLElement | null {
+    if (!node) return null;
+    const el = node instanceof HTMLElement ? node : node.parentElement;
+    if (!el || el.closest('#ieafl-agent-drawer')) return null;
+    return el.closest<HTMLElement>('#ws-passage-body');
+  }
+
+  function resolveExistingHighlightMark(node: Node | null): HTMLElement | null {
+    if (!node) return null;
+    const el = node instanceof HTMLElement ? node : node.parentElement;
+    if (!el || !el.closest('#ws-passage-body')) return null;
+    return el.closest<HTMLElement>('mark.ws-hl-yellow, mark.ws-hl-pink, mark.ws-hl-mint');
+  }
+
+  function isRangeHighlightable(range: Range): boolean {
+    if (range.collapsed) return false;
+    const startBody = resolvePassageBody(range.startContainer);
+    const endBody = resolvePassageBody(range.endContainer);
+    if (!startBody || startBody !== endBody) return false;
+    const startEl =
+      range.startContainer instanceof HTMLElement
+        ? range.startContainer
+        : range.startContainer.parentElement;
+    const endEl =
+      range.endContainer instanceof HTMLElement
+        ? range.endContainer
+        : range.endContainer.parentElement;
+    if (startEl?.closest('input, textarea, select') || endEl?.closest('input, textarea, select')) {
+      return false;
+    }
+    return true;
+  }
+
+  function applyRangeHighlight(range: Range, color: HighlightColor): boolean {
+    if (!isRangeHighlightable(range)) return false;
+    const mark = document.createElement('mark');
+    mark.className = `ws-hl-${color}`;
+    try {
+      range.surroundContents(mark);
+      window.getSelection()?.removeAllRanges();
+      return true;
+    } catch {
+      const container =
+        range.commonAncestorContainer instanceof HTMLElement
+          ? range.commonAncestorContainer
+          : range.commonAncestorContainer.parentElement;
+      if (!container) return false;
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      const textNodes: Text[] = [];
+      let current = walker.nextNode();
+      while (current) {
+        const textNode = current as Text;
+        const parentEl = textNode.parentElement;
+        if (
+          textNode.nodeValue &&
+          textNode.nodeValue.trim().length > 0 &&
+          parentEl &&
+          !parentEl.closest('input, textarea, select, button, .ws-para-tag') &&
+          range.intersectsNode(textNode)
+        ) {
+          textNodes.push(textNode);
+        }
+        current = walker.nextNode();
+      }
+      if (textNodes.length === 0) return false;
+      for (const textNode of textNodes) {
+        const startOffset = textNode === range.startContainer ? range.startOffset : 0;
+        const endOffset =
+          textNode === range.endContainer ? range.endOffset : textNode.length;
+        if (endOffset <= startOffset) continue;
+        let targetNode = textNode;
+        if (endOffset < targetNode.length) {
+          targetNode.splitText(endOffset);
+        }
+        if (startOffset > 0) {
+          targetNode = targetNode.splitText(startOffset);
+        }
+        const sliceMark = document.createElement('mark');
+        sliceMark.className = `ws-hl-${color}`;
+        targetNode.parentNode?.insertBefore(sliceMark, targetNode);
+        sliceMark.appendChild(targetNode);
+      }
+      window.getSelection()?.removeAllRanges();
+      return true;
+    }
+  }
+
+  function unwrapHighlightMark(markEl: HTMLElement): void {
+    const parent = markEl.parentNode;
+    if (!parent) return;
+    while (markEl.firstChild) {
+      parent.insertBefore(markEl.firstChild, markEl);
+    }
+    markEl.remove();
+    parent.normalize();
+  }
+
+  function showContextMenu(
+    x: number,
+    y: number,
+    payload: ActiveSelectionPayload,
+    opts?: { canHighlight?: boolean; range?: Range | null; existingMark?: HTMLElement | null }
+  ): void {
     contextSelection = payload;
+    contextRange = opts?.range ?? null;
+    contextExistingMark = opts?.existingMark ?? null;
+    const showHighlightRow = Boolean(opts?.canHighlight || opts?.existingMark);
     const preview =
       payload.text.length > 46 ? `${payload.text.slice(0, 44)}…` : payload.text;
     const askLabel =
@@ -444,6 +555,23 @@ export function initStudyAgent(): void {
         <span class="agent-ctx-title">${agentPixelIcon(18)}<span>${brandPixelWordmark()} AGENT · RIGHT-CLICK</span></span>
         <span class="agent-ctx-quote">"${esc(preview)}"</span>
       </div>
+      ${
+        showHighlightRow
+          ? `<div class="agent-ctx-hl-row" role="group" aria-label="Passage highlighter">
+              <span class="t-micro fw-600">${opts?.existingMark && !opts?.canHighlight ? 'Mark' : 'Highlight'}</span>
+              <div class="agent-ctx-hl-swatches">
+                <button type="button" class="ws-hl-swatch hl-yellow agent-ctx-hl-btn" data-ctx-hl="yellow" aria-pressed="${activeHighlightColor === 'yellow' ? 'true' : 'false'}" title="Yellow highlight">Y</button>
+                <button type="button" class="ws-hl-swatch hl-pink agent-ctx-hl-btn" data-ctx-hl="pink" aria-pressed="${activeHighlightColor === 'pink' ? 'true' : 'false'}" title="Pink highlight">P</button>
+                <button type="button" class="ws-hl-swatch hl-mint agent-ctx-hl-btn" data-ctx-hl="mint" aria-pressed="${activeHighlightColor === 'mint' ? 'true' : 'false'}" title="Mint highlight">M</button>
+                ${
+                  opts?.existingMark
+                    ? `<button type="button" class="agent-ctx-hl-remove t-micro" data-ctx-action="unhighlight" title="Remove this highlight">Remove</button>`
+                    : ''
+                }
+              </div>
+            </div>`
+          : ''
+      }
       <button type="button" class="agent-ctx-item t-small" data-ctx-action="understand">${esc(askLabel)}</button>
       <button type="button" class="agent-ctx-item t-small" data-ctx-action="grammar">Break down grammar &amp; vocabulary</button>
       <button type="button" class="agent-ctx-item t-small" data-ctx-action="trap">Check exam trap / distractor logic</button>
@@ -1365,16 +1493,58 @@ export function initStudyAgent(): void {
     });
   }
 
-  // Right-click handler on any highlighted text (page OR inside chatbot itself)
+  // Right-click handler on any highlighted text (page OR inside chatbot) or existing passage mark
   document.addEventListener('contextmenu', (e) => {
-    const payload = captureCurrentSelection(e.target as Node | null);
-    if (!payload) {
-      hideContextMenu();
+    const targetNode = e.target as Node | null;
+    const existingMark = resolveExistingHighlightMark(targetNode);
+    const payload = captureCurrentSelection(targetNode);
+
+    if (payload) {
+      const sel = window.getSelection();
+      let clonedRange: Range | null = null;
+      let canHighlight = false;
+      if (sel && sel.rangeCount > 0) {
+        const activeRange = sel.getRangeAt(0);
+        if (isRangeHighlightable(activeRange)) {
+          clonedRange = activeRange.cloneRange();
+          canHighlight = true;
+        }
+      }
+      const markInSelection =
+        existingMark ||
+        resolveExistingHighlightMark(clonedRange?.commonAncestorContainer ?? null);
+      e.preventDefault();
+      hideSelectionPill();
+      showContextMenu(e.clientX, e.clientY, payload, {
+        canHighlight,
+        range: clonedRange,
+        existingMark: markInSelection,
+      });
       return;
     }
-    e.preventDefault();
-    hideSelectionPill();
-    showContextMenu(e.clientX, e.clientY, payload);
+
+    if (existingMark) {
+      const markText = (existingMark.textContent || '').trim();
+      if (markText.length >= 1) {
+        const blockEl = existingMark.closest('.ws-para, .ws-passage-body, article, section');
+        const markPayload: ActiveSelectionPayload = {
+          text: markText.slice(0, 600),
+          surrounding: (blockEl?.textContent || markText).replace(/\s+/g, ' ').trim().slice(0, 800),
+          pageContext: getCurrentPageContext(),
+          sourceKind: 'page',
+        };
+        e.preventDefault();
+        hideSelectionPill();
+        showContextMenu(e.clientX, e.clientY, markPayload, {
+          canHighlight: false,
+          range: null,
+          existingMark,
+        });
+        return;
+      }
+    }
+
+    hideContextMenu();
   });
 
   // Floating subtle selection helper for trackpad/touch users alongside right-click
@@ -1412,13 +1582,43 @@ export function initStudyAgent(): void {
     void sendToAgent({ userText: prompt, selection: sel, intent: 'understand' });
   });
 
+  menuEl.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+  });
+
   menuEl.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-ctx-action]');
+    const targetEl = e.target as HTMLElement | null;
+
+    const hlBtn = targetEl?.closest<HTMLButtonElement>('[data-ctx-hl]');
+    if (hlBtn) {
+      const color = (hlBtn.dataset.ctxHl as HighlightColor) || 'yellow';
+      activeHighlightColor = color;
+      window.dispatchEvent(new CustomEvent<HighlightColor>('ieafl:hl-color', { detail: color }));
+      const savedRange = contextRange;
+      const savedMark = contextExistingMark;
+      hideContextMenu();
+      hideSelectionPill();
+      if (savedRange) {
+        applyRangeHighlight(savedRange, color);
+      } else if (savedMark) {
+        savedMark.className = `ws-hl-${color}`;
+      }
+      return;
+    }
+
+    const btn = targetEl?.closest<HTMLButtonElement>('[data-ctx-action]');
     if (!btn) return;
     const action = btn.dataset.ctxAction;
     const sel = contextSelection;
+    const savedMark = contextExistingMark;
     hideContextMenu();
     hideSelectionPill();
+
+    if (action === 'unhighlight') {
+      if (savedMark) unwrapHighlightMark(savedMark);
+      return;
+    }
+
     if (!sel) return;
 
     if (action === 'copy') {
