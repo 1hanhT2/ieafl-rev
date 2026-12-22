@@ -1,0 +1,13 @@
+/.env
+/node_modules/
+/dist/
+/.speaking-audio-cache/
+/public/audio/*.m4a
+/mosby-mirror/
+/review-screenshots/
+/.agents/
+/.impeccable/
+/exam-anomalies-report.html
+/ui-review-gallery.html
+/app-architecture.html
+/*-preview.html
