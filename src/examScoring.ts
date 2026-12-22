@@ -1,10 +1,10 @@
 import type { AttemptRecord, SkillId, UserProfile } from './firebase';
 
-export type ExamId = 'ielts' | 'nec' | 'sat' | 'hsg' | 'olympic304';
+export type ExamId = 'ielts' | 'hsg' | 'chuyen_anh' | 'sat' | 'olympic304';
 
-export const EXAM_ORDER: ExamId[] = ['ielts', 'nec', 'sat', 'hsg', 'olympic304'];
+export const EXAM_ORDER: ExamId[] = ['ielts', 'hsg', 'chuyen_anh', 'sat', 'olympic304'];
 
-export type SectionUnit = 'band' | 'sat_section' | 'pts20' | 'pts100';
+export type SectionUnit = 'band' | 'sat_section' | 'pts20' | 'pts10' | 'pts100';
 
 export interface ExamSectionDef {
   key: string;
@@ -107,6 +107,7 @@ export function roundTen(n: number): number {
 
 export function ratioToIeltsBand(ratio: number): number {
   const pct = Math.max(0, Math.min(1, ratio));
+  if (pct <= 0) return 0;
   if (pct >= 0.96) return 9.0;
   if (pct >= 0.88) return 8.5;
   if (pct >= 0.80) return 8.0;
@@ -116,11 +117,37 @@ export function ratioToIeltsBand(ratio: number): number {
   if (pct >= 0.45) return 6.0;
   if (pct >= 0.35) return 5.5;
   if (pct >= 0.25) return 5.0;
-  return 4.5;
+  if (pct >= 0.18) return 4.5;
+  if (pct >= 0.13) return 4.0;
+  if (pct >= 0.08) return 3.5;
+  if (pct >= 0.04) return 3.0;
+  return 2.5;
 }
 
 export function isValidExamId(val: unknown): val is ExamId {
   return typeof val === 'string' && (EXAM_ORDER as string[]).includes(val);
+}
+
+/**
+ * Normalizes any exam identifier (including legacy `'nec'` from saved localStorage,
+ * deep links, or Firestore records) into a canonical ExamId.
+ */
+export function normalizeExamId(val: unknown): ExamId | null {
+  if (typeof val !== 'string') return null;
+  const cleaned = val.trim().toLowerCase();
+  if (
+    cleaned === 'nec' ||
+    cleaned === 'dtqg' ||
+    cleaned === 'dhbb' ||
+    cleaned === 'thcs' ||
+    cleaned === 'hsg-thcs' ||
+    cleaned === 'hsg_thcs' ||
+    cleaned === 'hsgthcs'
+  ) {
+    return 'hsg';
+  }
+  if (cleaned === 'ca' || cleaned === 'chuyen-anh' || cleaned === 'chuyenanh') return 'chuyen_anh';
+  return isValidExamId(cleaned) ? cleaned : null;
 }
 
 export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
@@ -149,7 +176,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'Reading',
         color: '#D873B3',
         workspaceTab: 'reading',
-        defaultTestId: 'mock-r1',
+        defaultTestId: 'roat-r-1532',
         minScore: 0,
         maxScore: 9.0,
         unit: 'band',
@@ -161,7 +188,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'Listening',
         color: '#2BA676',
         workspaceTab: 'listening',
-        defaultTestId: 'mock-l1',
+        defaultTestId: 'roat-l-1506',
         minScore: 0,
         maxScore: 9.0,
         unit: 'band',
@@ -173,7 +200,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'Writing',
         color: '#A98BF7',
         workspaceTab: 'writing',
-        defaultTestId: 'mock-w1',
+        defaultTestId: 'cam15-t1-w2',
         minScore: 0,
         maxScore: 9.0,
         unit: 'band',
@@ -185,7 +212,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'Speaking',
         color: '#2370E8',
         workspaceTab: 'speaking',
-        defaultTestId: 'mock-s1',
+        defaultTestId: 'cam15-t1-s',
         minScore: 0,
         maxScore: 9.0,
         unit: 'band',
@@ -194,16 +221,16 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
     ],
   },
 
-  nec: {
-    id: 'nec',
-    short: 'NEC · HSGQG',
-    fullName: 'NEC (HSGQG Tiếng Anh)',
-    scaleName: 'NEC Score',
+  hsg: {
+    id: 'hsg',
+    short: 'HSG',
+    fullName: 'HSG Tiếng Anh (THPT: NEC · ĐTQG · DHBB & THCS)',
+    scaleName: 'HSG Score',
     scaleRangeLabel: '0.0–20.0 pts',
     min: 0.0,
     max: 20.0,
     step: 0.1,
-    defaultTarget: 15.5,
+    defaultTarget: 16.0,
     targetOptions: [12.0, 13.0, 14.0, 15.0, 15.5, 16.0, 16.5, 17.0, 18.0, 19.0],
     chartMin: 6.0,
     chartMax: 20.0,
@@ -215,11 +242,11 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
     sections: [
       {
         key: 'listening',
-        label: 'Part A · Listening',
+        label: 'Listening',
         shortLabel: 'Listening',
         color: '#2BA676',
         workspaceTab: 'listening',
-        defaultTestId: 'nec25-l1',
+        defaultTestId: 'dhbb24-07-l',
         minScore: 0,
         maxScore: 5.0,
         unit: 'pts20',
@@ -227,11 +254,11 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
       },
       {
         key: 'lexico',
-        label: 'Part B · Lexico-Grammar',
+        label: 'Use of English',
         shortLabel: 'Lexico-Grammar',
         color: '#FF5A5A',
         workspaceTab: 'reading',
-        defaultTestId: 'nec25-r1',
+        defaultTestId: 'nec-road-01-lg',
         minScore: 0,
         maxScore: 2.0,
         unit: 'pts20',
@@ -239,11 +266,11 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
       },
       {
         key: 'reading',
-        label: 'Part C · Reading & Cloze',
+        label: 'Reading',
         shortLabel: 'Reading',
         color: '#D873B3',
         workspaceTab: 'reading',
-        defaultTestId: 'nec25-rc1',
+        defaultTestId: 'nec-road-01-read',
         minScore: 0,
         maxScore: 5.0,
         unit: 'pts20',
@@ -251,11 +278,11 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
       },
       {
         key: 'writing',
-        label: 'Part D · Writing (Sum, Chart, Essay)',
+        label: 'Writing',
         shortLabel: 'Writing',
         color: '#A98BF7',
         workspaceTab: 'writing',
-        defaultTestId: 'nec25-w1',
+        defaultTestId: 'nec-road-01-w',
         minScore: 0,
         maxScore: 6.0,
         unit: 'pts20',
@@ -263,8 +290,8 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
       },
       {
         key: 'speaking',
-        label: 'Day 2 · Monologue Speaking',
-        shortLabel: 'Day 2 Speaking',
+        label: 'Speaking',
+        shortLabel: 'Speaking',
         color: '#2370E8',
         workspaceTab: 'speaking',
         defaultTestId: 'mock-s2',
@@ -272,6 +299,64 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         maxScore: 2.0,
         unit: 'pts20',
         weightLabel: '2.0 / 20.0 pts',
+      },
+    ],
+  },
+
+  chuyen_anh: {
+    id: 'chuyen_anh',
+    short: 'Chuyên Anh (CA)',
+    fullName: 'Chuyên Anh (Grade 10 Specialized Entrance)',
+    scaleName: 'Chuyên Anh Score',
+    scaleRangeLabel: '0.0–10.0 pts',
+    min: 0.0,
+    max: 10.0,
+    step: 0.1,
+    defaultTarget: 8.5,
+    targetOptions: [6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5],
+    chartMin: 3.0,
+    chartMax: 10.0,
+    chartTicks: [4, 5.5, 7, 8.5, 10],
+    formatScore: (v) => `${roundTenth(v).toFixed(1)} / 10.0`,
+    formatShort: (v) => roundTenth(v).toFixed(1),
+    formatDelta: (d) => `${d >= 0 ? '+' : '−'}${Math.abs(roundTenth(d)).toFixed(1)} pts`,
+    formatSectionScore: (sec, v) => `${roundTenth(v).toFixed(1)} / ${sec.maxScore.toFixed(1)} pts`,
+    sections: [
+      {
+        key: 'lexico',
+        label: 'Phonology & Lexico-Grammar',
+        shortLabel: 'Lexico-Grammar',
+        color: '#FF5A5A',
+        workspaceTab: 'reading',
+        defaultTestId: '',
+        minScore: 0,
+        maxScore: 3.5,
+        unit: 'pts10',
+        weightLabel: '3.5 / 10.0 pts',
+      },
+      {
+        key: 'reading',
+        label: 'Reading & Cloze',
+        shortLabel: 'Reading',
+        color: '#D873B3',
+        workspaceTab: 'reading',
+        defaultTestId: '',
+        minScore: 0,
+        maxScore: 3.5,
+        unit: 'pts10',
+        weightLabel: '3.5 / 10.0 pts',
+      },
+      {
+        key: 'writing',
+        label: 'Transformations & Writing',
+        shortLabel: 'Writing',
+        color: '#A98BF7',
+        workspaceTab: 'writing',
+        defaultTestId: '',
+        minScore: 0,
+        maxScore: 3.0,
+        unit: 'pts10',
+        weightLabel: '3.0 / 10.0 pts',
       },
     ],
   },
@@ -323,88 +408,6 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
     ],
   },
 
-  hsg: {
-    id: 'hsg',
-    short: 'HSG Tiếng Anh',
-    fullName: 'HSG Tỉnh / TP & Gifted',
-    scaleName: 'HSG Score',
-    scaleRangeLabel: '0.0–20.0 pts',
-    min: 0.0,
-    max: 20.0,
-    step: 0.1,
-    defaultTarget: 16.0,
-    targetOptions: [12.0, 13.5, 15.0, 16.0, 17.0, 18.0, 19.0],
-    chartMin: 6.0,
-    chartMax: 20.0,
-    chartTicks: [8, 11, 14, 17, 20],
-    formatScore: (v) => `${roundTenth(v).toFixed(1)} / 20.0`,
-    formatShort: (v) => roundTenth(v).toFixed(1),
-    formatDelta: (d) => `${d >= 0 ? '+' : '−'}${Math.abs(roundTenth(d)).toFixed(1)} pts`,
-    formatSectionScore: (sec, v) => `${roundTenth(v).toFixed(1)} / ${sec.maxScore.toFixed(1)} pts`,
-    sections: [
-      {
-        key: 'listening',
-        label: 'Listening Comprehension',
-        shortLabel: 'Listening',
-        color: '#2BA676',
-        workspaceTab: 'listening',
-        defaultTestId: 'hsg25-l1',
-        minScore: 0,
-        maxScore: 4.0,
-        unit: 'pts20',
-        weightLabel: '4.0 / 20.0 pts',
-      },
-      {
-        key: 'lexico',
-        label: 'Lexico-Grammar & Phonology',
-        shortLabel: 'Lexico & Phonology',
-        color: '#FF5A5A',
-        workspaceTab: 'reading',
-        defaultTestId: 'hsg25-r1',
-        minScore: 0,
-        maxScore: 4.0,
-        unit: 'pts20',
-        weightLabel: '4.0 / 20.0 pts',
-      },
-      {
-        key: 'reading',
-        label: 'Reading & Guided Cloze',
-        shortLabel: 'Reading & Cloze',
-        color: '#D873B3',
-        workspaceTab: 'reading',
-        defaultTestId: 'hsg25-rc1',
-        minScore: 0,
-        maxScore: 5.0,
-        unit: 'pts20',
-        weightLabel: '5.0 / 20.0 pts',
-      },
-      {
-        key: 'writing',
-        label: 'Sentence Rewrite & Essay',
-        shortLabel: 'Writing',
-        color: '#A98BF7',
-        workspaceTab: 'writing',
-        defaultTestId: 'hsg25-w1',
-        minScore: 0,
-        maxScore: 5.0,
-        unit: 'pts20',
-        weightLabel: '5.0 / 20.0 pts',
-      },
-      {
-        key: 'speaking',
-        label: 'Gifted Round 2 Speaking',
-        shortLabel: 'Gifted Speaking',
-        color: '#2370E8',
-        workspaceTab: 'speaking',
-        defaultTestId: 'hsg25-s1',
-        minScore: 0,
-        maxScore: 2.0,
-        unit: 'pts20',
-        weightLabel: '2.0 / 20.0 pts',
-      },
-    ],
-  },
-
   olympic304: {
     id: 'olympic304',
     short: 'Olympic 30/4',
@@ -431,7 +434,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'MCQ Lexico',
         color: '#FF5A5A',
         workspaceTab: 'reading',
-        defaultTestId: 'oly25-mcq1',
+        defaultTestId: 'oly23-01-mcq',
         minScore: 0,
         maxScore: 20,
         unit: 'pts100',
@@ -443,7 +446,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'Cloze & Word Form',
         color: '#2BA676',
         workspaceTab: 'reading',
-        defaultTestId: 'oly25-cloze1',
+        defaultTestId: 'oly23-01-cloze',
         minScore: 0,
         maxScore: 30,
         unit: 'pts100',
@@ -455,7 +458,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'Reading',
         color: '#D873B3',
         workspaceTab: 'reading',
-        defaultTestId: 'oly25-r1',
+        defaultTestId: 'oly23-01-read',
         minScore: 0,
         maxScore: 30,
         unit: 'pts100',
@@ -467,7 +470,7 @@ export const EXAM_CONFIGS: Record<ExamId, ExamScoringConfig> = {
         shortLabel: 'Transformation',
         color: '#A98BF7',
         workspaceTab: 'writing',
-        defaultTestId: 'oly25-w1',
+        defaultTestId: 'oly23-01-tf',
         minScore: 0,
         maxScore: 20,
         unit: 'pts100',
@@ -489,7 +492,7 @@ export function scoreRatioToSectionScore(examId: ExamId, sectionKey: string, rat
   if (examId === 'sat') {
     return Math.min(800, Math.max(200, roundTen(200 + pct * 600)));
   }
-  if (examId === 'nec' || examId === 'hsg') {
+  if (examId === 'hsg' || examId === 'chuyen_anh') {
     return Math.min(sec.maxScore, Math.max(0, roundTenth(pct * sec.maxScore)));
   }
   // olympic304
@@ -503,8 +506,11 @@ export function scoreRatioToExamPace(examId: ExamId, ratio: number): number {
     const secScore = Math.min(800, Math.max(200, roundTen(200 + pct * 600)));
     return Math.min(1600, Math.max(400, secScore * 2));
   }
-  if (examId === 'nec' || examId === 'hsg') {
+  if (examId === 'hsg') {
     return Math.min(20.0, Math.max(0, roundTenth(pct * 20.0)));
+  }
+  if (examId === 'chuyen_anh') {
+    return Math.min(10.0, Math.max(0, roundTenth(pct * 10.0)));
   }
   return Math.min(100, Math.max(0, Math.round(pct * 100)));
 }
@@ -545,12 +551,12 @@ export function buildNativeObjectiveScore(
   } else if (examId === 'sat') {
     headline = `${sec.shortLabel} ${sectionScore} / 800 · ${correct} / ${total} Correct`;
     scoreText = `SAT ${sec.shortLabel} ${sectionScore}/800 · ${correct}/${total}`;
-  } else if (examId === 'nec') {
-    headline = `${sectionScore.toFixed(1)} / ${sec.maxScore.toFixed(1)} pts (${examPaceScore.toFixed(1)}/20.0 pace) · ${correct}/${total}`;
-    scoreText = `NEC ${sectionScore.toFixed(1)}/${sec.maxScore.toFixed(1)} (${examPaceScore.toFixed(1)}/20) · ${correct}/${total}`;
   } else if (examId === 'hsg') {
     headline = `${sectionScore.toFixed(1)} / ${sec.maxScore.toFixed(1)} pts (${examPaceScore.toFixed(1)}/20.0 pace) · ${correct}/${total}`;
     scoreText = `HSG ${sectionScore.toFixed(1)}/${sec.maxScore.toFixed(1)} (${examPaceScore.toFixed(1)}/20) · ${correct}/${total}`;
+  } else if (examId === 'chuyen_anh') {
+    headline = `${sectionScore.toFixed(1)} / ${sec.maxScore.toFixed(1)} pts (${examPaceScore.toFixed(1)}/10.0 pace) · ${correct}/${total}`;
+    scoreText = `CA ${sectionScore.toFixed(1)}/${sec.maxScore.toFixed(1)} (${examPaceScore.toFixed(1)}/10) · ${correct}/${total}`;
   } else {
     headline = `${sectionScore} / ${sec.maxScore} pts (${examPaceScore}/100 pace) · ${correct}/${total}`;
     scoreText = `OLY ${sectionScore}/${sec.maxScore} (${examPaceScore}/100) · ${correct}/${total}`;
@@ -592,12 +598,12 @@ export function buildNativeRubricScore(
   if (examId === 'ielts') {
     headline = `Overall ${sec.shortLabel} Band ${sectionScore.toFixed(1)}`;
     scoreText = `IELTS Band ${sectionScore.toFixed(1)} · ${detailSuffix}`;
-  } else if (examId === 'nec') {
-    headline = `${sec.shortLabel}: ${sectionScore.toFixed(1)} / ${sec.maxScore.toFixed(1)} pts (${examPaceScore.toFixed(1)} / 20.0 pace)`;
-    scoreText = `NEC ${sectionScore.toFixed(1)}/${sec.maxScore.toFixed(1)} (${examPaceScore.toFixed(1)}/20) · ${detailSuffix}`;
   } else if (examId === 'hsg') {
     headline = `${sec.shortLabel}: ${sectionScore.toFixed(1)} / ${sec.maxScore.toFixed(1)} pts (${examPaceScore.toFixed(1)} / 20.0 pace)`;
     scoreText = `HSG ${sectionScore.toFixed(1)}/${sec.maxScore.toFixed(1)} (${examPaceScore.toFixed(1)}/20) · ${detailSuffix}`;
+  } else if (examId === 'chuyen_anh') {
+    headline = `${sec.shortLabel}: ${sectionScore.toFixed(1)} / ${sec.maxScore.toFixed(1)} pts (${examPaceScore.toFixed(1)} / 10.0 pace)`;
+    scoreText = `CA ${sectionScore.toFixed(1)}/${sec.maxScore.toFixed(1)} (${examPaceScore.toFixed(1)}/10) · ${detailSuffix}`;
   } else if (examId === 'olympic304') {
     headline = `${sec.shortLabel}: ${sectionScore} / ${sec.maxScore} pts (${examPaceScore} / 100 pace)`;
     scoreText = `OLY ${sectionScore}/${sec.maxScore} (${examPaceScore}/100) · ${detailSuffix}`;
@@ -632,7 +638,30 @@ export function classifyAttempt(attempt: AttemptRecord): ClassifiedAttempt {
   let examId: ExamId = 'ielts';
   let sectionKey: string = attempt.skill;
 
-  if (id.startsWith('sat') || score.startsWith('sat ') || /\bdigital sat\b|\bsat\b/.test(combined)) {
+  const necHsgMatch = id.match(/^(nec-road|nec\d+|hsg24|dhbb\d*|dtqg\d*|hsgthcs)-.+-(lg|read|w)$/);
+  const chuyenAnhMatch = id.match(/^ca-.+-(lg|read|w)$/);
+  const olympicMatch = id.match(/^oly23-.+-(mcq|cloze|read|tf)$/);
+  const cambridgeMatch = id.match(/^cam[^-]*-t[^-]*-(s|w2|w|read|l)$/);
+  const roatMatch = id.match(/^roat-(r|l)-.+$/);
+
+  if (chuyenAnhMatch) {
+    examId = 'chuyen_anh';
+    const sections: Record<string, string> = { lg: 'lexico', read: 'reading', w: 'writing' };
+    sectionKey = sections[chuyenAnhMatch[1]];
+  } else if (necHsgMatch) {
+    examId = 'hsg';
+    const sections: Record<string, string> = { lg: 'lexico', read: 'reading', w: 'writing' };
+    sectionKey = sections[necHsgMatch[2]];
+  } else if (olympicMatch) {
+    examId = 'olympic304';
+    const sections: Record<string, string> = { mcq: 'mcq', cloze: 'cloze', read: 'reading', tf: 'transform' };
+    sectionKey = sections[olympicMatch[1]];
+  } else if (cambridgeMatch) {
+    const sections: Record<string, string> = { s: 'speaking', w2: 'writing', w: 'writing', read: 'reading', l: 'listening' };
+    sectionKey = sections[cambridgeMatch[1]];
+  } else if (roatMatch) {
+    sectionKey = roatMatch[1] === 'r' ? 'reading' : 'listening';
+  } else if (id.startsWith('sat') || score.startsWith('sat ') || /\bdigital sat\b|\bsat\b/.test(combined)) {
     examId = 'sat';
     sectionKey =
       id.includes('math') || score.includes('math') || /\bmath\b|algebra|desmos/.test(combined)
@@ -648,26 +677,29 @@ export function classifyAttempt(attempt: AttemptRecord): ClassifiedAttempt {
     else if (id.includes('cloze') || id.includes('word')) sectionKey = 'cloze';
     else if (attempt.skill === 'writing' || id.includes('-w') || /transform/.test(combined)) sectionKey = 'transform';
     else sectionKey = 'reading';
-  } else if (id.startsWith('hsg') || score.startsWith('hsg ') || /\bhsg tỉnh\b|\bhsg tiếng anh\b|\bgifted round 2\b/.test(combined)) {
+  } else if (id.startsWith('ca-') || score.startsWith('ca ') || /chuyên anh|\bchuyen anh\b/.test(combined)) {
+    examId = 'chuyen_anh';
+    if (attempt.skill === 'writing' || id.includes('-w')) sectionKey = 'writing';
+    else if (id.includes('lg') || /lexico|phonology/.test(combined)) sectionKey = 'lexico';
+    else sectionKey = 'reading';
+  } else if (
+    id.startsWith('hsg') ||
+    id.startsWith('nec') ||
+    id.startsWith('dhbb') ||
+    id.startsWith('dtqg') ||
+    id === 'mock-s2' ||
+    id === 'mock-r2' ||
+    score.startsWith('hsg ') ||
+    score.startsWith('nec ') ||
+    score.startsWith('thcs ') ||
+    /\bhsg\b|\bgifted round 2\b|\bnec\b|\bhsgqg\b|\bdhbb\b|\bdtqg\b|đtqg/.test(combined)
+  ) {
     examId = 'hsg';
     if (attempt.skill === 'listening' || id.includes('-l')) sectionKey = 'listening';
     else if (attempt.skill === 'writing' || id.includes('-w')) sectionKey = 'writing';
-    else if (attempt.skill === 'speaking' || id.includes('-s')) sectionKey = 'speaking';
-    else if (id.includes('lex') || id.includes('r1') || /lexico|phonology/.test(combined)) sectionKey = 'lexico';
-    else sectionKey = 'reading';
-  } else if (
-    id.startsWith('nec') ||
-    id === 'mock-s2' ||
-    id === 'mock-r2' ||
-    score.startsWith('nec ') ||
-    /\bnec\b|\bhsgqg\b/.test(combined)
-  ) {
-    examId = 'nec';
-    if (attempt.skill === 'listening' || id.includes('-l')) sectionKey = 'listening';
-    else if (attempt.skill === 'writing' || id.includes('-w')) sectionKey = 'writing';
     else if (attempt.skill === 'speaking' || id.includes('-s') || id === 'mock-s2') sectionKey = 'speaking';
-    else if (id.includes('rc') || /reading comprehension/.test(combined)) sectionKey = 'reading';
-    else sectionKey = 'lexico';
+    else if (id.includes('lex') || id.includes('r1') || id === 'mock-r2' || /lexico|phonology/.test(combined)) sectionKey = 'lexico';
+    else sectionKey = 'reading';
   } else {
     examId = 'ielts';
     sectionKey = attempt.skill;
@@ -682,8 +714,9 @@ export function classifyAttempt(attempt: AttemptRecord): ClassifiedAttempt {
   let examPaceScore: number | null = null;
 
   const satSecMatch = attempt.scoreText.match(/(\d{3})\s*\/\s*800/);
-  const necHsgSecMatch = attempt.scoreText.match(/(?:NEC|HSG)\s+(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/i);
+  const necHsgSecMatch = attempt.scoreText.match(/(?:NEC|HSG|THCS|CA)\s+(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/i);
   const pace20Match = attempt.scoreText.match(/(\d+(?:\.\d+)?)\s*\/\s*20(?:\.0)?/);
+  const pace10Match = attempt.scoreText.match(/(\d+(?:\.\d+)?)\s*\/\s*10(?:\.0)?/);
   const olySecMatch = attempt.scoreText.match(/OLY\s+(\d+)\s*\/\s*(\d+)/i);
   const pace100Match = attempt.scoreText.match(/(\d+)\s*\/\s*100/);
   const fracMatch = attempt.scoreText.match(/(\d+)\s*\/\s*(\d+)(?:\s*correct)?\b/i);
@@ -706,7 +739,7 @@ export function classifyAttempt(attempt: AttemptRecord): ClassifiedAttempt {
       sectionScore = scoreRatioToSectionScore('sat', sectionKey, ratio);
       examPaceScore = scoreRatioToExamPace('sat', ratio);
     }
-  } else if (examId === 'nec' || examId === 'hsg') {
+  } else if (examId === 'hsg') {
     if (necHsgSecMatch && Number(necHsgSecMatch[2]) > 0) {
       const num = Number(necHsgSecMatch[1]);
       const den = Number(necHsgSecMatch[2]);
@@ -724,6 +757,25 @@ export function classifyAttempt(attempt: AttemptRecord): ClassifiedAttempt {
     } else {
       sectionScore = scoreRatioToSectionScore(examId, sectionKey, ratio);
       examPaceScore = scoreRatioToExamPace(examId, ratio);
+    }
+  } else if (examId === 'chuyen_anh') {
+    if (necHsgSecMatch && Number(necHsgSecMatch[2]) > 0) {
+      const num = Number(necHsgSecMatch[1]);
+      const den = Number(necHsgSecMatch[2]);
+      ratio = Math.min(1, Math.max(0, num / den));
+      sectionScore = Math.min(sec.maxScore, roundTenth(ratio * sec.maxScore));
+      examPaceScore = pace10Match ? Math.min(10.0, roundTenth(Number(pace10Match[1]))) : scoreRatioToExamPace('chuyen_anh', ratio);
+    } else if (pace10Match) {
+      examPaceScore = Math.min(10.0, Math.max(0, roundTenth(Number(pace10Match[1]))));
+      ratio = examPaceScore / 10.0;
+      sectionScore = scoreRatioToSectionScore('chuyen_anh', sectionKey, ratio);
+    } else if (fracMatch && Number(fracMatch[2]) > 0 && Number(fracMatch[2]) <= 60) {
+      ratio = Math.min(1, Number(fracMatch[1]) / Number(fracMatch[2]));
+      sectionScore = scoreRatioToSectionScore('chuyen_anh', sectionKey, ratio);
+      examPaceScore = scoreRatioToExamPace('chuyen_anh', ratio);
+    } else {
+      sectionScore = scoreRatioToSectionScore('chuyen_anh', sectionKey, ratio);
+      examPaceScore = scoreRatioToExamPace('chuyen_anh', ratio);
     }
   } else {
     // olympic304
@@ -773,8 +825,8 @@ function readStoredExamGoals(): Partial<Record<ExamId, ExamGoal>> {
 
 export function getExamGoal(examId: ExamId, profile?: UserProfile | null): ExamGoal {
   const cfg = EXAM_CONFIGS[examId];
-  const stored = readStoredExamGoals();
-  const saved = stored[examId];
+  const stored = readStoredExamGoals() as Record<string, ExamGoal | undefined>;
+  const saved = stored[examId] ?? (examId === 'hsg' ? stored.nec : undefined);
 
   if (examId === 'ielts') {
     const target =
@@ -828,7 +880,8 @@ export function saveExamGoalLocal(examId: ExamId, target: number, examDate: stri
 export function getStoredFocusExam(): ExamId {
   try {
     const raw = window.localStorage.getItem('ieafl.focusExam');
-    if (isValidExamId(raw)) return raw;
+    const normalized = normalizeExamId(raw);
+    if (normalized) return normalized;
   } catch {
     // ignore
   }
@@ -875,7 +928,9 @@ export function computeExamForecast(
   // Build isolated section breakdown ONLY for this exam's native sections
   const sectionRows: SectionReadinessRow[] = cfg.sections.map((section) => {
     const matching = examAttempts.filter((c) => c.sectionKey === section.key);
-    const practiceHref = `#/workspace/${section.workspaceTab}?exam=${examId}&section=${section.key}&test=${section.defaultTestId}`;
+    const practiceHref = section.defaultTestId
+      ? `#/workspace/${section.workspaceTab}?exam=${examId}&section=${section.key}&test=${section.defaultTestId}`
+      : `#/workspace/catalog?exam=${examId}`;
     if (matching.length === 0) {
       return {
         section,
@@ -902,7 +957,7 @@ export function computeExamForecast(
     } else if (section.unit === 'sat_section') {
       avgSectionScore = roundTen(avgRaw);
       bestSectionScore = roundTen(bestRaw);
-    } else if (section.unit === 'pts20') {
+    } else if (section.unit === 'pts20' || section.unit === 'pts10') {
       avgSectionScore = roundTenth(avgRaw);
       bestSectionScore = roundTenth(bestRaw);
     } else {
@@ -936,7 +991,7 @@ export function computeExamForecast(
   let weeks: Array<{ label: string; val: number }> = [];
 
   if (!hasData) {
-    verdict = `No ${cfg.short} attempts logged yet — complete any ${cfg.short} section below to establish your native ${cfg.scaleName} baseline.`;
+    verdict = `No attempts logged yet — complete any section below to establish your baseline.`;
     weeks = [
       { label: 'Wk 1 · Now', val: goal.target },
       { label: 'Wk 2', val: goal.target },
@@ -974,7 +1029,7 @@ export function computeExamForecast(
         { label: 'Wk 3', val: roundTen(currentScore + (projectedScore - currentScore) * 0.7) },
         { label: 'Wk 4 · End', val: projectedScore },
       ];
-    } else if (examId === 'nec' || examId === 'hsg') {
+    } else if (examId === 'hsg') {
       // Weighted ratio across attempted sections projected onto the full 20.0 scale
       let earnedWeight = 0;
       let totalWeight = 0;
@@ -986,6 +1041,24 @@ export function computeExamForecast(
       currentScore = roundTenth(Math.min(20.0, weightedRatio * 20.0));
       const boost = roundTenth(Math.min(1.8, attemptsThisMonth * 0.3 + (roadmapDone / 24) * 0.8 + 0.3));
       projectedScore = roundTenth(Math.min(20.0, Math.min(goal.target + 0.8, currentScore + boost)));
+      weeks = [
+        { label: 'Wk 1 · Now', val: currentScore },
+        { label: 'Wk 2', val: roundTenth(currentScore + (projectedScore - currentScore) * 0.35) },
+        { label: 'Wk 3', val: roundTenth(currentScore + (projectedScore - currentScore) * 0.7) },
+        { label: 'Wk 4 · End', val: projectedScore },
+      ];
+    } else if (examId === 'chuyen_anh') {
+      // Weighted ratio across attempted sections projected onto the full 10.0 scale
+      let earnedWeight = 0;
+      let totalWeight = 0;
+      loggedSections.forEach((r) => {
+        earnedWeight += r.avgSectionScore || 0;
+        totalWeight += r.section.maxScore;
+      });
+      const weightedRatio = totalWeight > 0 ? earnedWeight / totalWeight : 0;
+      currentScore = roundTenth(Math.min(10.0, weightedRatio * 10.0));
+      const boost = roundTenth(Math.min(0.9, attemptsThisMonth * 0.15 + (roadmapDone / 24) * 0.4 + 0.15));
+      projectedScore = roundTenth(Math.min(10.0, Math.min(goal.target + 0.4, currentScore + boost)));
       weeks = [
         { label: 'Wk 1 · Now', val: currentScore },
         { label: 'Wk 2', val: roundTenth(currentScore + (projectedScore - currentScore) * 0.35) },
@@ -1024,7 +1097,7 @@ export function computeExamForecast(
     if (deltaToGoal >= 0) {
       verdict = `On track for ${cfg.formatScore(projectedScore)} (${cfg.formatDelta(deltaToGoal)} vs your ${cfg.formatScore(goal.target)} goal) by end of ${monthName}.`;
     } else {
-      verdict = `Projected ${cfg.formatScore(projectedScore)} this month (${cfg.formatDelta(Math.abs(deltaToGoal)).replace(/^\+/, '')} below ${cfg.formatScore(goal.target)} goal — log 2+ timed ${cfg.short} mocks to close the gap).`;
+      verdict = `Projected ${cfg.formatScore(projectedScore)} this month (${cfg.formatDelta(Math.abs(deltaToGoal)).replace(/^\+/, '')} below ${cfg.formatScore(goal.target)} goal — log 2+ timed mocks to close the gap).`;
     }
 
     if (examId === 'sat' && loggedSections.length === 1) {

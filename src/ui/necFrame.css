@@ -1,0 +1,37 @@
+#nec-exam {
+  position: relative;
+  width: calc(100% - 2 * var(--gutter, 24px));
+  max-width: 1440px;
+  height: max(560px, calc(100dvh - var(--header-h, 64px) - 48px));
+  margin: 24px auto;
+  background: #0052b0;
+  overflow: hidden;
+}
+#nec-exam > div { width: 100%; height: 100%; }
+#nec-exam:is(:fullscreen, .is-expanded) {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+}
+#nec-exam.is-expanded { position: fixed; inset: 0; z-index: 2147483647; }
+html:has(#nec-exam.is-expanded) { overflow: hidden; }
+#nec-exam .nec-fullscreen {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: white;
+  background: #104d86;
+  border: 1px solid #ffffff91;
+  cursor: pointer;
+}
+#nec-exam .nec-fullscreen:hover { background: #073968; }
+#nec-exam .nec-fullscreen:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (max-width: 640px) {
+  #nec-exam { width: calc(100% - 20px); margin-block: 10px; height: max(580px, calc(100dvh - var(--header-h, 56px) - 20px)); }
+}

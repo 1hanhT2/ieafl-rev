@@ -13,10 +13,27 @@ import {
   SPEAKING_TESTS,
   WRITING_PROMPTS,
 } from './workspaceData';
+import { collections, transcribed } from 'virtual:ieafl-practice-collections';
+import cambridgeSpeakingWriting from './data/cambridgeSpeakingWriting.json';
+import { camTests } from './fullPapers';
+const { recentIeltsActuals, olympic2023Papers, necMockPapers, necMockPapers2, hsg2024Papers,
+  dhbbMorePapers, addedHsgPapers, dtqgPapers } = collections;
 
 export type PartCode = 'L' | 'R' | 'W' | 'S' | 'M' | 'LG';
 
 export type CompletionStatusFilter = 'all' | 'not_started' | 'partial' | 'done';
+
+export type ExamBranch = 'thpt' | 'thcs';
+export type ExamBranchFilter = 'all' | ExamBranch;
+
+export type ExamTier =
+  | 'nec'
+  | 'dtqg'
+  | 'dhbb'
+  | 'tinh_tp'
+  | 'thcs_provincial'
+  | 'thcs_district';
+export type ExamTierFilter = 'all' | ExamTier;
 
 export interface PartCodeMeta {
   code: PartCode;
@@ -91,17 +108,25 @@ export interface CatalogExam {
   id: string;
   number: number;
   examId: ExamId;
+  branch?: ExamBranch;
+  tier?: ExamTier;
+  tierLabel?: string;
   title: string;
   subtitle: string;
   sourceLabel: string;
+  source?: string;
+  tags?: string[];
   isFullLength: boolean;
   parts: CatalogExamPart[];
 }
 
 export interface CatalogFilterState {
   examId: 'all' | ExamId;
+  branch?: ExamBranchFilter;
+  tier?: ExamTierFilter;
   sectionCodes: PartCode[];
   status: CompletionStatusFilter;
+  searchQuery?: string;
 }
 
 export interface PartCompletionInfo {
@@ -201,128 +226,69 @@ function makePart(spec: {
   };
 }
 
-export const BUILTIN_CATALOG_EXAMS: CatalogExam[] = [
-  {
-    id: 'exam-ielts-mock-01',
-    number: 1,
-    examId: 'ielts',
-    title: 'IELTS Academic Mock 01',
-    subtitle: 'Full 4-skill computer-delivered IELTS mock with Tasks 1 & 2 and 3D Speaking.',
-    sourceLabel: 'IELTS Academic',
-    isFullLength: true,
+type UnnumberedCatalogExam = Omit<CatalogExam, 'number'>;
+
+const builtinCatalogExams: UnnumberedCatalogExam[] = [
+  ...camTests.map(({ book, test, id }): UnnumberedCatalogExam => ({
+    id: `exam-${id}`, examId: 'ielts', isFullLength: true,
+    title: `Cambridge IELTS ${book} · Academic Test ${test}`,
+    sourceLabel: `Cambridge IELTS ${book}`,
+    subtitle: '40 listening questions, three reading passages, both writing tasks and all three speaking parts.',
     parts: [
-      makePart({
-        id: 'ex1-l',
-        code: 'L',
-        label: 'Listening · Parts 2 & 3',
-        shortLabel: 'Listening',
-        sectionKey: 'listening',
-        workspaceTab: 'listening',
-        testId: 'mock-l1',
-      }),
-      makePart({
-        id: 'ex1-r',
-        code: 'R',
-        label: 'Academic Reading',
-        shortLabel: 'Reading',
-        sectionKey: 'reading',
-        workspaceTab: 'reading',
-        testId: 'mock-r1',
-      }),
-      makePart({
-        id: 'ex1-w1',
-        code: 'W',
-        label: 'Writing Task 1 · Line Graph',
-        shortLabel: 'Writing T1',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'mock-w1',
-        weightTask: 'task1',
-      }),
-      makePart({
-        id: 'ex1-w2',
-        code: 'W',
-        label: 'Writing Task 2 · Essay',
-        shortLabel: 'Writing T2',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'mock-w2',
-        weightTask: 'task2',
-      }),
-      makePart({
-        id: 'ex1-s',
-        code: 'S',
-        label: 'Speaking · Parts 1–3 (3D)',
-        shortLabel: 'Speaking',
-        sectionKey: 'speaking',
-        workspaceTab: 'speaking',
-        testId: 'mock-s1',
-      }),
+      makePart({ id: `${id}-l`, code: 'L', label: 'Listening · 4 parts', shortLabel: 'Listening',
+        sectionKey: 'listening', workspaceTab: 'listening', testId: `${id}-l` }),
+      makePart({ id: `${id}-r`, code: 'R', label: 'Academic Reading · 3 passages', shortLabel: 'Reading',
+        sectionKey: 'reading', workspaceTab: 'reading', testId: `${id}-read` }),
+      makePart({ id: `${id}-w`, code: 'W', label: 'Academic Writing · Tasks 1 and 2', shortLabel: 'Writing',
+        sectionKey: 'writing', workspaceTab: 'writing', testId: `${id}-w` }),
+      makePart({ id: `${id}-s`, code: 'S', label: 'Speaking · Parts 1–3', shortLabel: 'Speaking',
+        sectionKey: 'speaking', workspaceTab: 'speaking', testId: `${id}-s` }),
+    ],
+  })),
+  {
+    id: 'exam-nec25-official', examId: 'hsg', branch: 'thpt', tier: 'nec', tierLabel: 'THPT · NEC',
+    title: 'HSGQG 2024–2025',
+    sourceLabel: 'NEC · HSGQG', isFullLength: true,
+    subtitle: 'National paper with the original recording, 95 keyed questions, summary, essay and a Day 2 speaking topic draw.',
+    tags: ['nec', 'national', 'hsgqg', '2025'],
+    parts: [
+      makePart({ id: 'nec25-official-l', code: 'L', label: 'Listening · 1–25', shortLabel: 'Listening',
+        sectionKey: 'listening', workspaceTab: 'listening', testId: 'nec25-official-l' }),
+      makePart({ id: 'nec25-official-lg', code: 'LG', label: 'Language in use · 26–45', shortLabel: 'Lexico',
+        sectionKey: 'lexico', workspaceTab: 'reading', testId: 'nec25-official-lg' }),
+      makePart({ id: 'nec25-official-read', code: 'R', label: 'Reading · 46–95', shortLabel: 'Reading',
+        sectionKey: 'reading', workspaceTab: 'reading', testId: 'nec25-official-read' }),
+      makePart({ id: 'nec25-official-w', code: 'W', label: 'Summary and essay',
+        shortLabel: 'Writing', sectionKey: 'writing', workspaceTab: 'writing', testId: 'nec25-official-w' }),
+      makePart({ id: 'nec25-official-s', code: 'S', label: 'Day 2 · Speaking topic draw',
+        shortLabel: 'Speaking', sectionKey: 'speaking', workspaceTab: 'speaking',
+        testId: 'nec25-official-s' }),
+    ],
+  },
+  ...buildTranscribedHsgqgCatalogExams('nec'),
+  {
+    id: 'exam-nec18-official', examId: 'hsg', branch: 'thpt', tier: 'nec', tierLabel: 'THPT · NEC',
+    title: 'HSGQG 2017–2018',
+    sourceLabel: 'NEC · HSGQG', isFullLength: true,
+    subtitle: 'Original recording, written paper and the official Day 2 speaking topic draw.',
+    tags: ['nec', 'national', 'hsgqg', '2018'],
+    parts: [
+      makePart({ id: 'nec18-official-l', code: 'L', label: 'Listening · 1–25', shortLabel: 'Listening',
+        sectionKey: 'listening', workspaceTab: 'listening', testId: 'nec18-official-l' }),
+      makePart({ id: 'nec18-official-lg', code: 'LG', label: 'Language in use · 26–45', shortLabel: 'Lexico',
+        sectionKey: 'lexico', workspaceTab: 'reading', testId: 'nec18-official-lg' }),
+      makePart({ id: 'nec18-official-read', code: 'R', label: 'Reading · 46–95', shortLabel: 'Reading',
+        sectionKey: 'reading', workspaceTab: 'reading', testId: 'nec18-official-read' }),
+      makePart({ id: 'nec18-official-w', code: 'W', label: 'Summary, report and essay',
+        shortLabel: 'Writing', sectionKey: 'writing', workspaceTab: 'writing', testId: 'nec18-official-w' }),
+      makePart({ id: 'nec18-official-s', code: 'S', label: 'Day 2 · Speaking topic draw',
+        shortLabel: 'Speaking', sectionKey: 'speaking', workspaceTab: 'speaking',
+        testId: 'nec18-official-s' }),
     ],
   },
   {
-    id: 'exam-ielts-rw-pack',
-    number: 2,
-    examId: 'ielts',
-    title: 'IELTS Reading & Visual Writing Pack',
-    subtitle: 'Targeted Reading passage paired with four Task 1 chart formats (Pie, Line, Stacked, Combo).',
-    sourceLabel: 'IELTS Academic',
-    isFullLength: false,
-    parts: [
-      makePart({
-        id: 'ex2-r',
-        code: 'R',
-        label: 'Reading · Passage 2',
-        shortLabel: 'Reading',
-        sectionKey: 'reading',
-        workspaceTab: 'reading',
-        testId: 'cam19-r2',
-      }),
-      makePart({
-        id: 'ex2-w1',
-        code: 'W',
-        label: 'Writing Task 1 · Pie Charts',
-        shortLabel: 'Pie Charts',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'sample-pie-w1',
-        weightTask: 'task1',
-      }),
-      makePart({
-        id: 'ex2-w2',
-        code: 'W',
-        label: 'Writing Task 1 · Line Graph',
-        shortLabel: 'Line Graph',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'sample-line-w1',
-        weightTask: 'task1',
-      }),
-      makePart({
-        id: 'ex2-w3',
-        code: 'W',
-        label: 'Writing Task 1 · Stacked Bar',
-        shortLabel: 'Stacked Bar',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'sample-stacked-w1',
-        weightTask: 'task1',
-      }),
-      makePart({
-        id: 'ex2-w4',
-        code: 'W',
-        label: 'Writing Task 1 · Combo Chart',
-        shortLabel: 'Combo Chart',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'sample-combo-w1',
-        weightTask: 'task1',
-      }),
-    ],
-  },
-  {
+
     id: 'exam-sat-practice-01',
-    number: 3,
     examId: 'sat',
     title: 'Digital SAT Practice Test 1',
     subtitle: 'Full two-section Bluebook simulation covering Reading & Writing and Math (400–1600).',
@@ -332,7 +298,7 @@ export const BUILTIN_CATALOG_EXAMS: CatalogExam[] = [
       makePart({
         id: 'ex3-r',
         code: 'R',
-        label: 'Reading & Writing · Module 1',
+        label: 'Reading & Writing · Modules 1 & 2',
         shortLabel: 'Reading & Writing',
         sectionKey: 'rw',
         workspaceTab: 'reading',
@@ -341,7 +307,7 @@ export const BUILTIN_CATALOG_EXAMS: CatalogExam[] = [
       makePart({
         id: 'ex3-m',
         code: 'M',
-        label: 'Math · Module 1 (Algebra & Functions)',
+        label: 'Math · Modules 1 & 2',
         shortLabel: 'Math',
         sectionKey: 'math',
         workspaceTab: 'reading',
@@ -350,197 +316,30 @@ export const BUILTIN_CATALOG_EXAMS: CatalogExam[] = [
     ],
   },
   {
-    id: 'exam-cam20-test-01',
-    number: 4,
-    examId: 'ielts',
-    title: 'Cambridge IELTS 20 · Test 1',
-    subtitle: 'Complete Cambridge-style four-skill paper with Bar Chart Task 1, Essay Task 2, and Speaking.',
-    sourceLabel: 'Cambridge IELTS 20',
-    isFullLength: true,
-    parts: [
-      makePart({
-        id: 'ex4-l',
-        code: 'L',
-        label: 'Listening · Part 1',
-        shortLabel: 'Listening',
-        sectionKey: 'listening',
-        workspaceTab: 'listening',
-        testId: 'cam20-l1',
-      }),
-      makePart({
-        id: 'ex4-r',
-        code: 'R',
-        label: 'Reading · Passage 1',
-        shortLabel: 'Reading',
-        sectionKey: 'reading',
-        workspaceTab: 'reading',
-        testId: 'cam20-r1',
-      }),
-      makePart({
-        id: 'ex4-w1',
-        code: 'W',
-        label: 'Writing Task 1 · Bar Chart',
-        shortLabel: 'Writing T1',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'cam20-w1',
-        weightTask: 'task1',
-      }),
-      makePart({
-        id: 'ex4-w2',
-        code: 'W',
-        label: 'Writing Task 2 · Essay',
-        shortLabel: 'Writing T2',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'cam20-w2',
-        weightTask: 'task2',
-      }),
-      makePart({
-        id: 'ex4-s',
-        code: 'S',
-        label: 'Speaking · Full Interview (3D)',
-        shortLabel: 'Speaking',
-        sectionKey: 'speaking',
-        workspaceTab: 'speaking',
-        testId: 'cam20-s1',
-      }),
-    ],
-  },
-  {
-    id: 'exam-cam19-lr',
-    number: 5,
-    examId: 'ielts',
-    title: 'Cambridge IELTS 19 · Listening & Reading',
-    subtitle: 'Focused receptive-skills sitting pairing Part 4 Academic Lecture with Passage 2.',
-    sourceLabel: 'Cambridge IELTS 19',
+    id: 'exam-hsg-2025-01',
+    examId: 'hsg',
+    branch: 'thpt',
+    tier: 'tinh_tp',
+    tierLabel: 'THPT · Tỉnh/TP',
+    title: 'HSG Tỉnh/TP · Writing & Speaking',
+    subtitle: 'Bình Phước 2023–24 chart and essay tasks with a supplementary Round 2 speaking mock.',
+    sourceLabel: 'HSG Tỉnh / TP',
+    tags: ['thpt', 'regional', 'provincial', 'tinh_tp', 'hsg'],
     isFullLength: false,
     parts: [
       makePart({
-        id: 'ex5-l',
-        code: 'L',
-        label: 'Listening · Part 4 Lecture',
-        shortLabel: 'Listening',
-        sectionKey: 'listening',
-        workspaceTab: 'listening',
-        testId: 'cam19-l4',
-      }),
-      makePart({
-        id: 'ex5-r',
-        code: 'R',
-        label: 'Reading · Passage 2',
-        shortLabel: 'Reading',
-        sectionKey: 'reading',
-        workspaceTab: 'reading',
-        testId: 'cam19-r2',
-      }),
-    ],
-  },
-  {
-    id: 'exam-nec-2025-01',
-    number: 6,
-    examId: 'nec',
-    title: 'NEC (HSGQG) National Mock 2025',
-    subtitle: 'Full 20.0-point National English Competition paper across Parts A–D plus Day 2 Speaking.',
-    sourceLabel: 'NEC · HSGQG',
-    isFullLength: true,
-    parts: [
-      makePart({
-        id: 'ex6-l',
-        code: 'L',
-        label: 'Part A · Academic Listening',
-        shortLabel: 'Part A Listening',
-        sectionKey: 'listening',
-        workspaceTab: 'listening',
-        testId: 'nec25-l1',
-      }),
-      makePart({
-        id: 'ex6-lg',
-        code: 'LG',
-        label: 'Part B · Lexico-Grammar',
-        shortLabel: 'Part B Lexico',
-        sectionKey: 'lexico',
-        workspaceTab: 'reading',
-        testId: 'nec25-r1',
-      }),
-      makePart({
-        id: 'ex6-r',
-        code: 'R',
-        label: 'Part C · Reading & Open Cloze',
-        shortLabel: 'Part C Reading',
-        sectionKey: 'reading',
-        workspaceTab: 'reading',
-        testId: 'nec25-rc1',
-      }),
-      makePart({
-        id: 'ex6-w',
-        code: 'W',
-        label: 'Part D · Academic Essay',
-        shortLabel: 'Part D Writing',
-        sectionKey: 'writing',
-        workspaceTab: 'writing',
-        testId: 'nec25-w1',
-      }),
-      makePart({
-        id: 'ex6-s',
-        code: 'S',
-        label: 'Day 2 · Monologue Speaking',
-        shortLabel: 'Day 2 Speaking',
-        sectionKey: 'speaking',
-        workspaceTab: 'speaking',
-        testId: 'mock-s2',
-      }),
-    ],
-  },
-  {
-    id: 'exam-hsg-2025-01',
-    number: 7,
-    examId: 'hsg',
-    title: 'HSG Tiếng Anh Provincial Paper 2025',
-    subtitle: 'Full 20.0-point Provincial & Gifted paper covering Listening, Lexico, Reading, Essay, and Speaking.',
-    sourceLabel: 'HSG Tỉnh / TP',
-    isFullLength: true,
-    parts: [
-      makePart({
-        id: 'ex7-l',
-        code: 'L',
-        label: 'Part I · Listening Comprehension',
-        shortLabel: 'Listening',
-        sectionKey: 'listening',
-        workspaceTab: 'listening',
-        testId: 'hsg25-l1',
-      }),
-      makePart({
-        id: 'ex7-lg',
-        code: 'LG',
-        label: 'Part II · Lexico-Grammar & Error Correction',
-        shortLabel: 'Lexico',
-        sectionKey: 'lexico',
-        workspaceTab: 'reading',
-        testId: 'hsg25-r1',
-      }),
-      makePart({
-        id: 'ex7-r',
-        code: 'R',
-        label: 'Part III · Reading & Guided Cloze',
-        shortLabel: 'Reading',
-        sectionKey: 'reading',
-        workspaceTab: 'reading',
-        testId: 'hsg25-rc1',
-      }),
-      makePart({
         id: 'ex7-w',
         code: 'W',
-        label: 'Part IV · Academic Essay',
+        label: 'Bình Phước · Chart description & essay',
         shortLabel: 'Writing',
         sectionKey: 'writing',
         workspaceTab: 'writing',
-        testId: 'hsg25-w1',
+        testId: 'hsg-bp24-w',
       }),
       makePart({
         id: 'ex7-s',
         code: 'S',
-        label: 'Round 2 · Gifted Speaking',
+        label: 'Round 2 · Gifted Speaking (supplementary mock)',
         shortLabel: 'Speaking',
         sectionKey: 'speaking',
         workspaceTab: 'speaking',
@@ -548,66 +347,519 @@ export const BUILTIN_CATALOG_EXAMS: CatalogExam[] = [
       }),
     ],
   },
-  {
-    id: 'exam-oly304-2025-01',
-    number: 8,
-    examId: 'olympic304',
-    title: 'Olympic 30/4 Tiếng Anh HCM 2025',
-    subtitle: 'Full 100-point C2 competition paper: MCQ, Open Cloze, Reading, and Key-Word Sentence Transformations.',
-    sourceLabel: 'Olympic 30/4',
-    isFullLength: true,
-    parts: [
-      makePart({
-        id: 'ex8-mcq',
-        code: 'LG',
-        label: 'Part I · MCQ Lexico-Grammar',
-        shortLabel: 'Part I MCQ',
-        sectionKey: 'mcq',
-        workspaceTab: 'reading',
-        testId: 'oly25-mcq1',
-      }),
-      makePart({
-        id: 'ex8-cloze',
-        code: 'LG',
-        label: 'Part II · Open Cloze & Word Form',
-        shortLabel: 'Part II Cloze',
-        sectionKey: 'cloze',
-        workspaceTab: 'reading',
-        testId: 'oly25-cloze1',
-      }),
-      makePart({
-        id: 'ex8-r',
-        code: 'R',
-        label: 'Part III · Reading Comprehension',
-        shortLabel: 'Part III Reading',
-        sectionKey: 'reading',
-        workspaceTab: 'reading',
-        testId: 'oly25-r1',
-      }),
-      makePart({
-        id: 'ex8-w1',
-        code: 'W',
-        label: 'Part IV · Sentence Transformation (Set A)',
-        shortLabel: 'Transform A',
-        sectionKey: 'transform',
-        workspaceTab: 'writing',
-        testId: 'oly25-w1',
-      }),
-      makePart({
-        id: 'ex8-w2',
-        code: 'W',
-        label: 'Part IV · Key-Word Rewrite Set (51–60)',
-        shortLabel: 'Transform B',
-        sectionKey: 'transform',
-        workspaceTab: 'writing',
-        testId: 'oly25-w2',
-      }),
-    ],
-  },
+  ...buildRecentIeltsCatalogExams(),
+  ...buildNecMockCatalogExams(),
+
+  ...buildDtqgCatalogExams(),
+  ...buildTranscribedHsgqgCatalogExams('dtqg'),
+  ...buildHsg2024CatalogExams(),
+  ...buildDhbbMoreCatalogExams(),
+  ...buildCambridgeSpeakingWritingCatalogExams(),
+  ...buildOlympic2023CatalogExams(),
+
 ];
 
+export const BUILTIN_CATALOG_EXAMS = builtinCatalogExams.map((exam, index) => ({
+  ...exam,
+  number: String(index + 1).padStart(2, '0'),
+}));
+
+function buildRecentIeltsCatalogExams(): UnnumberedCatalogExam[] {
+  const rTests = recentIeltsActuals.readingTests;
+  const lTests = recentIeltsActuals.listeningTests;
+  const packs: UnnumberedCatalogExam[] = [];
+  const packCount = 10;
+
+  let rCursor = 0;
+  let lCursor = 0;
+
+  for (let i = 0; i < packCount; i++) {
+    const packNum = i + 1;
+    const isLast = i === packCount - 1;
+    const rSlice = isLast ? rTests.slice(rCursor) : rTests.slice(rCursor, rCursor + 3);
+    const lSlice = isLast ? lTests.slice(lCursor) : lTests.slice(lCursor, lCursor + 1);
+    rCursor += rSlice.length;
+    lCursor += lSlice.length;
+
+    const parts: CatalogExamPart[] = [];
+    lSlice.forEach((lt, li) => {
+      parts.push(
+        makePart({
+          id: `ex-roat-${packNum}-l${li + 1}`,
+          code: 'L',
+          label: lSlice.length > 1 ? `Listening ${li + 1} · ${lt.title}` : `Listening · ${lt.title}`,
+          shortLabel: lSlice.length > 1 ? `Listening ${li + 1}` : 'Listening',
+          sectionKey: 'listening',
+          workspaceTab: 'listening',
+          testId: lt.id,
+        })
+      );
+    });
+    rSlice.forEach((rt, ri) => {
+      parts.push(
+        makePart({
+          id: `ex-roat-${packNum}-r${ri + 1}`,
+          code: 'R',
+          label: `Reading Passage ${ri + 1} · ${rt.title}`,
+          shortLabel: `Passage ${ri + 1}`,
+          sectionKey: 'reading',
+          workspaceTab: 'reading',
+          testId: rt.id,
+        })
+      );
+    });
+
+    const topicsSummary = [...lSlice.map((t) => t.title), ...rSlice.map((t) => t.title)].join(' · ');
+    packs.push({
+      id: `exam-ielts-actual-${String(packNum).padStart(2, '0')}`,
+      examId: 'ielts',
+      title: `IELTS Actual Practice Set ${String(packNum).padStart(2, '0')}`,
+      subtitle: `Recent Online Actual Tests (${lSlice.length} Listening, ${rSlice.length} Reading): ${topicsSummary}`,
+      sourceLabel: 'IELTS Actual Tests',
+      isFullLength: false,
+      parts,
+    });
+  }
+
+  return packs;
+}
+
+function buildNecMockCatalogExams(): UnnumberedCatalogExam[] {
+  return [...necMockPapers.papers, ...necMockPapers2.papers].map((p) => {
+    const pad = String(p.paperNum).padStart(2, '0');
+    const listening = LISTENING_TESTS.find(t => t.id === `nec-road-${pad}-l`);
+    return {
+      id: `exam-nec-road-${pad}`,
+      examId: 'hsg',
+      branch: 'thpt',
+      tier: 'nec',
+      tierLabel: 'THPT · NEC',
+      title: `Road to NEC · Practice Test ${pad}`,
+      subtitle: listening
+        ? 'Full Day 1 mock: four listening recordings, lexico-grammar, reading, summary and essay.'
+        : 'Written mock: lexico-grammar, reading, summary and essay.',
+      sourceLabel: 'Road to NEC',
+      tags: ['thpt', 'national', 'nec', 'hsgqg'],
+      isFullLength: Boolean(listening),
+      parts: [
+        ...(listening ? [makePart({
+          id: `ex-nec-${pad}-l`, code: 'L', label: 'Part A · Listening (25 items)',
+          shortLabel: 'Part A Listening', sectionKey: 'listening', workspaceTab: 'listening',
+          testId: listening.id,
+        })] : []),
+        makePart({
+          id: `ex-nec-${pad}-lg`,
+          code: 'LG',
+          label: 'Part B · Lexico-Grammar (20 items)',
+          shortLabel: 'Part B Lexico',
+          sectionKey: 'lexico',
+          workspaceTab: 'reading',
+          testId: p.lexicoId,
+        }),
+        makePart({
+          id: `ex-nec-${pad}-r`,
+          code: 'R',
+          label: 'Part C · Full Reading Paper (50 items)',
+          shortLabel: 'Part C Reading',
+          sectionKey: 'reading',
+          workspaceTab: 'reading',
+          testId: p.readingId,
+        }),
+        makePart({
+          id: `ex-nec-${pad}-w`,
+          code: 'W',
+          label: 'Part D · Summary & Academic Essay',
+          shortLabel: 'Part D Writing',
+          sectionKey: 'writing',
+          workspaceTab: 'writing',
+          testId: p.writingId,
+        }),
+      ],
+    };
+  });
+}
+
+function buildOlympic2023CatalogExams(): UnnumberedCatalogExam[] {
+  return olympic2023Papers.papers.map((p) => {
+    const pad = String(p.paperNum).padStart(2, '0');
+    return {
+      id: `exam-oly304-2023-${pad}`,
+      examId: 'olympic304',
+      title: `Olympic 30/4 2023 · Practice Paper ${pad}`,
+      subtitle: 'Full 100-point C2 paper: Part I MCQ (40), Part II Cloze & Word Form (40), Part III Reading & Gapped Text (20), and Part IV Transformations.',
+      sourceLabel: 'Olympic 30/4 · 2023',
+      isFullLength: true,
+      parts: [
+        makePart({
+          id: `ex-oly23-${pad}-mcq`,
+          code: 'LG',
+          label: 'Part I · MCQ Lexico-Grammar (40)',
+          shortLabel: 'Part I MCQ',
+          sectionKey: 'mcq',
+          workspaceTab: 'reading',
+          testId: p.mcqId,
+        }),
+        makePart({
+          id: `ex-oly23-${pad}-cloze`,
+          code: 'LG',
+          label: 'Part II · Cloze & Word Form (40)',
+          shortLabel: 'Part II Cloze',
+          sectionKey: 'cloze',
+          workspaceTab: 'reading',
+          testId: p.clozeId,
+        }),
+        makePart({
+          id: `ex-oly23-${pad}-r`,
+          code: 'R',
+          label: 'Part III · Reading & Gapped Text (20)',
+          shortLabel: 'Part III Reading',
+          sectionKey: 'reading',
+          workspaceTab: 'reading',
+          testId: p.readId,
+        }),
+        makePart({
+          id: `ex-oly23-${pad}-w`,
+          code: 'W',
+          label: 'Part IV · Sentence Transformation',
+          shortLabel: 'Transform',
+          sectionKey: 'transform',
+          workspaceTab: 'writing',
+          testId: p.transformId,
+        }),
+      ],
+    };
+  });
+}
+
+
+function buildHsg2024CatalogExams(): UnnumberedCatalogExam[] {
+  return hsg2024Papers.papers
+    .filter((paper) => paper.paperNum !== 3)
+    .map((paper) => {
+      const pad = String(paper.paperNum).padStart(2, '0');
+      const listeningId = (paper as { listeningId?: string }).listeningId;
+      const parts: CatalogExamPart[] = [];
+      if (listeningId) {
+        parts.push(
+          makePart({
+            id: `ex-hsg24-${pad}-l`,
+            code: 'L',
+            label: 'Part A · Listening (4 Parts · Full Audio)',
+            shortLabel: 'Listening',
+            sectionKey: 'listening',
+            workspaceTab: 'listening',
+            testId: listeningId,
+          })
+        );
+      }
+      parts.push(
+        makePart({
+          id: `ex-hsg24-${pad}-lg`,
+          code: 'LG',
+          label: 'Lexico-Grammar',
+          shortLabel: 'Lexico',
+          sectionKey: 'lexico',
+          workspaceTab: 'reading',
+          testId: paper.lexicoId,
+        }),
+        makePart({
+          id: `ex-hsg24-${pad}-r`,
+          code: 'R',
+          label: 'Reading',
+          shortLabel: 'Reading',
+          sectionKey: 'reading',
+          workspaceTab: 'reading',
+          testId: paper.readingId,
+        }),
+        makePart({
+          id: `ex-hsg24-${pad}-w`,
+          code: 'W',
+          label: 'Writing',
+          shortLabel: 'Writing',
+          sectionKey: 'writing',
+          workspaceTab: 'writing',
+          testId: paper.writingId,
+        })
+      );
+      return {
+        id: `exam-hsg24-${pad}`,
+        examId: 'hsg',
+        branch: 'thpt',
+        tier: 'dhbb',
+        tierLabel: 'THPT · DHBB',
+        title: `DHBB 2024 · ${paper.school}`,
+        subtitle: listeningId
+          ? 'Full DHBB paper with stitched Listening audio, Lexico-Grammar, Reading, and Writing.'
+          : 'Lexico-Grammar, Reading, and Writing',
+        sourceLabel: 'DHBB 2024',
+        tags: ['thpt', 'regional', 'dhbb', 'hsg'],
+        isFullLength: Boolean(listeningId),
+        parts,
+      };
+    });
+}
+
+function buildDhbbMoreCatalogExams(): UnnumberedCatalogExam[] {
+  return [...addedHsgPapers.papers, ...dhbbMorePapers.papers].map((paper) => {
+    const pad = String(paper.paperNum).padStart(2, '0');
+    const yr = paper.year || 2024;
+    const parts: CatalogExamPart[] = [];
+    if (paper.listeningId) {
+      parts.push(
+        makePart({
+          id: `ex-dhbb-${pad}-l`,
+          code: 'L',
+          label: 'Part A · Listening (4 Parts · Full Audio)',
+          shortLabel: 'Listening',
+          sectionKey: 'listening',
+          workspaceTab: 'listening',
+          testId: paper.listeningId,
+        })
+      );
+    }
+    parts.push(
+      makePart({
+        id: `ex-dhbb-${pad}-lg`,
+        code: 'LG',
+        label: 'Part B · Lexico-Grammar',
+        shortLabel: 'Lexico',
+        sectionKey: 'lexico',
+        workspaceTab: 'reading',
+        testId: paper.lexicoId,
+      }),
+      makePart({
+        id: `ex-dhbb-${pad}-r`,
+        code: 'R',
+        label: 'Part C · Reading',
+        shortLabel: 'Reading',
+        sectionKey: 'reading',
+        workspaceTab: 'reading',
+        testId: paper.readingId,
+      }),
+      makePart({
+        id: `ex-dhbb-${pad}-w`,
+        code: 'W',
+        label: 'Part D · Writing',
+        shortLabel: 'Writing',
+        sectionKey: 'writing',
+        workspaceTab: 'writing',
+        testId: paper.writingId,
+      })
+    );
+    return {
+      id: `exam-dhbb-${yr}-${pad}`,
+      examId: 'hsg',
+      branch: 'thpt',
+      tier: 'dhbb',
+      tierLabel: 'THPT · DHBB',
+      title: `DHBB ${yr} · ${paper.school}`,
+      subtitle: paper.listeningId
+        ? 'Full DHBB paper with stitched Listening audio, Lexico-Grammar, Reading, and Writing.'
+        : 'DHBB paper covering Lexico-Grammar, Reading, and Writing.',
+      sourceLabel: `DHBB ${yr}`,
+      tags: ['thpt', 'regional', 'dhbb', 'hsg', String(yr)],
+      isFullLength: Boolean(paper.listeningId),
+      parts,
+    };
+  });
+}
+
+function buildDtqgCatalogExams(): UnnumberedCatalogExam[] {
+  return dtqgPapers.papers.map((paper) => {
+    const pad = String(paper.paperNum).padStart(2, '0');
+    const yr = paper.year || 2026;
+    const parts: CatalogExamPart[] = [];
+    if (paper.listeningId) {
+      parts.push(
+        makePart({
+          id: `ex-dtqg-${pad}-l`,
+          code: 'L',
+          label: 'Section I · Listening (Full Audio)',
+          shortLabel: 'Listening',
+          sectionKey: 'listening',
+          workspaceTab: 'listening',
+          testId: paper.listeningId,
+        })
+      );
+    }
+    parts.push(
+      makePart({
+        id: `ex-dtqg-${pad}-lg`,
+        code: 'LG',
+        label: 'Section II · Lexico-Grammar & Language in Use',
+        shortLabel: 'Lexico',
+        sectionKey: 'lexico',
+        workspaceTab: 'reading',
+        testId: paper.lexicoId,
+      }),
+      makePart({
+        id: `ex-dtqg-${pad}-r`,
+        code: 'R',
+        label: 'Section III · Reading',
+        shortLabel: 'Reading',
+        sectionKey: 'reading',
+        workspaceTab: 'reading',
+        testId: paper.readingId,
+      }),
+      makePart({
+        id: `ex-dtqg-${pad}-w`,
+        code: 'W',
+        label: 'Section IV · Writing',
+        shortLabel: 'Writing',
+        sectionKey: 'writing',
+        workspaceTab: 'writing',
+        testId: paper.writingId,
+      })
+    );
+    return {
+      id: `exam-dtqg-${yr}-${pad}`,
+      examId: 'hsg',
+      branch: 'thpt',
+      tier: 'dtqg',
+      tierLabel: 'THPT · ĐTQG',
+      title: `Lập ĐTQG ${yr} · ${paper.school}`,
+      subtitle: paper.listeningId
+        ? 'National Team Selection paper with full Listening audio, Language in Use, Reading, and Writing.'
+        : 'National Team Selection written paper covering Language in Use, Reading, and Writing.',
+      sourceLabel: `Lập ĐTQG ${yr}`,
+      tags: ['thpt', 'dtqg', 'đtqg', 'team-selection', 'hsg', 'nec', String(yr)],
+      isFullLength: Boolean(paper.listeningId),
+      parts,
+    };
+  });
+}
+
+function buildCambridgeSpeakingWritingCatalogExams(): UnnumberedCatalogExam[] {
+  const pairs = cambridgeSpeakingWriting.pairs.filter(pair =>
+    !camTests.some(p => p.book === pair.book && p.test === pair.test));
+  const books = new Set(pairs.map((pair) => pair.book));
+
+  return [...books].map((book) => ({
+    id: `exam-cam${book}-ws`,
+    examId: 'ielts',
+    title: `Cambridge IELTS ${book} — Writing & Speaking`,
+    subtitle: 'Writing Task 2 and Speaking for Tests 1 and 2',
+    sourceLabel: `Cambridge IELTS ${book}`,
+    isFullLength: false,
+    parts: pairs.filter((pair) => pair.book === book).flatMap((pair) => [
+      makePart({
+        id: `ex-cam${book}-t${pair.test}-w2`,
+        code: 'W',
+        label: `Test ${pair.test} Writing Task 2`,
+        shortLabel: `Test ${pair.test} Writing`,
+        sectionKey: 'writing',
+        workspaceTab: 'writing',
+        testId: pair.writingId,
+        weightTask: 'task2',
+      }),
+      makePart({
+        id: `ex-cam${book}-t${pair.test}-s`,
+        code: 'S',
+        label: `Test ${pair.test} Speaking`,
+        shortLabel: `Test ${pair.test} Speaking`,
+        sectionKey: 'speaking',
+        workspaceTab: 'speaking',
+        testId: pair.speakingId,
+      }),
+    ]),
+  }));
+}
+
+function buildTranscribedHsgqgCatalogExams(tierFilter?: string): UnnumberedCatalogExam[] {
+  const SUPERSEDED_TRANSCRIBED_IDS = new Set([
+    'hsgqg-2017-18',
+    'hsgqg-2024-25',
+    'selection-2025-26-an-giang',
+  ]);
+  return transcribed
+    .filter(({ paper }) => !SUPERSEDED_TRANSCRIBED_IDS.has(paper.paperId) && (!tierFilter || paper.tier === tierFilter))
+    .map(({ paper }) => {
+      const parts: CatalogExamPart[] = [];
+      if (paper.listeningId) {
+        parts.push(
+          makePart({
+            id: `${paper.paperId}-part-l`,
+            code: 'L',
+            label: 'Section I · Listening (Full Audio)',
+            shortLabel: 'Listening',
+            sectionKey: 'listening',
+            workspaceTab: 'listening',
+            testId: paper.listeningId,
+          })
+        );
+      }
+      if (paper.lexicoId) {
+        parts.push(
+          makePart({
+            id: `${paper.paperId}-part-lg`,
+            code: 'LG',
+            label: 'Section II · Lexico-Grammar',
+            shortLabel: 'Lexico',
+            sectionKey: 'lexico',
+            workspaceTab: 'reading',
+            testId: paper.lexicoId,
+          })
+        );
+      }
+      if (paper.readingId) {
+        parts.push(
+          makePart({
+            id: `${paper.paperId}-part-r`,
+            code: 'R',
+            label: 'Section III · Reading',
+            shortLabel: 'Reading',
+            sectionKey: 'reading',
+            workspaceTab: 'reading',
+            testId: paper.readingId,
+          })
+        );
+      }
+      if (paper.writingId) {
+        parts.push(
+          makePart({
+            id: `${paper.paperId}-part-w`,
+            code: 'W',
+            label: 'Section IV · Writing',
+            shortLabel: 'Writing',
+            sectionKey: 'writing',
+            workspaceTab: 'writing',
+            testId: paper.writingId,
+          })
+        );
+      }
+      if (SPEAKING_TESTS.some((s) => s.id === `${paper.paperId}-s`)) {
+        parts.push(
+          makePart({
+            id: `${paper.paperId}-part-s`,
+            code: 'S',
+            label: 'Day 2 · Speaking topic draw',
+            shortLabel: 'Speaking',
+            sectionKey: 'speaking',
+            workspaceTab: 'speaking',
+            testId: `${paper.paperId}-s`,
+          })
+        );
+      }
+      return {
+        id: `exam-${paper.paperId}`,
+        examId: 'hsg',
+        branch: 'thpt',
+        tier: paper.tier,
+        tierLabel: paper.tierLabel,
+        title: paper.title,
+        subtitle: paper.listeningId
+          ? `Full paper with Listening audio and transcribed sections from ${paper.title}.`
+          : `Transcribed sections from ${paper.title}.`,
+        sourceLabel: paper.tier === 'nec' ? `HSGQG ${paper.yearLabel}` : paper.yearLabel,
+        tags: ['thpt', paper.tier, 'hsg', paper.yearLabel],
+        isFullLength: Boolean(paper.listeningId),
+        parts,
+      };
+    });
+}
+
 export function getCatalogExams(testBank: CustomTestRecord[]): CatalogExam[] {
-  const exams: CatalogExam[] = [...BUILTIN_CATALOG_EXAMS];
+  const exams: CatalogExam[] = BUILTIN_CATALOG_EXAMS.map((exam) => ({ ...exam, number: Number(exam.number) }));
   const publishedWriting = testBank.filter((t) => t.published && t.skill === 'writing');
   if (publishedWriting.length > 0) {
     exams.push({
@@ -625,7 +877,7 @@ export function getCatalogExams(testBank: CustomTestRecord[]): CatalogExam[] {
         shortLabel: `Task ${idx + 1}`,
         sectionKey: 'writing',
         workspaceTab: 'writing',
-        testId: `custom-${ct.id}`,
+        testId: ct.id,
         topicTitle: ct.title,
         durationSec: 2400,
         color: PART_CODE_META.W.color,
@@ -707,9 +959,26 @@ export function filterCatalogExams(
   completions: ExamCompletionInfo[],
   filter: CatalogFilterState
 ): ExamCompletionInfo[] {
+  const query = filter.searchQuery?.trim().toLowerCase();
   return completions.filter((item) => {
     if (filter.examId !== 'all' && item.exam.examId !== filter.examId) {
       return false;
+    }
+    if (filter.examId === 'hsg') {
+      if (filter.branch && filter.branch !== 'all' && item.exam.branch !== filter.branch) {
+        return false;
+      }
+      if (filter.tier && filter.tier !== 'all' && item.exam.tier !== filter.tier) {
+        return false;
+      }
+    }
+    if (query) {
+      const { title, subtitle, sourceLabel, source, examId, branch, tier, tierLabel, tags, parts } = item.exam;
+      const fields = [
+        title, subtitle, sourceLabel, source, examId, branch, tier, tierLabel, ...(tags ?? []),
+        ...parts.flatMap((part) => [part.topicTitle, part.label, part.shortLabel]),
+      ];
+      if (!fields.some((field) => field?.toLowerCase().includes(query))) return false;
     }
     if (filter.status !== 'all' && item.status !== filter.status) {
       return false;
@@ -775,14 +1044,14 @@ export function clearFullExamSitting(uid: string, examId: string): void {
   }
 }
 
-export function computeFullExamComposite(
-  exam: CatalogExam,
-  sitting: FullExamSitting,
+export function computeCompositeScoreSummary(
+  exam: Pick<CatalogExam, 'examId' | 'parts'>,
+  sitting: FullExamSitting | null | undefined,
   attempts: AttemptRecord[]
 ): CompositeScoreSummary {
   const cfg = EXAM_CONFIGS[exam.examId];
   const partRows = exam.parts.map((part) => {
-    const direct = sitting.results[part.id] || null;
+    const direct = sitting?.results[part.id] ?? null;
     if (direct) {
       return {
         part,
@@ -790,8 +1059,7 @@ export function computeFullExamComposite(
         nativeLabel: direct.headline || direct.scoreText,
       };
     }
-    // Fallback to latest saved attempt if part was finished in this sitting or earlier
-    const fallback = attempts.find((a) => a.testId === part.testId) || null;
+    const fallback = sitting ? null : attempts.find((a) => a.testId === part.testId);
     if (fallback) {
       const cls = classifyAttempt(fallback);
       return {
@@ -900,7 +1168,7 @@ export function computeFullExamComposite(
     };
   }
 
-  if (exam.examId === 'nec' || exam.examId === 'hsg') {
+  if (exam.examId === 'hsg') {
     // Weighted sum across sections on the 20.0 scale
     let earned = 0;
     let maxPossible = 0;
@@ -921,6 +1189,34 @@ export function computeFullExamComposite(
       subline:
         doneRows.length === exam.parts.length
           ? `Full 20.0-point score across all ${exam.parts.length} sections.`
+          : `Earned across ${doneRows.length} of ${exam.parts.length} sections.`,
+      completedCount: doneRows.length,
+      totalParts: exam.parts.length,
+      totalDurationSec,
+      partRows,
+    };
+  }
+
+  if (exam.examId === 'chuyen_anh') {
+    let earned = 0;
+    let maxPossible = 0;
+    for (const sec of cfg.sections) {
+      const secRows = doneRows.filter((r) => r.part.sectionKey === sec.key);
+      if (secRows.length > 0) {
+        const avgRatio =
+          secRows.reduce((s, r) => s + Math.max(0, Math.min(1, r.result?.ratio ?? 0)), 0) /
+          secRows.length;
+        earned += avgRatio * sec.maxScore;
+        maxPossible += sec.maxScore;
+      }
+    }
+    const scaled10 = maxPossible > 0 ? roundTenth((earned / maxPossible) * 10) : 0;
+    return {
+      headline: `${roundTenth(earned).toFixed(1)} / ${roundTenth(maxPossible).toFixed(1)} pts`,
+      scaleLabel: `${cfg.short} Composite (10.0 Scale · Pace ${scaled10.toFixed(1)}/10.0)`,
+      subline:
+        doneRows.length === exam.parts.length
+          ? `Full 10.0-point score across all ${exam.parts.length} sections.`
           : `Earned across ${doneRows.length} of ${exam.parts.length} sections.`,
       completedCount: doneRows.length,
       totalParts: exam.parts.length,
@@ -956,3 +1252,5 @@ export function computeFullExamComposite(
     partRows,
   };
 }
+
+export const computeFullExamComposite = computeCompositeScoreSummary;

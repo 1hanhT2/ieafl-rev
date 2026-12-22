@@ -1,0 +1,151 @@
+<div id="osClientWrap">
+
+    <!-- ==================================================== -->
+    <!-- SCREEN 01–04: LOGIN SCREEN                           -->
+    <!-- ==================================================== -->
+    <section id="screenLogin" class="login-bg w-full h-full flex flex-col justify-between px-4 py-6">
+        <div class="flex-1 flex flex-col items-center justify-center w-full max-w-4xl mx-auto">
+            <!-- National Emblem of Vietnam (Quốc huy Việt Nam) -->
+            <div class="mb-3">
+                <img src="/assets/vn-emblem.webp" width="110" height="111" alt="Quốc huy Việt Nam" decoding="async" fetchpriority="high" style="display:block; width:110px; height:111px;">
+            </div>
+
+            <!-- MOET Header Lines (Light/Regular 18.5px, line-height 1.45) -->
+            <div class="text-center mb-5 text-white uppercase font-light" style="font-size:18.5px; line-height:1.45;">
+                <div>BỘ GIÁO DỤC VÀ ĐÀO TẠO</div>
+                <div id="loginExamTitle">THI THỬ KỲ THI CHỌN HỌC SINH GIỎI QUỐC GIA NĂM 2026-2027</div>
+                <div>PHẦN THI NÓI CÁC MÔN NGOẠI NGỮ</div>
+            </div>
+
+            <!-- Dark Navy Login Box -->
+            <form id="loginForm" class="login-box w-full max-w-[448px] px-7 pt-6 pb-6" novalidate>
+                <!-- Row 1: Username -->
+                <div class="flex items-center gap-3 mb-3">
+                    <label for="loginUsername" class="text-white uppercase shrink-0" style="width:112px; font-size:12.5px; font-weight:600;">TÊN TRUY CẬP</label>
+                    <input id="loginUsername" type="text" autocomplete="off" class="wf-input flex-1">
+                </div>
+
+                <!-- Row 2: Password -->
+                <div class="flex items-center gap-3 mb-3">
+                    <label for="loginPassword" class="text-white uppercase shrink-0" style="width:112px; font-size:12.5px; font-weight:600;">MẬT KHẨU</label>
+                    <input id="loginPassword" readonly aria-label="Mật khẩu mô phỏng" type="password" autocomplete="off" class="wf-input flex-1">
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex items-center justify-center gap-2.5 mt-7">
+                    <button type="submit" id="btnLogin" class="wf-btn wf-btn-default" style="min-width:102px;">ĐĂNG NHẬP</button>
+                    <button type="button" id="btnExit" class="wf-btn" style="min-width:96px;">THOÁT</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <footer class="w-full text-center pt-3" style="font-size:11px; color:rgba(255,255,255,0.88); line-height:1.6;">
+            <div>Đơn vị sản xuất: IEAFL</div>
+        </footer>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- SCREENS 05–14: POST-LOGIN SHELL                      -->
+    <!-- ==================================================== -->
+    <section id="screenExamShell" class="hidden flex-col w-full h-full">
+
+        <!-- PERSISTENT CANDIDATE HEADER -->
+        <header class="w-full flex flex-col shrink-0">
+            <div class="hdr-top relative flex items-center justify-center" style="height:50px;">
+                <h1 style="color:#f2f6fb; font-size:19px; font-weight:400; letter-spacing:0.02em; text-transform:uppercase;">THÔNG TIN THÍ SINH</h1>
+                <button type="button" id="btnHeaderLogout" class="wf-btn hidden" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); min-width:88px; height:28px; font-size:11px;">ĐĂNG XUẤT</button>
+            </div>
+
+            <!-- WinForms TableLayoutPanel 3×2 fixed 31px rows -->
+            <div class="hdr-table-row grid grid-cols-2 items-center px-10 sm:px-14">
+                <div><span class="uppercase">HỌ TÊN:</span> <span id="hdrName">—</span></div>
+                <div><span class="uppercase">MÃ ĐỀ:</span> <span id="hdrPromptCode"></span></div>
+            </div>
+            <div class="hdr-table-row grid grid-cols-2 items-center px-10 sm:px-14">
+                <div><span class="uppercase">NGÀY SINH:</span> <span id="hdrDob">—</span></div>
+                <div><span class="uppercase">TÊN ĐĂNG NHẬP:</span> <span id="hdrUsername">—</span></div>
+            </div>
+            <div class="hdr-table-row grid grid-cols-2 items-center px-10 sm:px-14">
+                <div><span class="uppercase">SỐ BÁO DANH:</span> <span id="hdrSbd">—</span></div>
+                <div><span class="uppercase">ĐƠN VỊ:</span> <span id="hdrUnit">—</span></div>
+            </div>
+
+            <!-- Amber Notice Strip -->
+            <div class="hdr-notice flex items-center justify-center text-center px-3" style="height:36px;">
+                <span id="hdrNoticeText" class="uppercase" style="font-size:12.5px;">TIẾNG ANH | THỜI GIAN: CHUẨN BỊ 5 PHÚT, GHI ÂM BÀI THI 5 PHÚT</span>
+            </div>
+        </header>
+
+        <!-- BOTTOM DYNAMIC PANEL -->
+        <div class="flex-1 w-full relative overflow-hidden">
+
+            <!-- SCREENS 05 & 06: MIC CHECK -->
+            <div id="panelMicCheck" class="hidden w-full h-full flex-col">
+                <div class="relative flex items-center justify-center px-4" style="background:#ff9900; height:52px;">
+                    <h2 style="color:#0e0b05; font-size:22px; font-weight:400; text-transform:uppercase;">KIỂM TRA MICROPHONE TRƯỚC KHI THI</h2>
+                    <button type="button" id="btnMicComplete" class="wf-btn hidden" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); min-width:96px; height:32px;">HOÀN THÀNH</button>
+                </div>
+                <div id="micError" role="alert" class="hidden" style="background:#ff9900"></div>
+                <div class="flex-1 flex items-center px-4 gap-2.5" style="background:#cf7400;">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="btnMicTest" class="wf-btn" style="min-width:92px; height:31px;">THU ÂM THỬ</button>
+                        <button type="button" id="btnMicReplay" class="wf-btn hidden" style="min-width:82px; height:31px;">NGHE LẠI</button>
+                        <span id="micTimer" class="hidden" style="font-size:13.5px; font-weight:700; color:#000000; padding:0 6px; font-variant-numeric:tabular-nums;">00:00:9</span>
+                    </div>
+                    <div id="micWaveformWrap" class="hidden flex-1" style="height:78%; border:1px solid #965400; background:#cf7400;">
+                        <canvas id="micWaveformCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREENS 07 & 08: PROMPT DRAW -->
+            <div id="panelPromptDraw" class="hidden w-full h-full flex-col">
+                <div class="flex items-center justify-center" style="background:#5b230b; height:42px;">
+                    <h2 class="text-white uppercase" style="font-size:19px; font-weight:400;">ĐỀ SỐ</h2>
+                </div>
+                <div class="flex-1 flex flex-col items-center justify-center gap-3.5 px-4" style="background:#722f10;">
+                    <div id="drawnPromptNum" class="text-white tabular-nums leading-none" style="font-size:40px; font-weight:400;">0</div>
+                    <button type="button" id="btnDrawPrompt" class="wf-btn" style="min-width:142px; height:32px;">BỐC THĂM ĐỀ THI</button>
+                    <button type="button" id="btnEnterExam" class="wf-btn hidden" style="min-width:142px; height:32px;">VÀO THI</button>
+                    <div id="autoEnterText" class="hidden text-white uppercase" style="font-size:15px;">
+                        HỆ THỐNG SẼ TỰ ĐỘNG VÀO THI SAU: <span id="autoEnterSec">55</span>s.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREENS 09–12: PREP & RECORDING -->
+            <div id="panelExamPhase" class="hidden w-full h-full flex-col justify-between py-6 px-6" style="background:#5f35b3;">
+                <div class="flex flex-wrap items-center gap-6 sm:gap-10 mt-1">
+                    <span id="phaseTimerLabel" class="text-white uppercase" style="font-size:21px; font-weight:400;">THỜI GIAN CHUẨN BỊ:</span>
+                    <div class="flex items-center" style="gap:2px;">
+                        <span id="timerHH" class="timer-digit-box">00</span>
+                        <span id="timerMM" class="timer-digit-box">02</span>
+                        <span id="timerSS" class="timer-digit-box">00</span>
+                    </div>
+                </div>
+                <div class="flex-1 flex items-center justify-center">
+                    <h2 id="phaseStatusText" class="text-white uppercase text-center" style="font-size:26px; font-weight:400;">CHUẨN BỊ THU ÂM</h2>
+                    <div id="topic" lang="en" class="text-white"></div>
+                </div>
+                <button type="button" class="wf-btn" id="phaseAction"></button>
+            </div>
+
+            <!-- SCREEN 13: POST-EXAM REVIEW / UPLOAD / CD BURN -->
+            <div id="panelPostExam" class="hidden w-full h-full flex-col justify-between py-4 px-3" style="background:#5f35b3;">
+                <div class="relative flex items-center justify-center" style="min-height:38px;">
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center" style="gap:2px;">
+                            <span class="timer-digit-box">00</span>
+                            <span class="timer-digit-box">00</span>
+                            <span class="timer-digit-box">00</span>
+                        </div>
+                        <button type="button" id="btnExamReplay" class="wf-btn hidden" style="min-width:80px; height:30px;">NGHE LẠI</button>
+                        <button type="button" id="btnExamStopReplay" class="wf-btn hidden" style="min-width:86px; height:30px;">DỪNG NGHE</button>
+                    </div>
+                    <button type="button" id="btnSubmitExam" class="wf-btn hidden" style="position:absolute; right:2px; top:50%; transform:translateY(-50%); min-width:86px; height:31px;">NỘP BÀI</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
