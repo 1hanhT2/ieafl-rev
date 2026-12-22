@@ -563,21 +563,19 @@ export function createSpeakingStageEngine() {
         cleanupAudioGraph();
 
         stopPromise = new Promise<Blob | null>((resolve) => {
-          if (recorder.state === 'inactive') {
+          const resolveBlob = () => {
+            const firstType = chunks[0] instanceof Blob ? chunks[0].type : '';
             const blob =
               chunks.length > 0
-                ? new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
-                : null;
-            resolve(blob && blob.size > 0 ? blob : null);
-            return;
-          }
-          recorder.onstop = () => {
-            const blob =
-              chunks.length > 0
-                ? new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
+                ? new Blob(chunks, { type: recorder.mimeType || firstType || preferredMime || 'audio/webm' })
                 : null;
             resolve(blob && blob.size > 0 ? blob : null);
           };
+          if (recorder.state === 'inactive') {
+            resolveBlob();
+            return;
+          }
+          recorder.onstop = resolveBlob;
           recorder.onerror = () => resolve(null);
           try {
             recorder.stop();

@@ -1,8 +1,15 @@
-import type { BuiltInAvatarId, ExaminerCameraPreset } from './examiner3d';
+import type { ExaminerCameraPreset, ExaminerDemeanor } from './examiner3d';
 import type { LiveExamMode, LiveVoiceName } from './liveSpeaking';
 
 export const EXAMINER_SETTINGS_KEY = 'ieafl.examinerSettings';
 export const EXAMINER_SETTINGS_EVENT = 'ieafl:examiner-settings-changed';
+
+export type BuiltInAvatarId = 'examiner-a' | 'examiner-b';
+
+export const BUILTIN_AVATARS: Array<{ id: BuiltInAvatarId; name: string; subtitle: string; url: string }> = [
+  { id: 'examiner-a', name: 'Examiner Claire', subtitle: 'VRoid Studio VRM Avatar', url: '/models/examiner_a.vrm' },
+  { id: 'examiner-b', name: 'Examiner Kenji', subtitle: 'VRoid Studio VRM Avatar', url: '/models/examiner_b.vrm' },
+];
 
 export const EXAMINER_VOICES: Array<{ id: LiveVoiceName; label: string; note: string }> = [
   { id: 'Zephyr', label: 'Zephyr', note: 'Bright, warm IELTS interviewer' },
@@ -10,6 +17,12 @@ export const EXAMINER_VOICES: Array<{ id: LiveVoiceName; label: string; note: st
   { id: 'Charon', label: 'Charon', note: 'Deep, calm senior examiner' },
   { id: 'Puck', label: 'Puck', note: 'Upbeat, clear conversational tone' },
   { id: 'Fenrir', label: 'Fenrir', note: 'Steady, authoritative debate panel' },
+];
+
+export const EXAMINER_DEMEANORS: Array<{ id: ExaminerDemeanor; label: string; note: string }> = [
+  { id: 'warm', label: 'Warm & Encouraging', note: 'Friendly smiles, gentle nods, softer confusion threshold' },
+  { id: 'neutral', label: 'Authentic IELTS Neutral', note: 'Composed examiner demeanor, frequent clipboard notes, no extra anime sprites' },
+  { id: 'expressive', label: 'Expressive / Anime', note: 'Wider brow & surprise range with lightbulb & thinking cues' },
 ];
 
 export type SpeakingAudioMode = 'server' | 'ondemand';
@@ -24,6 +37,7 @@ export interface ExaminerSettings {
   autoAdvance: boolean;
   audioDeliveryMode: SpeakingAudioMode;
   liveReactionCues: boolean;
+  demeanor: ExaminerDemeanor;
   settingsVersion?: number;
 }
 
@@ -39,6 +53,7 @@ const DEFAULT_SETTINGS: ExaminerSettings = {
   autoAdvance: true,
   audioDeliveryMode: 'server',
   liveReactionCues: true,
+  demeanor: 'warm',
   settingsVersion: SETTINGS_VERSION,
 };
 
@@ -148,6 +163,10 @@ export function getExaminerSettings(): ExaminerSettings {
         : DEFAULT_SETTINGS.silenceDelaySec;
     const validAudioMode: SpeakingAudioMode =
       parsed.audioDeliveryMode === 'ondemand' ? 'ondemand' : 'server';
+    const validDemeanor: ExaminerDemeanor =
+      parsed.demeanor === 'neutral' || parsed.demeanor === 'expressive'
+        ? parsed.demeanor
+        : 'warm';
     return {
       avatarPreset: validPreset,
       customAvatarUrl: typeof parsed.customAvatarUrl === 'string' ? parsed.customAvatarUrl : '',
@@ -158,6 +177,7 @@ export function getExaminerSettings(): ExaminerSettings {
       autoAdvance: parsed.autoAdvance !== false,
       audioDeliveryMode: validAudioMode,
       liveReactionCues: parsed.liveReactionCues !== false,
+      demeanor: validDemeanor,
       settingsVersion: SETTINGS_VERSION,
     };
   } catch {
