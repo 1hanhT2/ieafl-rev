@@ -1354,12 +1354,12 @@ export function initStudyAgent(): void {
 
   function render(): void {
     root.innerHTML = `
-      <button type="button" id="ieafl-agent-fab" class="agent-fab t-small" aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="ieafl-agent-drawer" aria-label="${isOpen ? 'Close AIEFL' : 'Open AIEFL'}">
-        <span class="agent-fab-icon-wrap" aria-hidden="true">${agentPixelIcon(26)}</span>
-        <span class="agent-fab-label" aria-label="AIEFL">${aieflFabBitmapWordmark()}</span>
+      <button type="button" id="ieafl-agent-fab" class="agent-fab t-small" title="${isOpen ? 'Close AIEFL' : 'Ask AIEFL'}" aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="ieafl-agent-drawer" aria-label="${isOpen ? 'Close AIEFL' : 'Open AIEFL'}">
+        <span class="agent-fab-icon-wrap" aria-hidden="true">${agentPixelIcon(20)}</span>
+        <span class="agent-fab-label" aria-hidden="true">${aieflFabBitmapWordmark()}</span>
       </button>
 
-      <aside id="ieafl-agent-drawer" class="agent-drawer${isOpen ? ' is-open' : ''}" aria-label="IEAFL Gemini Study Agent" ${isOpen ? '' : 'hidden'}>
+      <aside id="ieafl-agent-drawer" class="agent-drawer${isOpen ? ' is-open' : ''}" aria-label="IEAFL Gemini Study Agent" ${isOpen ? '' : 'inert'}>
         <header class="agent-head">
           <div class="agent-head-brand">
             ${agentPixelIcon(28)}
@@ -1438,21 +1438,34 @@ export function initStudyAgent(): void {
       </aside>
     `;
 
-    // Wire drawer controls
-    document.getElementById('ieafl-agent-fab')?.addEventListener('click', () => {
-      isOpen = !isOpen;
+    const syncDrawerOpenState = (nextOpen: boolean): void => {
+      isOpen = nextOpen;
       if (!isOpen) stopWelcomeTimer();
-      render();
+      const drawer = document.getElementById('ieafl-agent-drawer');
+      const fab = document.getElementById('ieafl-agent-fab');
+      if (drawer && fab) {
+        drawer.classList.toggle('is-open', isOpen);
+        if (isOpen) drawer.removeAttribute('inert');
+        else drawer.setAttribute('inert', '');
+        fab.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        fab.setAttribute('title', isOpen ? 'Close AIEFL' : 'Ask AIEFL');
+        fab.setAttribute('aria-label', isOpen ? 'Close AIEFL' : 'Open AIEFL');
+      } else {
+        render();
+      }
       if (isOpen) {
         scrollToBottom();
         startWelcomeTyping();
       }
+    };
+
+    // Wire drawer controls
+    document.getElementById('ieafl-agent-fab')?.addEventListener('click', () => {
+      syncDrawerOpenState(!isOpen);
     });
 
     document.getElementById('agent-close-btn')?.addEventListener('click', () => {
-      isOpen = false;
-      stopWelcomeTimer();
-      render();
+      syncDrawerOpenState(false);
     });
 
     document.getElementById('agent-clear-sel')?.addEventListener('click', () => {
@@ -1599,7 +1612,14 @@ export function initStudyAgent(): void {
       hideContextMenu();
       hideSelectionPill();
       if (savedRange) {
-        applyRangeHighlight(savedRange, color);
+        const hlEvt = new CustomEvent<{ range: Range; color: HighlightColor }>('ieafl:hl-range', {
+          detail: { range: savedRange, color },
+          cancelable: true,
+        });
+        window.dispatchEvent(hlEvt);
+        if (!hlEvt.defaultPrevented) {
+          applyRangeHighlight(savedRange, color);
+        }
       } else if (savedMark) {
         savedMark.className = `ws-hl-${color}`;
       }

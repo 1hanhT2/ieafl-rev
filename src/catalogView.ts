@@ -1,4 +1,5 @@
 import { EXAM_CONFIGS, EXAM_ORDER, type ExamId } from './examScoring';
+import { getSectionItemCount } from './examTemplates';
 import {
   ALL_PART_CODES,
   PART_CODE_META,
@@ -8,10 +9,82 @@ import {
   type CatalogFilterState,
   type CompletionStatusFilter,
   type CompositeScoreSummary,
+  type ExamBranchFilter,
   type ExamCompletionInfo,
+  type ExamTierFilter,
   type FullExamSitting,
   type PartCode,
 } from './examCatalog';
+import {
+  LISTENING_TESTS,
+  READING_TESTS,
+  SPEAKING_TESTS,
+  WRITING_PROMPTS,
+  getDeferredPracticeCount,
+} from './workspaceData';
+
+function getPartItemCount(part: CatalogExamPart): { count: number; unit: 'Q' | 'task' | 'turn' } | null {
+  const deferredCount = getDeferredPracticeCount(part.testId);
+  if (deferredCount) return deferredCount.count > 0 ? deferredCount : null;
+  if (part.workspaceTab === 'reading') {
+    const test = READING_TESTS.find((t) => t.id === part.testId);
+    if (!test) return null;
+    if (Array.isArray(test.sections) && test.sections.length > 0) {
+      const total = test.sections.reduce((sum, section) => sum + getSectionItemCount(section), 0);
+      return total > 0 ? { count: total, unit: 'Q' } : null;
+    }
+    return test.questions.length > 0 ? { count: test.questions.length, unit: 'Q' } : null;
+  }
+  if (part.workspaceTab === 'listening') {
+    const test = LISTENING_TESTS.find((t) => t.id === part.testId);
+    if (!test) return null;
+    if (test.questions.length > 0) return { count: test.questions.length, unit: 'Q' };
+    const sectionCount = (test.sections ?? []).reduce(
+      (sum, section) => sum + section.questions.length,
+      0
+    );
+    return sectionCount > 0 ? { count: sectionCount, unit: 'Q' } : null;
+  }
+  if (part.workspaceTab === 'writing') {
+    const prompt = WRITING_PROMPTS.find((w) => w.id === part.testId);
+    if (!prompt) return { count: 1, unit: 'task' };
+    const sections = (prompt as { sections?: unknown[] }).sections;
+    if (Array.isArray(sections) && sections.length > 0) {
+      return { count: sections.length, unit: 'task' };
+    }
+    if (Array.isArray(prompt.transformItems) && prompt.transformItems.length > 0) {
+      return { count: prompt.transformItems.length, unit: 'Q' };
+    }
+    if (Array.isArray(prompt.tasks) && prompt.tasks.length > 0) {
+      return { count: prompt.tasks.length, unit: 'task' };
+    }
+    return { count: 1, unit: 'task' };
+  }
+  if (part.workspaceTab === 'speaking') {
+    const test = SPEAKING_TESTS.find((s) => s.id === part.testId);
+    if (!test) return null;
+    return test.turns.length > 0 ? { count: test.turns.length, unit: 'turn' } : null;
+  }
+  return null;
+}
+
+function getExamItemSummary(exam: CatalogExam): string {
+  let qs = 0;
+  let tasks = 0;
+  let turns = 0;
+  for (const part of exam.parts) {
+    const info = getPartItemCount(part);
+    if (!info) continue;
+    if (info.unit === 'Q') qs += info.count;
+    else if (info.unit === 'task') tasks += info.count;
+    else turns += info.count;
+  }
+  const bits: string[] = [];
+  if (qs > 0) bits.push(`${qs}Q`);
+  if (tasks > 0) bits.push(`${tasks} task${tasks === 1 ? '' : 's'}`);
+  if (turns > 0 && qs === 0) bits.push(`${turns} turns`);
+  return bits.join(' · ');
+}
 
 function esc(str: string): string {
   return String(str ?? '')
@@ -37,12 +110,103 @@ export function renderCatalogView(params: {
   filteredItems: ExamCompletionInfo[];
   filter: CatalogFilterState;
   activeSittings: Record<string, FullExamSitting | null>;
+  hideContinueBanner?: boolean;
+  filtersOpen?: boolean;
+  visibleLimit?: number;
+  animateCascade?: boolean;
 }): string {
   const { allItems, filteredItems, filter, activeSittings } = params;
+  const rawSearchQuery = filter.searchQuery ?? '';
+  const searchQuery = rawSearchQuery.trim();
+  const advancedFilterCount =
+    filter.sectionCodes.length + (filter.status !== 'all' ? 1 : 0) +
+    (filter.examId === 'hsg' && filter.tier && filter.tier !== 'all' ? 1 : 0);
+  const showRefineDrawer = Boolean(params.filtersOpen);
   const hasActiveFilters =
     filter.examId !== 'all' ||
-    filter.sectionCodes.length > 0 ||
-    filter.status !== 'all';
+    (filter.branch && filter.branch !== 'all') ||
+    (filter.tier && filter.tier !== 'all') ||
+    advancedFilterCount > 0 ||
+    searchQuery.length > 0;
+  const defaultLimit = hasActiveFilters ? filteredItems.length : 12;
+  const effectiveLimit = params.visibleLimit ?? defaultLimit;
+  const displayedItems = filteredItems.slice(0, effectiveLimit);
+  const remainingCount = Math.max(0, filteredItems.length - displayedItems.length);
+
+  // Count exams per exam family across the full library
+  const familyCounts: Record<'all' | ExamId, number> = {
+    all: allItems.length,
+    ielts: 0,
+    hsg: 0,
+    chuyen_anh: 0,
+    sat: 0,
+    olympic304: 0,
+  };
+  const hsgBranchCounts: Record<ExamBranchFilter, number> = {
+    all: 0,
+    thpt: 0,
+    thcs: 0,
+  };
+  const hsgTierCounts: Record<ExamTierFilter, number> = {
+    all: 0,
+    nec: 0,
+    dtqg: 0,
+    dhbb: 0,
+    tinh_tp: 0,
+    thcs_provincial: 0,
+    thcs_district: 0,
+  };
+  for (const item of allItems) {
+    familyCounts[item.exam.examId] = (familyCounts[item.exam.examId] || 0) + 1;
+    if (item.exam.examId === 'hsg') {
+      hsgBranchCounts.all += 1;
+      if (item.exam.branch === 'thpt') hsgBranchCounts.thpt += 1;
+      else if (item.exam.branch === 'thcs') hsgBranchCounts.thcs += 1;
+      if (item.exam.tier) {
+        hsgTierCounts[item.exam.tier] = (hsgTierCounts[item.exam.tier] || 0) + 1;
+      }
+    }
+  }
+  const activeBranch: ExamBranchFilter = filter.branch ?? 'all';
+  const activeTier: ExamTierFilter = filter.tier ?? 'all';
+  const branchOptions: Array<{ value: ExamBranchFilter; label: string; count: number }> = [
+    { value: 'all', label: 'All HSG', count: hsgBranchCounts.all },
+    { value: 'thpt', label: 'HSG THPT (High School)', count: hsgBranchCounts.thpt },
+    { value: 'thcs', label: 'HSG THCS (Middle School)', count: hsgBranchCounts.thcs },
+  ];
+  const tierOptions: Array<{ value: ExamTierFilter; label: string; count: number }> =
+    filter.examId !== 'hsg'
+      ? []
+      : activeBranch === 'thcs'
+        ? [
+            { value: 'all', label: 'All THCS', count: hsgBranchCounts.thcs },
+            { value: 'thcs_provincial', label: 'Provincial · Tỉnh/TP', count: hsgTierCounts.thcs_provincial },
+            { value: 'thcs_district', label: 'District · Quận/Huyện', count: hsgTierCounts.thcs_district },
+          ]
+        : [
+            { value: 'all', label: activeBranch === 'thpt' ? 'All THPT' : 'All Tiers', count: activeBranch === 'thpt' ? hsgBranchCounts.thpt : hsgBranchCounts.all },
+            { value: 'nec', label: 'NEC (National)', count: hsgTierCounts.nec },
+            { value: 'dtqg', label: 'ĐTQG (Team Selection)', count: hsgTierCounts.dtqg },
+            { value: 'dhbb', label: 'DHBB (Regional)', count: hsgTierCounts.dhbb },
+            { value: 'tinh_tp', label: 'Tỉnh / TP', count: hsgTierCounts.tinh_tp },
+          ];
+
+  // Find most recent resumable sitting (in-progress with at least 1 recorded result and remaining parts)
+  let continueCandidate: { item: ExamCompletionInfo; sitting: FullExamSitting; done: number } | null = null;
+  for (const item of allItems) {
+    const sitting = activeSittings[item.exam.id];
+    if (!sitting) continue;
+    const done = Object.keys(sitting.results).length;
+    if (done > 0 && done < item.totalParts) {
+      if (
+        !continueCandidate ||
+        (sitting.updatedAtMs || sitting.startedAtMs) >
+          (continueCandidate.sitting.updatedAtMs || continueCandidate.sitting.startedAtMs)
+      ) {
+        continueCandidate = { item, sitting, done };
+      }
+    }
+  }
 
   const statusOptions: Array<{ value: CompletionStatusFilter; label: string }> = [
     { value: 'all', label: 'All' },
@@ -52,105 +216,336 @@ export function renderCatalogView(params: {
   ];
 
   const examOptions: Array<{ value: 'all' | ExamId; label: string }> = [
-    { value: 'all', label: 'All exams' },
+    { value: 'all', label: 'All' },
     ...EXAM_ORDER.map((id) => ({ value: id, label: EXAM_CONFIGS[id].short })),
   ];
 
+  const isBrandNewLearner = !continueCandidate && allItems.every((it) => it.completedCount === 0);
+  const starterPool = filter.examId === 'all' ? allItems : filteredItems;
+  const starterItem = isBrandNewLearner
+    ? starterPool.find((it) => it.exam.examId === 'ielts' && it.totalParts >= 2 && it.totalDurationSec <= 4800) ||
+      starterPool[0] ||
+      null
+    : null;
+
   return `
     <div class="ws-cat-wrap">
-      <div class="ws-cat-filterbar" role="region" aria-label="Exam catalog filters">
-        <div class="ws-cat-filter-lead">
-          <span class="ws-cat-filter-title t-small fw-600">Filter</span>
-          <span class="ws-cat-filter-count t-micro tnum">${filteredItems.length} of ${allItems.length} exams</span>
-        </div>
-
-        <div class="ws-cat-filter-controls">
-          <div class="ws-cat-filter-group">
-            <label class="ws-cat-filter-label t-micro" for="ws-cat-exam-select">Exam</label>
-            <select id="ws-cat-exam-select" class="ieafl-select ws-cat-select t-small" aria-label="Filter by exam family">
-              ${examOptions
-                .map(
-                  (opt) =>
-                    `<option value="${esc(opt.value)}" ${filter.examId === opt.value ? 'selected' : ''}>${esc(opt.label)}</option>`
-                )
-                .join('')}
-            </select>
-          </div>
-
-          <div class="ws-cat-filter-group" role="group" aria-label="Filter by included sections">
-            <span class="ws-cat-filter-label t-micro">Sections</span>
-            <div class="ws-cat-seg">
-              ${ALL_PART_CODES.map((code) => {
-                const active = filter.sectionCodes.includes(code);
-                const meta = PART_CODE_META[code];
-                return `
+      ${
+        continueCandidate && !params.hideContinueBanner
+          ? `
+            <div class="ws-cat-continue ws-cat-continue-slim" role="region" aria-label="Resume exam in progress">
+              <div class="ws-cat-continue-info">
+                <span class="ws-cat-continue-kicker">Continue Practice</span>
+                <span class="ws-cat-continue-title t-small fw-600">${esc(continueCandidate.item.exam.title)}</span>
+              </div>
+              <div class="ws-cat-continue-actions">
+                <button
+                  type="button"
+                  class="btn-primary btn-sm t-micro"
+                  data-cat-resume-sitting="${esc(continueCandidate.item.exam.id)}"
+                >
+                  <span>Resume Next Part</span>
+                </button>
+                <button
+                  type="button"
+                  class="ws-cat-reset-btn t-micro fw-600"
+                  data-cat-dismiss-sitting="${esc(continueCandidate.item.exam.id)}"
+                  aria-label="Dismiss saved sitting banner"
+                >Dismiss</button>
+              </div>
+            </div>
+          `
+          : !continueCandidate && starterItem && !hasActiveFilters
+            ? `
+              <div class="ws-cat-continue ws-cat-continue-slim" role="region" aria-label="Recommended first practice">
+                <div class="ws-cat-continue-info">
+                  <span class="ws-cat-continue-title t-small fw-600">${esc(starterItem.exam.title)}</span>
+                </div>
+                <div class="ws-cat-continue-actions">
                   <button
                     type="button"
-                    class="ws-cat-seg-btn t-micro fw-600 ${active ? 'is-active' : ''}"
-                    data-cat-section="${code}"
-                    aria-pressed="${active ? 'true' : 'false'}"
-                    title="${esc(meta.label)}"
-                  >${esc(code)}</button>
-                `;
-              }).join('')}
-            </div>
-          </div>
+                    class="btn-primary btn-sm t-small"
+                    data-cat-open-exam="${esc(starterItem.exam.id)}"
+                  >
+                    <span>Open Starter Exam →</span>
+                  </button>
+                </div>
+              </div>
+            `
+            : ''
+      }
 
-          <div class="ws-cat-filter-group" role="group" aria-label="Filter by completion status">
-            <span class="ws-cat-filter-label t-micro">Status</span>
-            <div class="ws-cat-seg">
-              ${statusOptions
-                .map((st) => {
-                  const active = filter.status === st.value;
-                  return `
-                    <button
-                      type="button"
-                      class="ws-cat-seg-btn t-micro fw-600 ${active ? 'is-active' : ''}"
-                      data-cat-status="${st.value}"
-                      aria-pressed="${active ? 'true' : 'false'}"
-                    >${esc(st.label)}</button>
-                  `;
-                })
-                .join('')}
-            </div>
-          </div>
-
+      <div class="ws-overview-controls ws-cat-controls" role="region" aria-label="Search and filter by exam family">
+        <div class="ws-cat-search-wrap">
+          <input
+            type="search"
+            class="ws-cat-search"
+            data-cat-search
+            value="${esc(filter.searchQuery ?? '')}"
+            placeholder="Search exams, schools, topics..."
+            aria-label="Search exams"
+            autocomplete="off"
+          />
           ${
-            hasActiveFilters
-              ? `<button type="button" class="ws-cat-reset-btn t-micro fw-600" id="ws-cat-reset-btn">Reset</button>`
+            rawSearchQuery
+              ? `<button type="button" class="ws-cat-search-clear" data-cat-search-clear aria-label="Clear search">×</button>`
               : ''
           }
+        </div>
+        <div class="ws-cat-pills" role="group" aria-label="Exam family">
+          ${examOptions
+            .map((opt) => {
+              const active = filter.examId === opt.value;
+              const count = familyCounts[opt.value] ?? 0;
+              return `
+                <button
+                  type="button"
+                  class="ws-cat-pill ${active ? 'is-active' : ''}"
+                  data-cat-exam="${esc(opt.value)}"
+                  aria-pressed="${active ? 'true' : 'false'}"
+                >
+                  <span>${esc(opt.label)}</span>
+                  <span class="ws-cat-pill-count tnum">${count}</span>
+                </button>
+              `;
+            })
+            .join('')}
+          <button
+            type="button"
+            class="ws-cat-filters-btn ${showRefineDrawer ? 'is-active' : ''}"
+            data-cat-filters-toggle
+            aria-expanded="${showRefineDrawer ? 'true' : 'false'}"
+          >
+            <span>Filters${advancedFilterCount > 0 ? ` (${advancedFilterCount})` : ''}</span>
+            <span aria-hidden="true">${showRefineDrawer ? '▴' : '▾'}</span>
+          </button>
         </div>
       </div>
 
       ${
-        filteredItems.length === 0
+        filter.examId === 'hsg'
           ? `
-            <div class="ws-cat-empty">
-              <p class="t-lead fw-600">No exams match these filters.</p>
-              <p class="t-small" style="margin-top:6px;opacity:0.78;">Try clearing a section toggle or switching the completion status back to All.</p>
-              <button type="button" class="btn-primary btn-sm t-small" id="ws-cat-empty-reset" style="margin-top:16px;">
-                <span>Clear all filters</span>
-              </button>
+            <div class="ws-cat-tier-bar ws-cat-branch-stack" role="region" aria-label="HSG branch and tier filters">
+              <div class="ws-cat-tier-row" role="group" aria-label="HSG level branch">
+                <span class="ws-cat-filter-label t-micro">Branch</span>
+                <div class="ws-cat-tier-pills">
+                  ${branchOptions
+                    .map((opt) => {
+                      const active = activeBranch === opt.value;
+                      return `
+                        <button
+                          type="button"
+                          class="ws-cat-tier-btn t-micro fw-600 ${active ? 'is-active' : ''}"
+                          data-cat-branch="${opt.value}"
+                          aria-pressed="${active ? 'true' : 'false'}"
+                        >
+                          <span>${esc(opt.label)}</span>
+                          <span class="ws-cat-pill-count tnum">${opt.count}</span>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
             </div>
           `
+          : ''
+      }
+
+      ${
+        showRefineDrawer
+          ? `
+            <div class="ws-cat-filterbar ws-cat-refine-drawer" role="region" aria-label="Additional catalog filters">
+              ${filter.examId === 'hsg' ? `<div class="ws-cat-tier-row" role="group" aria-label="HSG competition tier">
+                <span class="ws-cat-filter-label t-micro">Tier</span>
+                <div class="ws-cat-tier-pills">
+                  ${tierOptions
+                    .map((opt) => {
+                      const active = activeTier === opt.value;
+                      return `
+                        <button
+                          type="button"
+                          class="ws-cat-tier-btn t-micro fw-600 ${active ? 'is-active' : ''}"
+                          data-cat-tier="${opt.value}"
+                          aria-pressed="${active ? 'true' : 'false'}"
+                        >
+                          <span>${esc(opt.label)}</span>
+                          <span class="ws-cat-pill-count tnum">${opt.count}</span>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>` : ''}
+
+              <div class="ws-cat-filter-controls">
+                <div class="ws-cat-filter-group" role="group" aria-label="Filter by included sections">
+                  <span class="ws-cat-filter-label t-micro">Sections</span>
+                  <div class="ws-cat-seg">
+                    ${ALL_PART_CODES.map((code) => {
+                      const active = filter.sectionCodes.includes(code);
+                      const meta = PART_CODE_META[code];
+                      return `
+                        <button
+                          type="button"
+                          class="ws-cat-seg-btn t-micro fw-600 ${active ? 'is-active' : ''}"
+                          data-cat-section="${code}"
+                          aria-pressed="${active ? 'true' : 'false'}"
+                          title="${esc(meta.label)}"
+                        >${esc(code)}</button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="ws-cat-filter-group" role="group" aria-label="Filter by completion status">
+                  <span class="ws-cat-filter-label t-micro">Status</span>
+                  <div class="ws-cat-seg">
+                    ${statusOptions
+                      .map((st) => {
+                        const active = filter.status === st.value;
+                        return `
+                          <button
+                            type="button"
+                            class="ws-cat-seg-btn t-micro fw-600 ${active ? 'is-active' : ''}"
+                            data-cat-status="${st.value}"
+                            aria-pressed="${active ? 'true' : 'false'}"
+                          >${esc(st.label)}</button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+          : ''
+      }
+
+      ${
+        filteredItems.length === 0
+          ? (() => {
+              const isEmptyThcs =
+                filter.examId === 'hsg' &&
+                activeBranch === 'thcs' &&
+                advancedFilterCount === 0 &&
+                searchQuery.length === 0 &&
+                hsgBranchCounts.thcs === 0;
+              const isEmptyCategory =
+                isEmptyThcs ||
+                (filter.examId !== 'all' &&
+                  advancedFilterCount === 0 &&
+                  searchQuery.length === 0 &&
+                  (familyCounts[filter.examId] ?? 0) === 0);
+              const catLabel = isEmptyThcs
+                ? 'HSG THCS'
+                : filter.examId !== 'all'
+                  ? EXAM_CONFIGS[filter.examId].short
+                  : 'this category';
+              return `
+                <div class="ws-cat-empty">
+                  <p class="t-lead fw-600">${isEmptyCategory ? `No ${esc(catLabel)} papers added yet.` : 'No exams match these filters.'}</p>
+                  <p class="t-small" style="margin-top:6px;opacity:0.78;">${isEmptyCategory ? 'This category is ready for past papers and practice tests.' : 'Clear your search or reset filters to browse all exams.'}</p>
+                  <button type="button" class="btn-primary btn-sm t-small" id="ws-cat-empty-reset" style="margin-top:16px;">
+                    <span>${isEmptyCategory ? 'Browse all exams' : 'Clear filters'}</span>
+                  </button>
+                </div>
+              `;
+            })()
           : `
-            <div class="ws-cat-grid" role="list" aria-label="Practice exam catalog">
-              ${filteredItems
-                .map((item) => {
+            <div class="ws-cat-grid${params.animateCascade ? ' is-cascading' : ''}" role="list" aria-label="Practice exam catalog">
+              ${displayedItems
+                .map((item, idx) => {
                   const sitting = activeSittings[item.exam.id] || null;
                   const hasSitting = Boolean(sitting && Object.keys(sitting.results).length > 0);
-                  return renderExamCard(item, hasSitting);
+                  return renderExamCard(item, hasSitting, idx);
                 })
                 .join('')}
             </div>
+            ${
+              remainingCount > 0
+                ? `
+                  <div class="ws-cat-more-bar">
+                    <span class="t-micro tnum">Showing ${displayedItems.length} of ${filteredItems.length} exams</span>
+                    <div class="ws-cat-more-actions">
+                      <button type="button" class="btn-primary btn-sm t-small" data-cat-show-more>
+                        <span>Show ${Math.min(12, remainingCount)} more</span>
+                      </button>
+                      <button type="button" class="ws-cat-reset-btn t-micro fw-600" data-cat-show-all>
+                        Show all (${filteredItems.length})
+                      </button>
+                    </div>
+                  </div>
+                `
+                : ''
+            }
           `
       }
     </div>
   `;
 }
 
-function renderExamCard(item: ExamCompletionInfo, hasSitting: boolean): string {
+function getCardPatternFamily(exam: ExamCompletionInfo['exam']): string {
+  if (exam.examId === 'ielts') return 'ielts';
+  if (exam.examId === 'sat') return 'sat';
+  if (exam.examId === 'chuyen_anh') return 'chuyen_anh';
+  if (exam.examId === 'olympic304') return 'olympic';
+  if (exam.tier === 'nec') return 'nec';
+  return 'hsg';
+}
+
+function getCardPatternVariant(exam: ExamCompletionInfo['exam']): string {
+  const title = exam.title || '';
+  const src = exam.sourceLabel || '';
+  const id = exam.id || '';
+  const combined = `${id} ${src} ${title}`;
+
+  if (exam.examId === 'ielts') {
+    const camMatch = combined.match(/cam(?:bridge(?:\s+ielts)?)?\s*(\d{2})/i);
+    if (camMatch) return `cam${camMatch[1]}`;
+    if (/actual/i.test(combined)) return 'actual';
+    if (/visual\s+writing|rw-pack/i.test(combined)) return 'writing-pack';
+    return 'default';
+  }
+
+  if (exam.tier === 'nec') {
+    if (/road\s+to\s+nec/i.test(combined)) return 'road';
+    const rangeMatch = combined.match(/(20\d{2})[–\-/](20\d{2}|\d{2})/);
+    if (rangeMatch) {
+      const endYr = rangeMatch[2].length === 2 ? `20${rangeMatch[2]}` : rangeMatch[2];
+      return `nec-${endYr}`;
+    }
+    const yrMatch = combined.match(/\b(20\d{2})\b/);
+    if (yrMatch) return `nec-${yrMatch[1]}`;
+    return 'nec-other';
+  }
+
+  if (exam.examId === 'hsg') {
+    if (exam.tier === 'dtqg') {
+      if (/2026|2025[–\-]2026/.test(combined)) return 'dtqg-2026';
+      if (/2024|2023[–\-]2024/.test(combined)) return 'dtqg-2024';
+      if (/2023|2022[–\-]2023/.test(combined)) return 'dtqg-2023';
+      return 'dtqg-other';
+    }
+    if (exam.tier === 'dhbb') {
+      if (/2024/.test(combined)) return 'dhbb-2024';
+      if (/2023/.test(combined)) return 'dhbb-2023';
+      return 'dhbb-other';
+    }
+    if (exam.tier === 'tinh_tp') return 'tinh-tp';
+    return 'custom';
+  }
+
+  if (exam.examId === 'olympic304') {
+    const yrMatch = combined.match(/\b(20\d{2})\b/);
+    if (yrMatch) return `y${yrMatch[1]}`;
+    return 'default';
+  }
+
+  return 'default';
+}
+
+function renderExamCard(item: ExamCompletionInfo, hasSitting: boolean, index = 0): string {
   const { exam, completedCount, totalParts, pct, status, parts, uniqueCodes, totalDurationSec } = item;
 
   // Determine per-code completion so each bottom letter tile shows check state cleanly
@@ -162,39 +557,41 @@ function renderExamCard(item: ExamCompletionInfo, hasSitting: boolean): string {
     codeStatus.set(pInfo.part.code, prev);
   }
 
+  const showProgress = completedCount > 0 || hasSitting;
   const statusText = hasSitting && status !== 'done'
     ? `Resume · ${completedCount}/${totalParts}`
-    : `${completedCount}/${totalParts} · ${fmtStatusText(status)}`;
+    : status === 'done'
+      ? `Done`
+      : completedCount > 0
+        ? `${completedCount}/${totalParts}`
+        : '';
+  const itemSummary = getExamItemSummary(exam);
 
   return `
     <button
       type="button"
       class="ws-cat-card ${status === 'done' ? 'is-done' : ''}"
+      style="--stagger-i:${Math.min(index, 7)}"
       role="listitem"
+      data-family="${getCardPatternFamily(exam)}"
+      data-variant="${getCardPatternVariant(exam)}"
       data-cat-open-exam="${esc(exam.id)}"
       aria-label="Exam ${exam.number}: ${esc(exam.title)}, ${completedCount} of ${totalParts} parts completed"
     >
       <div class="ws-cat-card-top">
-        <span class="ws-cat-num tnum">${fmtExamNum(exam.number)}</span>
-        <span class="ws-cat-progress-label t-micro tnum">${status === 'done' ? '✓ ' : ''}${esc(statusText)}</span>
+        <span class="ws-cat-meta t-micro">${esc(exam.tierLabel || EXAM_CONFIGS[exam.examId].short)}</span>
+        ${statusText ? `<span class="ws-cat-progress-label t-micro tnum">${status === 'done' ? '✓ ' : ''}${esc(statusText)}</span>` : ''}
       </div>
 
       <div class="ws-cat-card-body">
+        <span class="ws-cat-title t-lead fw-600">${esc(exam.title)}</span>
         <div class="ws-cat-meta t-micro">
-          <span>${esc(exam.sourceLabel)}</span>
-          <span aria-hidden="true">·</span>
-          <span>${exam.isFullLength ? 'Full length' : 'Partial set'}</span>
-          <span aria-hidden="true">·</span>
           <span class="tnum">${esc(fmtMinutesShort(totalDurationSec))}</span>
+          ${itemSummary ? `<span aria-hidden="true">·</span><span>${esc(itemSummary)}</span>` : ''}
         </div>
-        <h2 class="ws-cat-title t-lead fw-600">${esc(exam.title)}</h2>
-        <p class="ws-cat-desc t-micro">${esc(exam.subtitle)}</p>
       </div>
 
       <div class="ws-cat-card-foot">
-        <div class="ws-cat-bar-track" aria-hidden="true">
-          <div class="ws-cat-bar-fill" style="width:${pct}%;"></div>
-        </div>
         <div class="ws-cat-codes" aria-label="Included sections">
           ${uniqueCodes
             .map((code) => {
@@ -225,95 +622,67 @@ export function renderExamDetailModal(params: {
   activeSitting: FullExamSitting | null;
 }): string {
   const { item, activeSitting } = params;
-  const { exam, completedCount, totalParts, totalDurationSec, parts, status } = item;
+  const { exam, completedCount, totalParts, totalDurationSec, parts } = item;
   const sittingDoneCount = activeSitting ? Object.keys(activeSitting.results).length : 0;
   const canResumeSitting = Boolean(activeSitting && sittingDoneCount > 0 && sittingDoneCount < totalParts);
-  const resumeStepNum = activeSitting ? Math.min(totalParts, activeSitting.partIndex + 1) : 1;
+  const startLabel = exam.isFullLength ? 'Start full exam' : 'Start practice pack';
+  const resumeLabel = exam.isFullLength ? 'Resume exam' : 'Resume practice pack';
+  const repeatedLabels = new Set(parts.filter(({ part }, idx) =>
+    parts.some((other, otherIdx) => otherIdx !== idx && other.part.shortLabel === part.shortLabel)
+  ).map(({ part }) => part.shortLabel));
 
   return `
-    <div class="ws-modal-backdrop" id="ws-exam-modal-backdrop" role="presentation">
-      <div
-        class="ws-modal-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ws-exam-modal-title"
-      >
+    <dialog class="ws-modal-backdrop ws-exam-picker" id="ws-exam-modal-backdrop" aria-labelledby="ws-exam-modal-title">
+      <div class="ws-modal-dialog">
         <div class="ws-modal-head">
           <div>
-            <div class="ws-modal-kicker t-micro tnum">
-              <span>Exam ${fmtExamNum(exam.number)}</span>
-              <span aria-hidden="true">·</span>
-              <span>${esc(exam.sourceLabel)}</span>
-              <span aria-hidden="true">·</span>
-              <span>${exam.isFullLength ? 'Full length' : 'Partial set'}</span>
-              <span aria-hidden="true">·</span>
-              <span>${totalParts} part${totalParts === 1 ? '' : 's'}</span>
-              <span aria-hidden="true">·</span>
-              <span>${esc(fmtMinutesShort(totalDurationSec))}</span>
-            </div>
             <h2 class="ws-modal-title t-h2" id="ws-exam-modal-title">${esc(exam.title)}</h2>
-            <p class="t-small" style="margin-top:6px;opacity:0.84;">${esc(exam.subtitle)}</p>
+            ${totalParts > 1 ? `<p class="ws-modal-time t-small tnum">
+              ${esc(fmtMinutesShort(totalDurationSec))}${completedCount ? ` · ${completedCount}/${totalParts} completed` : ''}
+            </p>` : ''}
           </div>
           <button
             type="button"
             class="ws-modal-close t-small fw-600"
             id="ws-exam-modal-close"
             aria-label="Close exam details"
+            autofocus
           >×</button>
         </div>
 
-        <div class="ws-modal-cta">
-          <div class="ws-modal-cta-info">
-            <div class="t-small fw-600 tnum">
-              ${
-                status === 'done'
-                  ? `All ${totalParts} parts completed`
-                  : `${completedCount} of ${totalParts} parts completed`
-              }
-            </div>
-            <div class="t-micro" style="opacity:0.78;margin-top:2px;">
-              ${
-                canResumeSitting
-                  ? `Active full-length sitting saved (${sittingDoneCount}/${totalParts} parts recorded).`
-                  : totalParts > 1
-                  ? 'Run every part sequentially with a guided stepper and final composite score.'
-                  : 'Launch this section directly under timed exam conditions.'
-              }
-            </div>
-          </div>
-          <div class="ws-modal-cta-actions">
+        ${totalParts > 1 ? `
+          <div class="ws-modal-cta">
             ${
               canResumeSitting
                 ? `
                   <button type="button" class="btn-primary btn-sm t-small" data-modal-resume-full="${esc(exam.id)}">
-                    <span>Resume Full Exam (Part ${resumeStepNum}/${totalParts})</span>
+                    <span>${esc(resumeLabel)}</span>
                   </button>
                   <button type="button" class="chip-toggle t-micro fw-600" data-modal-start-full="${esc(exam.id)}">
-                    Start Fresh
+                    Start over
                   </button>
                 `
                 : `
                   <button type="button" class="btn-primary btn-sm t-small" data-modal-start-full="${esc(exam.id)}">
-                    <span>${totalParts > 1 ? 'Start Full-Length Exam' : 'Start Exam'}</span>
+                    <span>${esc(startLabel)}</span>
                   </button>
                 `
             }
           </div>
-        </div>
+          <h3 class="ws-modal-parts-head t-small fw-600">Practice a section</h3>` : ''}
 
-        <div class="ws-modal-parts-head">
-          <span class="t-micro fw-600">Or practice an individual part</span>
-          <span class="t-micro" style="opacity:0.72;">Scores sync to your profile automatically</span>
-        </div>
-
+        <p class="ws-modal-parts-head t-small" data-practice-load-status role="status" hidden></p>
         <div class="ws-modal-parts" role="list">
           ${parts
-            .map((pInfo, idx) => {
+            .map((pInfo) => {
               const p = pInfo.part;
               const meta = PART_CODE_META[p.code];
               return `
-                <div class="ws-modal-part-row" role="listitem">
-                  <div class="ws-modal-part-left">
+                <div role="listitem">
+                  <button type="button" class="ws-modal-section"
+                    data-modal-start-part="${esc(p.id)}"
+                    data-modal-exam-id="${esc(exam.id)}"
+                  >
                     <span
                       class="ws-cat-code ${pInfo.completed ? 'is-complete' : ''}"
                       style="--code-accent:${meta.color};--code-fg:${meta.textColor};"
@@ -322,37 +691,17 @@ export function renderExamDetailModal(params: {
                       <span class="ws-cat-code-letter">${esc(p.code)}</span>
                       ${pInfo.completed ? '<span class="ws-cat-code-check">✓</span>' : ''}
                     </span>
-                    <div class="ws-modal-part-text">
-                      <div class="t-small fw-600">
-                        <span class="tnum" style="opacity:0.6;margin-right:6px;">${String(idx + 1).padStart(2, '0')}</span>
-                        ${esc(p.label)}
-                      </div>
-                      <div class="ws-modal-part-meta t-micro">
-                        <span>${esc(p.topicTitle)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span class="tnum">${esc(fmtMinutesShort(p.durationSec))}</span>
-                        <span aria-hidden="true">·</span>
-                        <span class="tnum ${pInfo.completed ? 'fw-600' : ''}">
-                          ${pInfo.completed ? `Done · Best: ${esc(pInfo.nativeBestLabel)}` : 'Not attempted'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="ws-modal-part-right">
-                    <button
-                      type="button"
-                      class="ws-modal-part-btn t-micro fw-600"
-                      data-modal-start-part="${esc(p.id)}"
-                      data-modal-exam-id="${esc(exam.id)}"
-                    >${pInfo.completed ? 'Retake Part' : 'Start Part'}</button>
-                  </div>
+                    <span class="t-small fw-600">${esc(repeatedLabels.has(p.shortLabel) ? p.label : p.shortLabel)}${pInfo.completed ? ' <span class="ws-modal-time t-micro">· Completed</span>' : ''}</span>
+                    <span class="ws-modal-time t-micro tnum">${p.durationSec > 0 ? esc(fmtMinutesShort(p.durationSec)) : ''}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
               `;
             })
             .join('')}
         </div>
       </div>
-    </div>
+    </dialog>
   `;
 }
 
@@ -364,7 +713,7 @@ export function renderRunnerContextBar(params: {
   sitting: FullExamSitting | null;
   showFullSummary: boolean;
   currentPartSubmitted: boolean;
-  currentTabLabel: string;
+  stepperOpen?: boolean;
 }): string {
   const {
     mode,
@@ -374,127 +723,70 @@ export function renderRunnerContextBar(params: {
     sitting,
     showFullSummary,
     currentPartSubmitted,
-    currentTabLabel,
   } = params;
 
   const totalParts = exam ? exam.parts.length : 0;
-  const sittingCount = sitting ? Object.keys(sitting.results).length : 0;
   const nextPart = exam && partIndex + 1 < exam.parts.length ? exam.parts[partIndex + 1] : null;
   const currentResult = activePart && sitting ? sitting.results[activePart.id] || null : null;
 
-  return `
-    <div class="ws-runner-chrome">
-      <div class="ws-runner-bar">
-        <div class="ws-runner-bar-left">
-          <button type="button" class="ws-back-catalog-btn t-micro fw-600" id="ws-back-to-catalog">
-            ← Back to Catalog
-          </button>
-          <div class="ws-runner-crumb t-small">
+  const stepperHtml =
+    mode === 'full' && exam
+      ? `
+        <details class="ws-stepper-disclosure"${params.stepperOpen ? ' open' : ''}>
+          <summary class="t-small fw-600">${showFullSummary ? 'Exam sections' :
+            `Section ${partIndex + 1} of ${totalParts} · ${esc(activePart?.shortLabel || '')}`}</summary>
+          <nav class="ws-stepper" aria-label="Full-length exam sections">
+          ${exam.parts
+            .map((p, idx) => {
+              const done = Boolean(sitting?.results[p.id]);
+              const isCurrent = !showFullSummary && idx === partIndex;
+              return `
+                <button
+                  type="button"
+                  class="ws-stepper-step ${isCurrent ? 'is-current' : ''} ${done ? 'is-done' : ''}"
+                  data-stepper-idx="${idx}"
+                  aria-current="${isCurrent ? 'step' : 'false'}"
+                  aria-label="${esc(p.shortLabel)}${done ? ', completed' : ''}"
+                >
+                  <span class="ws-stepper-num t-micro tnum" aria-hidden="true">${done ? '✓' : String(idx + 1)}</span>
+                  <span class="ws-stepper-body">
+                    <span class="ws-stepper-title t-micro fw-600">${esc(p.shortLabel)}</span>
+                  </span>
+                </button>
+              `;
+            })
+            .join('')}
+          </nav>
+        </details>
+      `
+      : '';
+
+  const nextPartBarHtml =
+    mode === 'full' && exam && !showFullSummary && currentPartSubmitted
+      ? `
+        <div class="ws-next-part-bar" role="status" aria-live="polite">
+          <div>
+            <div class="t-small fw-600">
+              Part ${partIndex + 1} of ${totalParts} completed${currentResult ? ` · ${esc(currentResult.headline || currentResult.scoreText)}` : ''}
+            </div>
+          </div>
+          <div class="ws-next-part-actions">
             ${
-              exam
-                ? `
-                  <span class="fw-600 tnum">Exam ${fmtExamNum(exam.number)}</span>
-                  ${
-                    mode === 'full'
-                      ? `<span aria-hidden="true">·</span><span>Full-Length Exam</span>`
-                      : activePart
-                      ? `<span aria-hidden="true">·</span><span>${esc(activePart.label)}</span>`
-                      : ''
-                  }
-                `
-                : `<span class="fw-600">${esc(currentTabLabel)}</span>`
+              nextPart
+                ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-full-next-part"><span>Next: ${esc(nextPart.shortLabel)} →</span></button>`
+                : `<button type="button" class="btn-primary btn-sm t-small" id="ws-full-finish-summary"><span>View Full Exam Summary →</span></button>`
             }
           </div>
         </div>
+      `
+      : '';
 
-        <div class="ws-runner-bar-right">
-          ${
-            exam && mode === 'single'
-              ? `<button type="button" class="chip-toggle t-micro fw-600" data-runner-open-modal="${esc(exam.id)}">All Parts (${totalParts})</button>`
-              : ''
-          }
-          ${
-            exam && mode === 'full' && !showFullSummary && sittingCount > 0
-              ? `<button type="button" class="chip-toggle t-micro fw-600" id="ws-open-full-summary">View Summary (${sittingCount}/${totalParts})</button>`
-              : ''
-          }
-        </div>
-      </div>
+  if (!stepperHtml && !nextPartBarHtml) return '';
 
-      ${
-        mode === 'full' && exam
-          ? `
-            <nav class="ws-stepper" aria-label="Full-length exam sections">
-              ${exam.parts
-                .map((p, idx) => {
-                  const done = Boolean(sitting?.results[p.id]);
-                  const isCurrent = !showFullSummary && idx === partIndex;
-                  const statusLabel = done ? 'Done' : isCurrent ? 'Active' : 'Up next';
-                  return `
-                    <button
-                      type="button"
-                      class="ws-stepper-step ${isCurrent ? 'is-current' : ''} ${done ? 'is-done' : ''}"
-                      data-stepper-idx="${idx}"
-                      aria-current="${isCurrent ? 'step' : 'false'}"
-                    >
-                      <span class="ws-stepper-num t-micro tnum">${done ? '✓' : String(idx + 1).padStart(2, '0')}</span>
-                      <span class="ws-stepper-body">
-                        <span class="ws-stepper-title t-micro fw-600">${esc(p.code)} · ${esc(p.shortLabel)}</span>
-                        <span class="ws-stepper-sub t-micro">${esc(statusLabel)}</span>
-                      </span>
-                    </button>
-                  `;
-                })
-                .join('')}
-            </nav>
-          `
-          : ''
-      }
-
-      ${
-        mode === 'full' && exam && !showFullSummary && currentPartSubmitted
-          ? `
-            <div class="ws-next-part-bar" role="status" aria-live="polite">
-              <div>
-                <div class="t-small fw-600">
-                  Part ${partIndex + 1} of ${totalParts} completed${currentResult ? ` · ${esc(currentResult.headline || currentResult.scoreText)}` : ''}
-                </div>
-                <div class="t-micro" style="opacity:0.8;margin-top:2px;">
-                  ${
-                    nextPart
-                      ? `Review your answers below, or continue to Part ${partIndex + 2}: ${esc(nextPart.label)}.`
-                      : 'You have reached the final part of this exam. Open your composite score report.'
-                  }
-                </div>
-              </div>
-              <div class="ws-next-part-actions">
-                ${
-                  nextPart
-                    ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-full-next-part"><span>Continue to Part ${partIndex + 2}: ${esc(nextPart.shortLabel)} →</span></button>`
-                    : `<button type="button" class="btn-primary btn-sm t-small" id="ws-full-finish-summary"><span>View Full Exam Summary →</span></button>`
-                }
-              </div>
-            </div>
-          `
-          : ''
-      }
-
-      ${
-        mode === 'single' && exam && currentPartSubmitted
-          ? `
-            <div class="ws-next-part-bar is-single" role="status" aria-live="polite">
-              <div>
-                <div class="t-small fw-600">Section completed and synced to your progress.</div>
-                <div class="t-micro" style="opacity:0.8;margin-top:2px;">Review solutions below, return to the Exam Catalog, or pick another part of ${esc(exam.title)}.</div>
-              </div>
-              <div class="ws-next-part-actions">
-                <button type="button" class="chip-toggle t-micro fw-600" data-runner-open-modal="${esc(exam.id)}">Other Parts in This Exam</button>
-                <button type="button" class="btn-primary btn-sm t-small" id="ws-single-done-catalog"><span>Back to Exam Catalog</span></button>
-              </div>
-            </div>
-          `
-          : ''
-      }
+  return `
+    <div class="ws-runner-chrome">
+      ${stepperHtml}
+      ${nextPartBarHtml}
     </div>
   `;
 }
@@ -564,7 +856,7 @@ export function renderFullExamSummaryView(params: {
 
       <div class="ws-full-summary-actions">
         <button type="button" class="btn-primary btn-sm t-small" id="ws-summary-back-catalog">
-          <span>Back to Exam Catalog</span>
+          <span>Back to Exams</span>
         </button>
         <button type="button" class="chip-toggle t-small fw-600" id="ws-summary-open-progress">
           View Progress &amp; Forecast

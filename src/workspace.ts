@@ -1,13 +1,13 @@
 import type { User } from 'firebase/auth';
+import { escHtml } from './ui/questionPrimitives';
+import { drawMicWave, drawNecTest, mountNecExam, updateNecClock, type NecScreen } from './ui/necSpeaking';
+import { collection, doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import {
   signInWithGoogle,
-  signOutUser,
+  db,
   saveAttempt,
   deleteAttempt,
   updateUserGoals,
-  createCustomTest,
-  toggleCustomTestPublish,
-  deleteCustomTest,
   type UserProfile,
   type AttemptRecord,
   type CustomTestRecord,
@@ -23,15 +23,21 @@ import {
   SKILL_META,
   evaluateWritingRubric,
   evaluateSpeakingRubric,
+  loadPracticeTest,
   type ListeningTest,
+  type ReadingQuestion,
   type WritingPrompt,
   type WritingTaskBlock,
   type WritingRubricResult,
   type SpeakingRubricResult,
+  type SpeakingTest,
 } from './workspaceData';
-import { renderChartModule, tableDataToBarSpec } from './charts';
+import { renderChartModule } from './charts';
+import { progressTrack } from './progressTrack';
+import { renderAttemptHeatmap, renderBaselineChart } from './progressCharts';
+import { bindExamCalendar, dateLabel, monthLayout, weekdays } from './examCalendar';
+import { renderPaperPages } from './paperPages';
 import {
-  SAMPLE_WORKSHEET_TEMPLATE,
   deleteCustomTransformSet,
   evaluateTransformationAnswers,
   loadCustomTransformSets,
@@ -46,16 +52,17 @@ import {
   buildNativeObjectiveScore,
   buildNativeRubricScore,
   classifyAttempt,
-  computeExamForecast,
   getStoredFocusExam,
+  type ExamForecast,
   isValidExamId,
+  normalizeExamId,
   saveExamGoalLocal,
   setStoredFocusExam,
   type ExamId,
 } from './examScoring';
-import {
-  createExaminer3DController,
-  type AvatarStatus,
+import type {
+  Examiner3DController,
+  AvatarStatus,
 } from './examiner3d';
 import {
   EXAMINER_SETTINGS_EVENT,
@@ -71,7 +78,6 @@ import {
   closeAllIeaflDropdowns,
 } from './ieaflSelect';
 import {
-  clearFullExamSitting,
   computeExamCompletion,
   computeFullExamComposite,
   filterCatalogExams,
@@ -81,6 +87,8 @@ import {
   type CatalogExam,
   type CatalogFilterState,
   type CompletionStatusFilter,
+  type ExamBranchFilter,
+  type ExamTierFilter,
   type FullExamSitting,
   type PartCode,
 } from './examCatalog';
@@ -90,198 +98,179 @@ import {
   renderFullExamSummaryView,
   renderRunnerContextBar,
 } from './catalogView';
+import { bindListeningMatchControls, renderTextNativeListeningPart } from './textNativeListening';
+import {
+  esc,
+  fmtClock,
+  fmtDateShort,
+  googleMarkSvg,
+  iconForward5Svg,
+  iconPauseSvg,
+  iconPlaySvg,
+  iconRewind5Svg,
+  iconRetrySvg,
+  paragraphLabel,
+  pixelIcon,
+  playAutoPauseBeep,
+  playBeep,
+  playCheckInBeep,
+  playStageClearChime,
+  renderReviewExplanation,
+  simplifyGateSource,
+} from './workspace/helpers';
+import { draftKey as buildDraftKey, readDraft as readStoredDraft, readPreference, writePreference } from './workspace/drafts';
+import {
+  findListeningEvidence as locateListeningEvidence,
+  getListeningSectionsMeta,
+  isSubstantiveListeningPassage,
+  resolveListeningAudioUrl,
+  syncListeningCountsDom,
+  synthesizeListeningTextNative,
+} from './workspace/listeningHelpers';
+import {
+  CLOCK_STYLES,
+  CLOCK_STYLE_STORAGE_KEY,
+  renderClockButton as renderClockBtnView,
+  renderClockMarkup as renderClockMarkupView,
+  renderExamToolsMenu as renderExamToolsMenuView,
+  renderGlobalPauseBtn,
+  renderGlobalStartBtn,
+  renderHighlightSwatches as renderHighlightSwatchesView,
+  renderSectionPauseOverlay,
+  renderSectionStartGate,
+  type ClockStyle,
+} from './workspace/uiChrome';
+import {
+  formatGoalCarouselValue,
+  renderLoginScreenView,
+  renderProgressTabView,
+  themeSwitch,
+} from './workspace/progressView';
+import {
+  buildWritingUnitDescriptors as buildWritingUnitDescriptorsPure,
+  getAllWritingPrompts as getAllWritingPromptsPure,
+  getWritingPack,
+  getWritingTaskStorageKey,
+  getWritingUnitShortCount as getWritingUnitShortCountPure,
+  gradeSpeakingWithAi,
+  gradeWritingWithAi,
+  type WritingUnitDescriptor,
+} from './workspace/writingHelpers';
+import type {
+  CloudSnapshot,
+  DraftKind,
+  TimedSectionKey,
+  TimedSectionPhase,
+  WorkspaceController,
+  WorkspaceMountOptions,
+  WorkspaceTab,
+} from './workspace/types';
 import {
   activeViewHasHighlighter,
   evaluateReadingTest,
   getTestPaletteItems,
   getTestStartGateMeta,
   getTestTotalQuestionCount,
+  gradeListeningTest,
   isSatPerQuestionExam,
   isStructuredExam,
+  matchesListeningAnswer,
+  matchesObjectiveAnswer,
+  groupSharedReadingQuestions,
+  detectMultiSelectGroups,
+  type RenderStructuredExamArgs,
+  type SharedReadingQuestionGroup,
   renderSatReferenceModal,
+  renderErrorSelection,
   renderStructuredExamBody,
+  renderUnifiedListeningQuestion,
+  renderUnifiedReadingBank,
+  renderUnifiedReadingQuestion,
   syncInlineExamDom,
 } from './examTemplates';
 
-export type WorkspaceTab = 'catalog' | 'reading' | 'listening' | 'writing' | 'speaking' | 'progress' | 'admin';
-
-export interface WorkspaceMountOptions {
-  exam?: string;
-  section?: string;
-  test?: string;
-}
-
-export interface CloudSnapshot {
-  authReady: boolean;
-  user: User | null;
-  isAdmin: boolean;
-  profile: UserProfile | null;
-  attempts: AttemptRecord[];
-  testBank: CustomTestRecord[];
-  authError: string | null;
-}
-
-interface WorkspaceController {
-  mount: (container: HTMLElement, initialTab?: string, opts?: WorkspaceMountOptions) => void;
-  unmount: () => void;
-  notifyCloudUpdate: (snap: CloudSnapshot) => void;
-  getTab: () => WorkspaceTab;
-}
-
-function esc(str: string): string {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function fmtClock(sec: number): string {
-  const s = Math.max(0, Math.floor(sec));
-  const mm = String(Math.floor(s / 60)).padStart(2, '0');
-  const ss = String(s % 60).padStart(2, '0');
-  return `${mm}:${ss}`;
-}
-
-function fmtDateShort(ms: number): string {
-  const d = new Date(ms);
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-function googleMarkSvg(): string {
-  return `<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" style="flex-shrink:0;">
-    <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/>
-    <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.83.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z"/>
-    <path fill="#FBBC05" d="M3.97 10.71A5.41 5.41 0 0 1 3.69 9c0-.59.1-1.17.28-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.04l3.01-2.33z"/>
-    <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
-  </svg>`;
-}
-
-function pixelIcon(kind: WorkspaceTab): string {
-  const colorMap: Record<WorkspaceTab, string> = {
-    catalog: '#2370E8',
-    reading: '#D873B3',
-    listening: '#2BA676',
-    writing: '#A98BF7',
-    speaking: '#2370E8',
-    progress: '#22C98A',
-    admin: '#FF5A5A',
-  };
-  const maps: Record<WorkspaceTab, string[]> = {
-    catalog: ['11111011111','12221012221','12221012221','12221012221','11111011111','00000000000','11111011111','12221012221','12221012221','12221012221','11111011111'],
-    reading: ['11111011111','12221012221','12121012121','12221012221','12121012121','12221012221','12121012121','12221012221','11111111111','00001210000','00001110000'],
-    listening: ['00011111000','00122222100','01210001210','12100000121','12100000121','11100000111','12100000121','12100000121','12100000121','01100000110','00000000000'],
-    writing: ['00000001110','00000012211','00000122121','00001221210','00012212100','00122121000','01221210000','01212100000','01121000000','01110000000','11111111111'],
-    speaking: ['00011111000','00122222100','00121212100','00122222100','00122222100','00011111000','01000100010','00111111100','00000100000','00011111000','00000000000'],
-    progress: ['00000000111','00000000121','00000111121','00000121121','00111121121','00121121121','00121121121','11121121121','12121121121','12121121121','11111111111'],
-    admin: ['11111111111','12222222221','11111111111','12100000121','12222222221','11111111111','12100000121','12222222221','11111111111','00011111000','00111111100'],
-  };
-  let rects = '';
-  const rows = maps[kind];
-  for (let y = 0; y < rows.length; y++) {
-    for (let x = 0; x < rows[y].length; x++) {
-      const ch = rows[y][x];
-      if (ch === '0') continue;
-      const fill = ch === '1' ? '#0A0A0A' : colorMap[kind];
-      rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`;
-    }
-  }
-  return `<svg width="16" height="16" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true" style="display:block;flex-shrink:0;">${rects}</svg>`;
-}
-
-function playBeep(): void {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.value = 660;
-    gain.gain.value = 0.04;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.14);
-  } catch {
-    // Ignore audio context block
-  }
-}
-
-function playCheckInBeep(): void {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-    const notes = [587.33, 783.99];
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.06, now + idx * 0.13);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.11);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.13);
-      osc.stop(now + idx * 0.13 + 0.12);
-    });
-  } catch {
-    // Ignore audio context block
-  }
-}
-
-function playAutoPauseBeep(): void {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-    const notes = [659.25, 440];
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.065, now + idx * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.14);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.14);
-      osc.stop(now + idx * 0.14 + 0.15);
-    });
-  } catch {
-    // Ignore audio context block
-  }
-}
-
-type TimedSectionKey = 'reading' | 'listening' | 'writing';
-type TimedSectionPhase = 'idle' | 'active' | 'paused' | 'submitted';
+export type { WorkspaceTab, WorkspaceMountOptions, CloudSnapshot, WorkspaceController };
 
 const SECTION_CHECKIN_IDLE_SEC = 45;
 const SECTION_AUTOPAUSE_IDLE_SEC = 75;
+const explainWhyCache = new Map<string, string>();
 
 export function createWorkspaceController(
   getCloud: () => CloudSnapshot,
   onSyncGoalsSuccess: (profile: UserProfile) => void
 ): WorkspaceController {
   let rootEl: HTMLElement | null = null;
+  let workspaceMountVersion = 0;
+  let catalogLaunchVersion = 0;
+  let savedHeaderNavHtml: string | null = null;
   let activeTab: WorkspaceTab = 'catalog';
   let progressFocusExam: ExamId = getStoredFocusExam();
+  let progressVariant = 'all';
   let progressShowAllExams = false;
   let statusNotice = '';
   let statusKind: 'ok' | 'err' | '' = '';
+  let noticeTimerId: number | null = null;
+  let noticeRemoveTimerId: number | null = null;
   let authBusy = false;
+  let loginError = '';
 
   // Exam Catalog & Full-Length Runner State
   let catalogFilter: CatalogFilterState = {
     examId: 'all',
+    branch: 'all',
+    tier: 'all',
     sectionCodes: [],
     status: 'all',
+    searchQuery: '',
   };
+  let catalogFiltersOpen = false;
+  let catalogVisibleLimit = 12;
+  let examToolsOpen = false;
+  let catalogModalTrigger: HTMLElement | null = null;
   let selectedModalExamId: string | null = null;
+  let catalogCascadeNextRender = false;
+  let closingModalTimerId: number | null = null;
+
+  let clockStyle: ClockStyle = (() => {
+    try {
+      const saved = localStorage.getItem(CLOCK_STYLE_STORAGE_KEY) as ClockStyle | null;
+      return saved && (CLOCK_STYLES as readonly string[]).includes(saved) ? saved : 'digital';
+    } catch {
+      return 'digital';
+    }
+  })();
+
+  function getActiveClockTotalSec(): number {
+    if (activeTab === 'reading') return (READING_TESTS[readingTestIdx] || READING_TESTS[0]).durationSec;
+    if (activeTab === 'listening') return (LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0]).durationSec;
+    const allPrompts = getAllWritingPrompts(getCloud());
+    const cur = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
+    return cur ? cur.durationSec : 3600;
+  }
+
+  function renderClockMarkup(seconds: number, totalSeconds: number): string {
+    return renderClockMarkupView(seconds, totalSeconds, clockStyle);
+  }
+
+  function renderClockButton(id: string, seconds: number, totalSeconds: number, paused: boolean): string {
+    return renderClockBtnView(id, seconds, totalSeconds, paused, clockStyle);
+  }
+
+  function updateClockDom(id: string, seconds: number): void {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const total = Number(el.dataset.clockTotal) || getActiveClockTotalSec();
+    const formatted = fmtClock(seconds);
+    el.title = `${formatted} · Click to switch clock form (${clockStyle})`;
+    el.setAttribute('aria-label', `Timer ${formatted} — click to switch clock form`);
+    el.classList.toggle('is-empty', seconds <= 0);
+    if (clockStyle === 'digital') {
+      el.textContent = formatted;
+    } else {
+      el.innerHTML = renderClockMarkup(seconds, total);
+    }
+  }
+
   let runnerMode: 'single' | 'full' | 'standalone' = 'standalone';
   let activeCatalogExamId: string | null = null;
   let activeCatalogPartIndex = 0;
@@ -290,8 +279,14 @@ export function createWorkspaceController(
 
   // Reading Player State
   let readingTestIdx = 0;
+  let readingReviewFilter: 'all' | 'wrong' | 'flagged' = 'all';
   let readingSectionIdx = 0;
   let satQuestionIdx = 0;
+  let satModule2Unlocked = false;
+  type ReadingMobilePane = 'passage' | 'questions';
+  let readingMobilePane: ReadingMobilePane = 'passage';
+  let mobilePaneScroll = { passage: 0, questions: 0 };
+  let inactivityAutoPauseEnabled = readPreference('ieafl_idle_autopause') === 'true';
   let satNavOpen = false;
   let satRefSheetOpen = false;
   let readingAnswers: Record<string, string> = {};
@@ -304,13 +299,25 @@ export function createWorkspaceController(
   let readingPauseReason = '';
   let readingInactivitySec = 0;
   let readingPauseOfferVisible = false;
-  let readingHighlightColor: 'yellow' | 'pink' | 'mint' = 'yellow';
+  type HighlightColor = 'yellow' | 'mint' | 'blue' | 'pink';
+  type ReadingHighlight = { paraKey: string; start: number; end: number; color: HighlightColor };
+  const highlightColors = ['yellow', 'mint', 'blue'] as const;
+  let readingHighlightColor: HighlightColor = 'yellow';
+  let highlightStorageKey = '';
+  let readingHighlights: ReadingHighlight[] = [];
+  const sizes = ['sm', 'md', 'lg'] as const;
+  const savedSize = readPreference('ieafl_text_size');
+  let readingTextSize = sizes.find((size) => size === savedSize) ?? 'md';
+  let readingSplitPct = Math.max(32, Math.min(68, Number(readPreference('ieafl_split_pct')) || 52));
   let readingSavedCloud = false;
 
   // Listening Player State
   let listeningTestIdx = 0;
   let listeningSectionIdx = 0;
   let listeningAnswers: Record<string, string> = {};
+  let listeningFlags: Record<string, boolean> = {};
+  let listeningCrossed: Record<string, boolean> = {};
+  let listeningActiveQ = 0;
   let listeningPhase: TimedSectionPhase = 'idle';
   let listeningTimeLeft = LISTENING_TESTS[0].durationSec;
   let listeningTimerId: number | null = null;
@@ -318,13 +325,16 @@ export function createWorkspaceController(
   let listeningInactivitySec = 0;
   let listeningPauseOfferVisible = false;
   let listeningPlaying = false;
-  let listeningCueIdx = -1;
   let listeningWasPlayingOnPause = false;
-  let listeningResumeCueIdx = 0;
   let listeningPlayCount = 0;
-  let listeningExamLock = true;
-  let listeningRate = 1.0;
+  let listeningMode: 'exam' | 'practice' = readPreference('ieafl_listen_mode') === 'practice' ? 'practice' : 'exam';
+  let listeningRate = [0.85, 1, 1.15, 1.25].includes(Number(readPreference('ieafl_listen_rate'))) ? Number(readPreference('ieafl_listen_rate')) : 1.0;
   let listeningSavedCloud = false;
+  let listeningAudioEl: HTMLAudioElement | null = null;
+  let listeningAudioCurrentSec = 0;
+  let listeningAudioDurationSec = 0;
+  let listeningAudioResumeSec = 0;
+  let listeningAudioError = '';
 
   // Writing Studio & Sentence Transformation State
   let writingPromptId = WRITING_PROMPTS[0].id;
@@ -339,6 +349,13 @@ export function createWorkspaceController(
   let writingResult: WritingRubricResult | null = null;
   let writingResultsById: Record<string, WritingRubricResult> = {};
   let writingSavedCloud = false;
+  let writingAiGrading = false;
+  let writingGradingSession: {
+    prompt: WritingPrompt;
+    timeLeft: number;
+    uid: string | undefined;
+    attempts: Map<string, string>;
+  } | null = null;
 
   let transformAnswers: Record<string, Record<string, string>> = {};
   let transformEval: TransformSetEvaluation | null = null;
@@ -359,8 +376,21 @@ export function createWorkspaceController(
 
   let speakingTestIdx = 0;
   let speakingTurnIdx = 0;
+  let necTest: SpeakingTest | null = null;
+  let necScreen: NecScreen = 'login';
+  let necUsername = 'IEAFL';
+  let necPeaks: number[] = [];
+  const necRoot = () => rootEl?.querySelector('#nec-exam > div')?.shadowRoot;
+  let necClip: Blob | null = null;
+  let necUrl = '';
+  let necError = '';
+  function setNecClip(blob: Blob | null) {
+    if (necUrl) URL.revokeObjectURL(necUrl);
+    necClip = blob;
+    necUrl = blob ? URL.createObjectURL(blob) : '';
+  }
   function getActiveSpeakingTest() {
-    return SPEAKING_TESTS[speakingTestIdx] || SPEAKING_TESTS[0];
+    return necTest || SPEAKING_TESTS[speakingTestIdx] || SPEAKING_TESTS[0];
   }
   let speakingPhase: SpeakingStagePhase = 'idle';
   let speakingPaused = false;
@@ -368,6 +398,9 @@ export function createWorkspaceController(
   let speakingPauseOfferVisible = false;
   let speakingCheckInBusy = false;
   let speakingCheckInCount = 0;
+  let speakingEncouragingFired = false;
+  let speakingCoherentStreak = 0;
+  let speakingLastImpressedAt = 0;
   let speakingLastCheckInIdx = -1;
   let speakingTimeLeft = SPEAKING_TESTS[0].turns[0].speakSec;
   let speakingTimerId: number | null = null;
@@ -377,14 +410,16 @@ export function createWorkspaceController(
   let speakingTransitionRemainingMs = 0;
   let speakingTransitionStartedAt = 0;
   let speakingTransitionCallback: (() => void) | null = null;
-  let speakingSessionToken = 0;
+  let speakingRunToken = 0;
   let speakingResponses: Record<number, string> = {};
-  let speakingStageErrors: Record<number, string> = {};
   let speakingStageStates: Record<number, StageProgressState> = {};
   let speakingStagePromises: Record<number, Promise<void>> = {};
+  const failedSpeakingClips = new Map<number, { blob: Blob; url: string; error: string }>();
   let speakingNotes = '';
   let speakingResult: SpeakingRubricResult | null = null;
   let speakingSavedCloud = false;
+  let speakingAiGrading = false;
+  let speakingAttemptIds = new Map<string, string>();
   let speakingTranscriptOpen = false;
   let speakingSpeechHeard = false;
   let activeStageRecorder: StageRecorderController | null = null;
@@ -394,22 +429,20 @@ export function createWorkspaceController(
   // Behind-the-scenes Preload State (3D model + pre-generated Gemini TTS clips)
   let speakingPreloadState: SpeakingPreloadState = 'idle';
   let speakingPreloadKey = '';
-  let speakingPreloadAudioDone = 0;
-  let speakingPreloadAudioTotal = 0;
-  let speakingPreloadAudioLabel = '';
   let speakingPreloadAudioFailed = 0;
   let speakingPreloadAbort: AbortController | null = null;
 
   const speakingEngine = createSpeakingStageEngine();
-  const examiner3d = createExaminer3DController();
+  let examiner3d: Examiner3DController | null = null;
+  let examinerLoading = false;
   const examiner3dHost = document.createElement('div');
   examiner3dHost.className = 'ws-3d-canvas-host';
-  let avatarStatus: AvatarStatus = examiner3d.getStatus();
+  let avatarStatus: AvatarStatus = { state: 'loading', label: 'Examiner', format: 'Loading', presetId: 'examiner-a' };
   let reactionMonitorToken = 0;
   const liveReactionMonitor = createLiveReactionMonitor({
     onReaction(state, level) {
       if (
-        reactionMonitorToken !== speakingSessionToken ||
+        reactionMonitorToken !== speakingRunToken ||
         speakingPhase !== 'candidate_speaking' ||
         speakingPaused ||
         speakingMicMuted ||
@@ -419,46 +452,28 @@ export function createWorkspaceController(
         return;
       }
       if (state === 'coherent') {
-        examiner3d.setConfusion(0, { source: 'speech' });
+        examiner3d?.setConfusion(0, { source: 'speech' });
+        speakingCoherentStreak++;
+        if (speakingCoherentStreak >= 2 && performance.now() - speakingLastImpressedAt >= 14000) {
+          speakingLastImpressedAt = performance.now();
+          speakingCoherentStreak = 0;
+          examiner3d?.triggerReaction('impressed', { intensity: 0.9, durationSec: 2.6 });
+        }
       } else if (state === 'mild_confusion') {
-        examiner3d.setConfusion(Math.max(0.52, Math.min(0.68, level)), {
+        speakingCoherentStreak = 0;
+        examiner3d?.setConfusion(Math.max(0.52, Math.min(0.68, level)), {
           source: 'speech',
           holdSec: 3.6,
         });
       } else {
-        examiner3d.setConfusion(Math.max(0.84, Math.min(1.0, level)), {
+        speakingCoherentStreak = 0;
+        examiner3d?.setConfusion(Math.max(0.84, Math.min(1.0, level)), {
           source: 'speech',
           holdSec: 4.4,
         });
       }
     },
   });
-
-  function playStageClearChime(): void {
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.055, now + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + idx * 0.08 + 0.17);
-      });
-    } catch {
-      // ignore blocked audio context
-    }
-  }
 
   function getSpeakingPreloadClips(): Array<{ label: string; text: string }> {
     const activeTest = getActiveSpeakingTest();
@@ -500,73 +515,21 @@ export function createWorkspaceController(
     const overlay = document.getElementById('ws-3d-preload-overlay');
     if (!overlay) return;
 
-    const modelDone = avatarStatus.state !== 'loading';
-    const modelPct =
-      avatarStatus.state === 'ready'
-        ? 100
-        : avatarStatus.state === 'error'
-          ? 100
-          : Math.max(5, Math.min(99, avatarStatus.progress ?? 10));
-
-    const audioTotal = Math.max(1, speakingPreloadAudioTotal);
-    const audioPct =
-      speakingPreloadState === 'ready'
-        ? 100
-        : Math.round((speakingPreloadAudioDone / audioTotal) * 100);
-    const audioDone = speakingPreloadState === 'ready';
-    const allReady = modelDone && audioDone;
-
+    const allReady = isSpeakingPreloadComplete();
     const titleEl = document.getElementById('ws-preload-title');
     const subEl = document.getElementById('ws-preload-sub');
-    const modelStateEl = document.getElementById('ws-preload-model-state');
-    const modelFillEl = document.getElementById('ws-preload-model-fill');
-    const audioStateEl = document.getElementById('ws-preload-audio-state');
-    const audioFillEl = document.getElementById('ws-preload-audio-fill');
     const startWrapEl = document.getElementById('ws-preload-start-wrap');
 
-    const prefs = getExaminerSettings();
-    const isServerStore = prefs.audioDeliveryMode !== 'ondemand';
-
     if (titleEl) {
-      titleEl.textContent = allReady ? 'Speaking Room Ready' : 'Preparing Speaking Room…';
+      titleEl.textContent = allReady ? 'Ready to speak' : 'Preparing Speaking…';
     }
     if (subEl) {
       subEl.textContent = allReady
-        ? isServerStore
-          ? '3D examiner and pre-generated server audio files are loaded for instant transitions.'
-          : '3D examiner and on-demand voice clips are ready for zero-delay transitions.'
-        : isServerStore
-          ? 'Loading 3D examiner model and pre-generated speaking audio files from server…'
-          : 'Loading 3D examiner model and synthesizing examiner voices on demand…';
-    }
-    if (modelStateEl) {
-      if (avatarStatus.state === 'ready') {
-        modelStateEl.textContent = `Ready · ${avatarStatus.label} (${avatarStatus.format})`;
-      } else if (avatarStatus.state === 'error') {
-        modelStateEl.textContent = avatarStatus.error || 'Avatar fallback active';
-      } else {
-        modelStateEl.textContent = `Loading ${avatarStatus.label}… ${modelPct}%`;
-      }
-    }
-    if (modelFillEl) {
-      modelFillEl.style.width = `${modelPct}%`;
-      modelFillEl.classList.toggle('is-done', modelDone);
-    }
-
-    if (audioStateEl) {
-      if (audioDone) {
-        const modeLabel = isServerStore ? 'server store' : 'on-demand';
-        audioStateEl.textContent =
-          speakingPreloadAudioFailed > 0
-            ? `${speakingPreloadAudioDone}/${speakingPreloadAudioTotal} clips cached (${speakingPreloadAudioFailed} fallback)`
-            : `All ${speakingPreloadAudioTotal} audio clips ready · ${prefs.voiceName} (${modeLabel})`;
-      } else {
-        audioStateEl.textContent = `${speakingPreloadAudioDone}/${speakingPreloadAudioTotal} · ${speakingPreloadAudioLabel || (isServerStore ? 'Fetching server audio…' : 'Synthesizing voice…')}`;
-      }
-    }
-    if (audioFillEl) {
-      audioFillEl.style.width = `${audioPct}%`;
-      audioFillEl.classList.toggle('is-done', audioDone);
+        ? speakingPreloadAudioFailed
+          ? 'Some prompts may use your browser’s voice.'
+          : avatarStatus.state === 'error' ? 'You can continue without the avatar.' : ''
+        : 'The Start button will appear when the room is ready.';
+      subEl.hidden = !subEl.textContent;
     }
 
     if (startWrapEl) {
@@ -591,6 +554,7 @@ export function createWorkspaceController(
   }
 
   function ensureSpeakingPreload(force = false): void {
+    if (getActiveSpeakingTest().examMode === 'nec') return;
     const snap = getCloud();
     if (!snap.authReady || !snap.user || activeTab !== 'speaking') return;
 
@@ -610,9 +574,6 @@ export function createWorkspaceController(
     speakingPreloadAbort = abortCtrl;
     speakingPreloadKey = nextKey;
     speakingPreloadState = 'loading';
-    speakingPreloadAudioDone = 0;
-    speakingPreloadAudioTotal = clips.length;
-    speakingPreloadAudioLabel = clips[0]?.label || 'Initializing…';
     speakingPreloadAudioFailed = 0;
     updatePreloadOverlayDom();
 
@@ -623,9 +584,6 @@ export function createWorkspaceController(
         examMode,
         (info) => {
           if (abortCtrl.signal.aborted) return;
-          speakingPreloadAudioDone = info.done;
-          speakingPreloadAudioTotal = info.total;
-          speakingPreloadAudioLabel = info.currentLabel;
           speakingPreloadAudioFailed = info.failedCount;
           updatePreloadOverlayDom();
         },
@@ -634,8 +592,6 @@ export function createWorkspaceController(
       )
       .then((res) => {
         if (abortCtrl.signal.aborted) return;
-        speakingPreloadAudioDone = res.done;
-        speakingPreloadAudioTotal = res.total;
         speakingPreloadAudioFailed = res.failedCount;
         speakingPreloadState = 'ready';
         if (speakingPreloadAbort === abortCtrl) {
@@ -645,20 +601,38 @@ export function createWorkspaceController(
       });
   }
 
-  examiner3d.onStatusChange((next) => {
-    avatarStatus = next;
-    if (activeTab !== 'speaking') return;
-    updatePreloadOverlayDom();
-  });
+  function mountSpeakingExaminer(slot: Element): void {
+    slot.appendChild(examiner3dHost);
+    if (examiner3d) {
+      examiner3d.mount(examiner3dHost);
+      return;
+    }
+    if (examinerLoading || avatarStatus.state === 'error') return;
+    examinerLoading = true;
+    void import('./examiner3d').then(({ createExaminer3DController }) => {
+      const controller = createExaminer3DController();
+      examiner3d = controller;
+      controller.setDemeanor(getExaminerSettings().demeanor);
+      controller.onStatusChange((next) => {
+        avatarStatus = next;
+        updatePreloadOverlayDom();
+      });
+      if (rootEl?.contains(examiner3dHost)) controller.mount(examiner3dHost);
+    }).catch(() => {
+      avatarStatus = { ...avatarStatus, state: 'error' };
+      updatePreloadOverlayDom();
+    }).finally(() => { examinerLoading = false; });
+  }
 
   function onExaminerSettingsUpdated(): void {
     const prefs = getExaminerSettings();
+    examiner3d?.setDemeanor(prefs.demeanor);
     if (!prefs.liveReactionCues) {
       liveReactionMonitor.stop();
-      examiner3d.clearConfusion();
+      examiner3d?.clearConfusion();
     }
-    if (activeTab === 'speaking') {
-      void examiner3d.applySavedSettings();
+    if (activeTab === 'speaking' && getActiveSpeakingTest().examMode !== 'nec') {
+      void examiner3d?.applySavedSettings();
       if (speakingPhase === 'idle') {
         ensureSpeakingPreload(false);
       }
@@ -671,7 +645,7 @@ export function createWorkspaceController(
     token: number
   ): void {
     if (
-      token !== speakingSessionToken ||
+      token !== speakingRunToken ||
       speakingPhase !== 'candidate_speaking' ||
       speakingPaused ||
       speakingMicMuted ||
@@ -684,21 +658,25 @@ export function createWorkspaceController(
     if (speakingCheckInCount === 0) {
       // First quiet window before automatic check-in dialogue: gently grow puzzled halfway in
       const startSec = Math.max(3.8, checkInSec * 0.48);
+      if (elapsedNoSpeechSec >= 2.6 && elapsedNoSpeechSec < startSec && !speakingEncouragingFired) {
+        speakingEncouragingFired = true;
+        examiner3d?.triggerReaction('encouraging', { intensity: 0.85, durationSec: 2.4 });
+      }
       if (elapsedNoSpeechSec < startSec) {
-        examiner3d.setConfusion(0, { source: 'absence' });
+        examiner3d?.setConfusion(0, { source: 'absence' });
         return;
       }
       const p = Math.min(1, (elapsedNoSpeechSec - startSec) / Math.max(1, checkInSec - startSec));
-      examiner3d.setConfusion(0.52 + p * 0.28, { source: 'absence' });
+      examiner3d?.setConfusion(0.52 + p * 0.28, { source: 'absence' });
     } else {
       // Second quiet window before auto-pause: show clearer '?' / '?!' confusion
       const startSec = Math.max(3.0, checkInSec * 0.36);
       if (elapsedNoSpeechSec < startSec) {
-        examiner3d.setConfusion(0.18, { source: 'absence' });
+        examiner3d?.setConfusion(0.18, { source: 'absence' });
         return;
       }
       const p = Math.min(1, (elapsedNoSpeechSec - startSec) / Math.max(1, checkInSec - startSec));
-      examiner3d.setConfusion(0.62 + p * 0.34, { source: 'absence' });
+      examiner3d?.setConfusion(0.62 + p * 0.34, { source: 'absence' });
     }
   }
 
@@ -724,10 +702,8 @@ export function createWorkspaceController(
     }
   }
 
-  // Progress & Admin form status
+  // Progress form status
   let savingAttempt = false;
-  let savingGoals = false;
-  let adminBusy = false;
 
   function stopSpeakingClock(clearCallbacks = true): void {
     if (speakingTimerId !== null) {
@@ -746,12 +722,27 @@ export function createWorkspaceController(
   }
 
   function abortActiveSpeakingRun(releaseMic = false): void {
-    speakingSessionToken++;
+    if (necTest || necScreen !== 'login' || necUrl || failedSpeakingClips.size > 0) {
+      setNecClip(null);
+      necTest = null;
+      necError = '';
+      necScreen = 'login';
+      necPeaks = [];
+      speakingPhase = 'idle';
+      speakingTurnIdx = 0;
+      clearSpeakingResponses();
+      releaseMic = true;
+    }
+    speakingRunToken++;
+    speakingAiGrading = false;
     speakingPaused = false;
     speakingPauseReason = '';
     speakingPauseOfferVisible = false;
     speakingCheckInBusy = false;
     speakingCheckInCount = 0;
+    speakingEncouragingFired = false;
+    speakingCoherentStreak = 0;
+    speakingLastImpressedAt = 0;
     stopSpeakingClock(true);
     liveReactionMonitor.stop();
     speakingEngine.setExaminerPaused(false);
@@ -766,10 +757,10 @@ export function createWorkspaceController(
     }
     speakingMicMuted = false;
     speakingSpeechHeard = false;
-    examiner3d.clearConfusion();
-    examiner3d.setPaused(false);
-    examiner3d.setAudioLevels(0, 0);
-    examiner3d.setMood('idle');
+    examiner3d?.clearConfusion();
+    examiner3d?.setPaused(false);
+    examiner3d?.setAudioLevels(0, 0);
+    examiner3d?.setMood('idle');
   }
 
   function resetSpeakingExamState(releaseMic = false): void {
@@ -778,15 +769,21 @@ export function createWorkspaceController(
     speakingTurnIdx = 0;
     speakingPhase = 'idle';
     speakingTimeLeft = activeTest.turns[0]?.speakSec ?? 45;
+    clearSpeakingResponses();
+    speakingMicUnavailableReason = '';
+  }
+
+  function clearSpeakingResponses() {
+    for (const { url } of failedSpeakingClips.values()) URL.revokeObjectURL(url);
+    failedSpeakingClips.clear();
     speakingResponses = {};
-    speakingStageErrors = {};
     speakingStageStates = {};
     speakingStagePromises = {};
     speakingNotes = '';
     speakingResult = null;
+    speakingAttemptIds = new Map();
     speakingSavedCloud = false;
     speakingTranscriptOpen = false;
-    speakingMicUnavailableReason = '';
   }
 
   function stopSectionTimer(section: TimedSectionKey): void {
@@ -812,16 +809,255 @@ export function createWorkspaceController(
     stopListeningPlayback();
     cancelSpeakingPreload();
     abortActiveSpeakingRun(true);
-    examiner3d.unmount();
+    examiner3d?.unmount();
+  }
+
+  function syncListeningAudioDom(): void {
+    const pct =
+      listeningAudioDurationSec > 0
+        ? Math.min(100, Math.round((listeningAudioCurrentSec / listeningAudioDurationSec) * 100))
+        : 0;
+    rootEl?.querySelector('.ws-audio-bar[role="slider"]')?.setAttribute('aria-valuenow', String(pct));
+    const fillEl = rootEl?.querySelector<HTMLElement>('.ws-audio-fill');
+    if (fillEl) fillEl.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
+    const pctEl = rootEl?.querySelector<HTMLElement>('#ws-audio-pct-text');
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    const statusEl = rootEl?.querySelector<HTMLElement>('#ws-audio-status-text');
+    if (statusEl && listeningAudioEl && listeningAudioDurationSec > 0) {
+      const curLabel = fmtClock(Math.floor(listeningAudioCurrentSec));
+      const durLabel =
+        listeningAudioDurationSec > 0 ? fmtClock(Math.floor(listeningAudioDurationSec)) : '--:--';
+      statusEl.textContent = `${listeningPlaying ? 'Playing Authentic Audio' : 'Authentic Audio'} · ${curLabel} / ${durLabel}`;
+    }
+  }
+
+  function syncListeningControls(): void {
+    if (activeTab !== 'listening' || !rootEl) return;
+    const error = rootEl.querySelector<HTMLElement>('[data-listen-error]');
+    if (error) {
+      error.hidden = !listeningAudioError;
+      error.textContent = listeningAudioError;
+    }
+    const toggle = rootEl.querySelector<HTMLButtonElement>('#ws-listen-toggle');
+    if (toggle) {
+      toggle.innerHTML = listeningPlaying ? iconPauseSvg() : iconPlaySvg();
+      toggle.setAttribute('aria-label', listeningPlaying ? 'Pause audio' : 'Play audio');
+      toggle.setAttribute('title', listeningPlaying ? 'Pause audio' : 'Play audio');
+    }
+    const start = rootEl.querySelector<HTMLButtonElement>('#ws-listen-play-btn');
+    if (start) start.style.display = listeningPlaying || listeningPlayCount > 0 ? 'none' : '';
+    syncListeningAudioDom();
+  }
+
+  function canControlListening(): boolean {
+    return listeningPhase === 'submitted' || (listeningPhase === 'active' && listeningMode === 'practice');
+  }
+
+  function seekListening(amount: number, relative: boolean): void {
+    if (!canControlListening()) return;
+    const audio = listeningAudioEl;
+    if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = Math.max(0, Math.min(audio.duration, relative ? audio.currentTime + amount : audio.duration * amount));
+      listeningAudioCurrentSec = audio.currentTime;
+      listeningAudioResumeSec = audio.currentTime;
+      syncListeningAudioDom();
+    }
+  }
+
+  function toggleListeningPlayback(): void {
+    if (!canControlListening()) return;
+    const audio = listeningAudioEl;
+    if (listeningPlaying) {
+      if (audio) audio.pause();
+      listeningPlaying = false;
+      syncListeningControls();
+    } else if (audio) {
+      if (audio.ended) audio.currentTime = 0;
+      listeningPlaying = true;
+      syncListeningControls();
+      void audio.play().catch(() => {
+        if (listeningAudioEl !== audio) return;
+        listeningPlaying = false;
+        syncListeningControls();
+      });
+    } else {
+      startListeningPlayback(true, listeningAudioResumeSec);
+    }
   }
 
   function stopListeningPlayback(): void {
     listeningPlaying = false;
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    if (listeningAudioEl) {
       try {
-        window.speechSynthesis.cancel();
+        listeningAudioEl.onloadedmetadata = null;
+        listeningAudioEl.ontimeupdate = null;
+        listeningAudioEl.onended = null;
+        listeningAudioEl.onerror = null;
+        listeningAudioEl.pause();
+        listeningAudioEl.removeAttribute('src');
+        listeningAudioEl.load();
       } catch {
         // ignore
+      }
+      listeningAudioEl = null;
+    }
+  }
+
+  function resetListeningPlaybackState(): void {
+    listeningAudioError = '';
+    listeningInactivitySec = 0;
+    listeningWasPlayingOnPause = false;
+    listeningPlayCount = 0;
+    listeningAudioCurrentSec = 0;
+    listeningAudioDurationSec = 0;
+    listeningAudioResumeSec = 0;
+  }
+
+  function gradeListening(test: ListeningTest) {
+    return gradeListeningTest(test, listeningAnswers);
+  }
+
+  function findListeningEvidence(
+    test: ListeningTest, question: ListeningTest['questions'][number], answer: string
+  ): number {
+    return locateListeningEvidence(test, listeningAnswers, question, answer);
+  }
+
+  const pendingDrafts = new Map<string, { timer: number; value: string }>();
+  let draftNoticeTimer: number | null = null;
+  let loadedDraftUid: string | null = null;
+
+  function restoreIdleDrafts() {
+    if (readingPhase === 'idle') restoreReadingDraft(READING_TESTS[readingTestIdx].id);
+    if (listeningPhase === 'idle') restoreListeningDraft(LISTENING_TESTS[listeningTestIdx].id);
+    if (writingPhase === 'idle') {
+      const prompts = getAllWritingPrompts(getCloud());
+      restoreWritingDrafts(prompts.find((prompt) => prompt.id === writingPromptId) ?? prompts[0], prompts);
+    }
+  }
+
+  function draftKey(kind: DraftKind, id: string): string {
+    return buildDraftKey(getCloud().user?.uid, kind, id);
+  }
+
+  function readDraft<T>(kind: DraftKind, id: string): T | null {
+    return readStoredDraft<T>(getCloud().user?.uid, kind, id);
+  }
+
+  function showDraftNotice(): void {
+    let notice = document.getElementById('ws-draft-notice');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.id = 'ws-draft-notice';
+      notice.className = 'ws-notice ws-draft-notice is-ok t-small';
+      notice.setAttribute('role', 'status');
+      notice.textContent = 'Draft saved';
+      document.body.appendChild(notice);
+    }
+    if (draftNoticeTimer !== null) window.clearTimeout(draftNoticeTimer);
+    draftNoticeTimer = window.setTimeout(() => {
+      notice?.remove();
+      draftNoticeTimer = null;
+    }, 2500);
+  }
+
+  function flushDraft(key: string): void {
+    const pending = pendingDrafts.get(key);
+    if (!pending) return;
+    window.clearTimeout(pending.timer);
+    pendingDrafts.delete(key);
+    try {
+      localStorage.setItem(key, pending.value);
+    } catch {
+      return;
+    }
+    if (activeTab === 'writing') {
+      const current = getAllWritingPrompts(getCloud()).find((prompt) => prompt.id === writingPromptId);
+      if (current && getWritingPack(getAllWritingPrompts(getCloud()), current).some((prompt) => key === draftKey('w', prompt.id))) {
+        const badge = rootEl?.querySelector<HTMLElement>('[data-writing-draft-badge]');
+        if (badge) badge.style.removeProperty('display');
+      }
+    }
+    if (activeTab === 'reading' && key === draftKey('r', READING_TESTS[readingTestIdx].id) && readingPhase !== 'submitted') {
+      showDraftNotice();
+    }
+  }
+
+  function queueDraft(kind: DraftKind, id: string, draft: object): void {
+    const key = draftKey(kind, id);
+    window.clearTimeout(pendingDrafts.get(key)?.timer);
+    pendingDrafts.set(key, {
+      value: JSON.stringify(draft),
+      timer: window.setTimeout(() => flushDraft(key), 400),
+    });
+  }
+
+  function flushPendingDrafts(): void {
+    pendingDrafts.forEach((_, key) => flushDraft(key));
+  }
+
+  function clearDraft(kind: DraftKind, id: string): void {
+    const key = draftKey(kind, id);
+    window.clearTimeout(pendingDrafts.get(key)?.timer);
+    pendingDrafts.delete(key);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Storage may be unavailable.
+    }
+  }
+
+  function saveReadingDraft(): void {
+    if (readingPhase === 'submitted') return;
+    queueDraft('r', READING_TESTS[readingTestIdx].id, { answers: readingAnswers, flags: readingFlags, crossed: readingCrossed });
+  }
+
+  function restoreReadingDraft(id: string): void {
+    const draft = readDraft<{ answers: typeof readingAnswers; flags: typeof readingFlags; crossed?: typeof readingCrossed }>('r', id);
+    readingAnswers = draft?.answers ?? {};
+    readingFlags = draft?.flags ?? {};
+    readingCrossed = draft?.crossed ?? {};
+    readingReviewFilter = 'all';
+  }
+
+  function restoreListeningDraft(id: string): void {
+    const draft = readDraft<Record<string, string> | {
+      answers: typeof listeningAnswers; flags: typeof listeningFlags; crossed: typeof listeningCrossed;
+    }>('l', id);
+    const saved = draft && typeof draft.answers === 'object' ? draft as {
+      answers: typeof listeningAnswers; flags: typeof listeningFlags; crossed: typeof listeningCrossed;
+    } : null;
+    listeningAnswers = saved?.answers ?? (draft as Record<string, string> | null) ?? {};
+    listeningFlags = saved?.flags ?? {};
+    listeningCrossed = saved?.crossed ?? {};
+    listeningActiveQ = 0;
+  }
+
+  function saveListeningDraft(id: string): void {
+    if (listeningPhase !== 'submitted') {
+      queueDraft('l', id, { answers: listeningAnswers, flags: listeningFlags, crossed: listeningCrossed });
+    }
+  }
+
+  function saveWritingDraft(storageKey: string): void {
+    if (writingPhase === 'submitted') return;
+    const promptId = storageKey.split('::')[0];
+    const ownsKey = (key: string) => key === promptId || key.startsWith(`${promptId}::`);
+    queueDraft('w', promptId, {
+      text: Object.fromEntries(Object.entries(writingDrafts).filter(([key]) => ownsKey(key))),
+      transformations: Object.fromEntries(Object.entries(transformAnswers).filter(([key]) => ownsKey(key))),
+    });
+  }
+
+  function restoreWritingDrafts(current: WritingPrompt, allPrompts: WritingPrompt[]): void {
+    for (const prompt of getWritingPack(allPrompts, current)) {
+      const draft = readDraft<{ text: typeof writingDrafts; transformations: typeof transformAnswers }>('w', prompt.id);
+      const keys = prompt.tasks?.length
+        ? prompt.tasks.map((task) => getWritingTaskStorageKey(prompt.id, task.id))
+        : [prompt.id];
+      for (const key of keys) {
+        writingDrafts[key] = draft?.text?.[key] ?? '';
+        transformAnswers[key] = draft?.transformations?.[key] ?? {};
       }
     }
   }
@@ -907,7 +1143,10 @@ export function createWorkspaceController(
       readingInactivitySec = 0;
     } else if (section === 'listening') {
       listeningWasPlayingOnPause = listeningPlaying;
-      listeningResumeCueIdx = Math.max(0, listeningCueIdx);
+      listeningAudioResumeSec =
+        listeningAudioEl && Number.isFinite(listeningAudioEl.currentTime)
+          ? listeningAudioEl.currentTime
+          : listeningAudioCurrentSec;
       stopListeningPlayback();
       listeningPhase = 'paused';
       listeningPauseReason = reason;
@@ -922,6 +1161,34 @@ export function createWorkspaceController(
     render();
   }
 
+  function renderHighlightSwatches(selectionPopover: boolean): string {
+    return renderHighlightSwatchesView(selectionPopover, readingHighlightColor, highlightColors);
+  }
+
+  function renderExamToolsMenu(includeReadingTools: boolean): string {
+    return renderExamToolsMenuView({
+      includeReadingTools,
+      examToolsOpen,
+      readingTextSize,
+      readingHighlightColor,
+      inactivityAutoPauseEnabled,
+      sizes,
+    });
+  }
+
+  function setExamToolsOpen(open: boolean): void {
+    examToolsOpen = open;
+    const toggle = rootEl?.querySelector('[data-exam-tools-toggle]');
+    toggle?.classList.toggle('is-open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    const popover = rootEl?.querySelector<HTMLElement>('#ws-exam-tools');
+    if (popover) {
+      popover.classList.toggle('is-open', open);
+      if (open) popover.removeAttribute('inert');
+      else popover.setAttribute('inert', '');
+    }
+  }
+
   function startSectionTimer(section: TimedSectionKey): void {
     stopSectionTimer(section);
     const id = window.setInterval(() => {
@@ -933,8 +1200,7 @@ export function createWorkspaceController(
       if (section === 'reading') {
         if (readingTimeLeft > 0) {
           readingTimeLeft--;
-          const el = document.getElementById('ws-reading-clock');
-          if (el) el.textContent = fmtClock(readingTimeLeft);
+          updateClockDom('ws-reading-clock', readingTimeLeft);
         }
         if (readingTimeLeft <= 0) {
           stopSectionTimer('reading');
@@ -942,23 +1208,24 @@ export function createWorkspaceController(
           void submitReadingExam(true);
           return;
         }
-        readingInactivitySec++;
-        if (readingInactivitySec === SECTION_CHECKIN_IDLE_SEC && !readingPauseOfferVisible) {
-          readingPauseOfferVisible = true;
-          playCheckInBeep();
-          syncSectionOfferDom('reading');
-        } else if (readingInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
-          playAutoPauseBeep();
-          pauseSectionExam(
-            'reading',
-            `Paused automatically after inactivity — clock frozen at ${fmtClock(readingTimeLeft)}. Click Resume whenever you're ready.`
-          );
+        if (inactivityAutoPauseEnabled) {
+          readingInactivitySec++;
+          if (readingInactivitySec === SECTION_CHECKIN_IDLE_SEC && !readingPauseOfferVisible) {
+            readingPauseOfferVisible = true;
+            playCheckInBeep();
+            syncSectionOfferDom('reading');
+          } else if (readingInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
+            playAutoPauseBeep();
+            pauseSectionExam(
+              'reading',
+              `Paused automatically after inactivity — clock frozen at ${fmtClock(readingTimeLeft)}. Click Resume whenever you're ready.`
+            );
+          }
         }
       } else if (section === 'listening') {
         if (listeningTimeLeft > 0) {
           listeningTimeLeft--;
-          const el = document.getElementById('ws-listening-clock');
-          if (el) el.textContent = fmtClock(listeningTimeLeft);
+          updateClockDom('ws-listening-clock', listeningTimeLeft);
         }
         if (listeningTimeLeft <= 0) {
           stopSectionTimer('listening');
@@ -966,27 +1233,28 @@ export function createWorkspaceController(
           void submitListeningExam(true);
           return;
         }
-        if (listeningPlaying) {
-          listeningInactivitySec = 0;
-        } else {
-          listeningInactivitySec++;
-          if (listeningInactivitySec === SECTION_CHECKIN_IDLE_SEC && !listeningPauseOfferVisible) {
-            listeningPauseOfferVisible = true;
-            playCheckInBeep();
-            syncSectionOfferDom('listening');
-          } else if (listeningInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
-            playAutoPauseBeep();
-            pauseSectionExam(
-              'listening',
-              `Paused automatically after inactivity — clock frozen at ${fmtClock(listeningTimeLeft)}. Click Resume whenever you're ready.`
-            );
+        if (inactivityAutoPauseEnabled) {
+          if (listeningPlaying) {
+            listeningInactivitySec = 0;
+          } else {
+            listeningInactivitySec++;
+            if (listeningInactivitySec === SECTION_CHECKIN_IDLE_SEC && !listeningPauseOfferVisible) {
+              listeningPauseOfferVisible = true;
+              playCheckInBeep();
+              syncSectionOfferDom('listening');
+            } else if (listeningInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
+              playAutoPauseBeep();
+              pauseSectionExam(
+                'listening',
+                `Paused automatically after inactivity — clock frozen at ${fmtClock(listeningTimeLeft)}. Click Resume whenever you're ready.`
+              );
+            }
           }
         }
       } else {
         if (writingTimeLeft > 0) {
           writingTimeLeft--;
-          const el = document.getElementById('ws-writing-clock');
-          if (el) el.textContent = fmtClock(writingTimeLeft);
+          updateClockDom('ws-writing-clock', writingTimeLeft);
         }
         if (writingTimeLeft <= 0) {
           stopSectionTimer('writing');
@@ -994,17 +1262,19 @@ export function createWorkspaceController(
           void submitWritingExam(true);
           return;
         }
-        writingInactivitySec++;
-        if (writingInactivitySec === SECTION_CHECKIN_IDLE_SEC && !writingPauseOfferVisible) {
-          writingPauseOfferVisible = true;
-          playCheckInBeep();
-          syncSectionOfferDom('writing');
-        } else if (writingInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
-          playAutoPauseBeep();
-          pauseSectionExam(
-            'writing',
-            `Paused automatically after inactivity — clock frozen at ${fmtClock(writingTimeLeft)}. Click Resume whenever you're ready.`
-          );
+        if (inactivityAutoPauseEnabled) {
+          writingInactivitySec++;
+          if (writingInactivitySec === SECTION_CHECKIN_IDLE_SEC && !writingPauseOfferVisible) {
+            writingPauseOfferVisible = true;
+            playCheckInBeep();
+            syncSectionOfferDom('writing');
+          } else if (writingInactivitySec >= SECTION_AUTOPAUSE_IDLE_SEC) {
+            playAutoPauseBeep();
+            pauseSectionExam(
+              'writing',
+              `Paused automatically after inactivity — clock frozen at ${fmtClock(writingTimeLeft)}. Click Resume whenever you're ready.`
+            );
+          }
         }
       }
     }, 1000);
@@ -1019,6 +1289,7 @@ export function createWorkspaceController(
     playBeep();
     if (section === 'reading') {
       readingPhase = 'active';
+      satModule2Unlocked = false;
       readingPauseReason = '';
       readingPauseOfferVisible = false;
       readingInactivitySec = 0;
@@ -1030,7 +1301,8 @@ export function createWorkspaceController(
       listeningPauseOfferVisible = false;
       listeningInactivitySec = 0;
       startSectionTimer('listening');
-      startListeningPlayback(0, true);
+      render();
+      startListeningPlayback(true);
     } else {
       writingPhase = 'active';
       writingPauseReason = '';
@@ -1053,18 +1325,15 @@ export function createWorkspaceController(
       render();
     } else if (section === 'listening') {
       const shouldResumeAudio = listeningWasPlayingOnPause;
-      const cueIdx = listeningResumeCueIdx;
+      const resumeSec = listeningAudioResumeSec;
       listeningWasPlayingOnPause = false;
       listeningPhase = 'active';
       listeningPauseReason = '';
       listeningPauseOfferVisible = false;
       listeningInactivitySec = 0;
       startSectionTimer('listening');
-      if (shouldResumeAudio) {
-        startListeningPlayback(cueIdx, true);
-      } else {
-        render();
-      }
+      render();
+      if (shouldResumeAudio) startListeningPlayback(true, resumeSec);
     } else {
       writingPhase = 'active';
       writingPauseReason = '';
@@ -1075,56 +1344,13 @@ export function createWorkspaceController(
     }
   }
 
-  function renderGlobalPauseBtn(id: string, paused: boolean, label: string): string {
-    const actionLabel = paused ? `Resume ${label}` : `Pause ${label}`;
-    const iconSvg = paused
-      ? `<svg class="ws-pixel-pause-icon" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="9" fill="currentColor"/><rect x="2" y="1" width="1" height="7" fill="currentColor"/><rect x="3" y="1" width="1" height="7" fill="currentColor"/><rect x="4" y="2" width="1" height="5" fill="currentColor"/><rect x="5" y="2" width="1" height="5" fill="currentColor"/><rect x="6" y="3" width="1" height="3" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/></svg>`
-      : `<svg class="ws-pixel-pause-icon" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="7" fill="currentColor"/><rect x="5" y="1" width="2" height="7" fill="currentColor"/></svg>`;
-    return `<button type="button" class="ws-pixel-pause-btn ws-pause-btn${paused ? ' is-paused' : ''}" id="${id}" aria-pressed="${paused ? 'true' : 'false'}" aria-label="${esc(actionLabel)}" title="${esc(actionLabel)}">${iconSvg}</button>`;
-  }
-
-  function renderGlobalStartBtn(id: string, label: string, showText = false): string {
-    const actionLabel = `Start ${label}`;
-    const playSvg = `<svg class="ws-pixel-pause-icon" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="9" fill="currentColor"/><rect x="2" y="1" width="1" height="7" fill="currentColor"/><rect x="3" y="1" width="1" height="7" fill="currentColor"/><rect x="4" y="2" width="1" height="5" fill="currentColor"/><rect x="5" y="2" width="1" height="5" fill="currentColor"/><rect x="6" y="3" width="1" height="3" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/></svg>`;
-    return `<button type="button" class="ws-pixel-pause-btn${showText ? ' ws-pixel-start-btn t-micro' : ''}" id="${id}" aria-label="${esc(actionLabel)}" title="${esc(actionLabel)}">${playSvg}${showText ? '<span>Start</span>' : ''}</button>`;
-  }
-
-  function renderSectionStartGate(opts: {
-    section: TimedSectionKey;
-    source: string;
-    title: string;
-    summary?: string;
-    meta: string[];
-  }): string {
-    return `
-      <div class="ws-exam-gate">
-        <div class="ws-exam-gate-card">
-          <p class="t-micro fw-600" style="color:var(--cobalt);">${esc(opts.source)}</p>
-          <h2 class="t-h2" style="margin-top:6px;">${esc(opts.title)}</h2>
-          ${opts.summary ? `<p class="t-small" style="margin-top:8px;opacity:0.86;">${esc(opts.summary)}</p>` : ''}
-          <div class="ws-exam-gate-meta t-micro tnum">
-            ${opts.meta.map((m) => `<span>${esc(m)}</span>`).join('<span aria-hidden="true">·</span>')}
-          </div>
-          <div class="ws-exam-gate-footer" style="justify-content:flex-end;">
-            ${renderGlobalStartBtn(`ws-${opts.section}-start-btn-gate`, opts.section, true)}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderSectionPauseOverlay(section: TimedSectionKey, label: string, _timeLeft: number, _reason: string): string {
-    return `
-      <div class="ws-pause-overlay" role="dialog" aria-label="${esc(label)} paused">
-        <div class="ws-pause-card">
-          <p class="t-micro fw-600" style="color:var(--sodium);">TIME FROZEN</p>
-          <h3 class="t-h2" style="color:#FFFFFF;margin-top:4px;">${esc(label)} Paused</h3>
-          <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;">
-            <button type="button" class="btn-primary btn-sm t-small" id="ws-${section}-resume-btn"><span>Resume</span></button>
-          </div>
-        </div>
-      </div>
-    `;
+  function findRouteTestIndex<T extends { id: string }>(
+    tests: readonly T[],
+    testId: string | undefined,
+    matchesExam: (test: T) => boolean
+  ): number {
+    const explicit = testId ? tests.findIndex((test) => test.id === testId) : -1;
+    return explicit >= 0 ? explicit : tests.findIndex(matchesExam);
   }
 
   function getActiveCatalogExam(snap: CloudSnapshot): CatalogExam | null {
@@ -1135,8 +1361,10 @@ export function createWorkspaceController(
   function isCurrentRunnerSubmitted(): boolean {
     if (activeTab === 'reading') return readingPhase === 'submitted';
     if (activeTab === 'listening') return listeningPhase === 'submitted';
-    if (activeTab === 'writing') return writingPhase === 'submitted';
-    if (activeTab === 'speaking') return speakingPhase === 'complete';
+    if (activeTab === 'writing') return writingPhase === 'submitted' && !writingAiGrading && !savingAttempt;
+    if (activeTab === 'speaking') {
+      return speakingPhase === 'complete' && !failedSpeakingClips.size && !speakingAiGrading && !savingAttempt;
+    }
     return false;
   }
 
@@ -1152,7 +1380,10 @@ export function createWorkspaceController(
     } else if (activeTab === 'listening' && listeningPhase === 'active') {
       stopSectionTimer('listening');
       listeningWasPlayingOnPause = listeningPlaying;
-      listeningResumeCueIdx = Math.max(0, listeningCueIdx);
+      listeningAudioResumeSec =
+        listeningAudioEl && Number.isFinite(listeningAudioEl.currentTime)
+          ? listeningAudioEl.currentTime
+          : listeningAudioCurrentSec;
       stopListeningPlayback();
       listeningPhase = 'paused';
       listeningPauseReason = `${reasonPrefix} — clock frozen at ${fmtClock(listeningTimeLeft)}.`;
@@ -1170,7 +1401,7 @@ export function createWorkspaceController(
     if (activeTab === 'speaking') {
       cancelSpeakingPreload();
       abortActiveSpeakingRun(true);
-      examiner3d.unmount();
+      examiner3d?.unmount();
     }
   }
 
@@ -1211,18 +1442,49 @@ export function createWorkspaceController(
     }
   }
 
-  function loadCatalogPartIntoPlayer(
+  async function loadCatalogPartIntoPlayer(
     exam: CatalogExam,
     partIndex: number,
     mode: 'single' | 'full',
     sittingOverride?: FullExamSitting | null
-  ): void {
+  ): Promise<void> {
     const safeIdx = Math.max(0, Math.min(exam.parts.length - 1, partIndex));
     const part = exam.parts[safeIdx];
     if (!part) return;
+    const launchVersion = ++catalogLaunchVersion;
+    const pending = loadPracticeTest(part.testId);
+    if (pending) {
+      const route = window.location.hash;
+      const mounted = rootEl;
+      const uid = getCloud().user?.uid;
+      const modalId = selectedModalExamId;
+      const stillSelected = () => launchVersion === catalogLaunchVersion && mounted === rootEl &&
+        route === window.location.hash && uid === getCloud().user?.uid && modalId === selectedModalExamId;
+      const progress = mounted?.querySelector<HTMLElement>('[data-practice-load-status]');
+      if (progress) {
+        progress.hidden = false;
+        progress.textContent = 'Loading section…';
+      }
+      try {
+        await pending;
+      } catch {
+        if (stillSelected()) {
+          const currentProgress = rootEl?.querySelector<HTMLElement>('[data-practice-load-status]');
+          if (currentProgress) {
+            currentProgress.hidden = false;
+            currentProgress.textContent = 'Could not load the section. Select it again to retry.';
+          } else {
+            setNotice('Could not load the section. Try again.', 'err');
+          }
+        }
+        return;
+      }
+      if (!stillSelected()) return;
+    }
 
     pauseActiveRunnerIfNeeded();
     selectedModalExamId = null;
+    catalogModalTrigger = null;
     runnerMode = mode;
     activeCatalogExamId = exam.id;
     activeCatalogPartIndex = safeIdx;
@@ -1250,6 +1512,8 @@ export function createWorkspaceController(
     }
 
     progressFocusExam = exam.examId;
+    progressVariant = exam.tier ?? exam.branch ?? 'all';
+    progressShowAllExams = false;
     setStoredFocusExam(exam.examId);
 
     if (part.workspaceTab === 'reading') {
@@ -1258,12 +1522,14 @@ export function createWorkspaceController(
       readingTestIdx = idx >= 0 ? idx : 0;
       readingSectionIdx = 0;
       satQuestionIdx = 0;
+      satModule2Unlocked = false;
+      readingMobilePane = 'passage';
+      mobilePaneScroll = { passage: 0, questions: 0 };
       satNavOpen = false;
       satRefSheetOpen = false;
-      readingAnswers = {};
-      readingFlags = {};
       readingCrossed = {};
       const loadedTest = READING_TESTS[readingTestIdx];
+      restoreReadingDraft(loadedTest.id);
       readingActiveQ = getTestPaletteItems(loadedTest, {}, {})[0]?.num ?? 1;
       readingPhase = 'idle';
       readingPauseReason = '';
@@ -1277,15 +1543,11 @@ export function createWorkspaceController(
       stopListeningPlayback();
       listeningTestIdx = idx >= 0 ? idx : 0;
       listeningSectionIdx = 0;
-      listeningAnswers = {};
+      restoreListeningDraft(LISTENING_TESTS[listeningTestIdx].id);
       listeningPhase = 'idle';
       listeningPauseReason = '';
       listeningPauseOfferVisible = false;
-      listeningInactivitySec = 0;
-      listeningWasPlayingOnPause = false;
-      listeningResumeCueIdx = 0;
-      listeningCueIdx = -1;
-      listeningPlayCount = 0;
+      resetListeningPlaybackState();
       listeningSavedCloud = false;
       listeningTimeLeft = LISTENING_TESTS[listeningTestIdx].durationSec;
     } else if (part.workspaceTab === 'writing') {
@@ -1294,6 +1556,7 @@ export function createWorkspaceController(
       const match = allPrompts.find((p) => p.id === part.testId) || allPrompts[0];
       stopSectionTimer('writing');
       writingPromptId = match.id;
+      restoreWritingDrafts(match, allPrompts);
       writingSectionIdx = 0;
       writingTimeLeft = match.durationSec;
       writingPhase = 'idle';
@@ -1309,14 +1572,17 @@ export function createWorkspaceController(
       resetSpeakingExamState(false);
     }
 
+    examToolsOpen = false;
     activeTab = part.workspaceTab;
     window.history.replaceState(
       null,
       '',
       `#/workspace/${part.workspaceTab}?exam=${encodeURIComponent(exam.examId)}&test=${encodeURIComponent(part.testId)}`
     );
-    render();
-    rootEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    withRouteWipe(() => {
+      render();
+      window.scrollTo(0, 0);
+    });
   }
 
   function launchFullLengthExam(exam: CatalogExam, resumeExisting: boolean): void {
@@ -1324,7 +1590,6 @@ export function createWorkspaceController(
     const uid = snap.user?.uid || 'guest';
     let sitting: FullExamSitting | null = resumeExisting ? loadFullExamSitting(uid, exam.id) : null;
     if (!sitting) {
-      clearFullExamSitting(uid, exam.id);
       sitting = {
         examId: exam.id,
         partIndex: 0,
@@ -1342,12 +1607,16 @@ export function createWorkspaceController(
   }
 
   function returnToCatalog(openModalId: string | null = null): void {
-    pauseActiveRunnerIfNeeded('Paused when returning to Exam Catalog');
-    showFullSummary = false;
-    activeTab = 'catalog';
-    selectedModalExamId = openModalId;
-    window.history.replaceState(null, '', '#/workspace');
-    render();
+    withRouteWipe(() => {
+      pauseActiveRunnerIfNeeded('Paused when returning to Exams');
+      showFullSummary = false;
+      examToolsOpen = false;
+      activeTab = 'catalog';
+      selectedModalExamId = openModalId;
+      window.history.replaceState(null, '', '#/workspace');
+      render();
+      window.scrollTo(0, 0);
+    });
   }
 
   async function submitReadingExam(autoTriggered = false): Promise<void> {
@@ -1359,6 +1628,7 @@ export function createWorkspaceController(
     readingPauseReason = '';
     readingInactivitySec = 0;
     readingPhase = 'submitted';
+    clearDraft('r', test.id);
     const evalRes = evaluateReadingTest(test, readingAnswers);
     const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, evalRes.correct, evalRes.total);
     const elapsed = Math.max(10, test.durationSec - readingTimeLeft);
@@ -1388,17 +1658,20 @@ export function createWorkspaceController(
   async function submitListeningExam(autoTriggered = false): Promise<void> {
     const test = LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0];
     stopSectionTimer('listening');
-    stopListeningPlayback();
+    if (listeningAudioEl && Boolean(resolveListeningAudioUrl(test))) {
+      listeningAudioEl.pause();
+      listeningPlaying = false;
+      listeningAudioResumeSec = 0;
+    } else {
+      stopListeningPlayback();
+    }
     listeningWasPlayingOnPause = false;
     listeningPauseOfferVisible = false;
     listeningPauseReason = '';
     listeningInactivitySec = 0;
     listeningPhase = 'submitted';
-    let correct = 0;
-    test.questions.forEach((q) => {
-      const u = (listeningAnswers[q.id] || '').trim().toLowerCase();
-      if (q.answers.includes(u)) correct++;
-    });
+    clearDraft('l', test.id);
+    const correct = gradeListening(test).correct.size;
     const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, correct, test.questions.length);
     const elapsed = Math.max(10, test.durationSec - listeningTimeLeft);
     recordFullExamPartResult(test.id, {
@@ -1419,26 +1692,62 @@ export function createWorkspaceController(
       band: nativeScore.compatBand,
       scoreText: nativeScore.scoreText,
       durationSec: elapsed,
-      summary: `${test.source}: ${nativeScore.headline} under ${listeningExamLock ? 'single-play exam lock' : 'practice replay'}.`,
+      summary: `${test.source}: ${nativeScore.headline} under ${listeningMode === 'exam' ? 'single-play exam lock' : 'practice replay'}.`,
     });
     render();
   }
 
-  function getWritingPack(allPrompts: WritingPrompt[], current: WritingPrompt): WritingPrompt[] {
-    if (!current.groupId) return [current];
-    const pack = allPrompts.filter((p) => p.groupId === current.groupId);
-    return pack.length > 1 ? pack : [current];
+  function renderGradePending(skill: 'writing' | 'speaking'): string {
+    return `<div class="ws-grade-pending" role="status"><span>AI Examiner grading your ${skill === 'writing' ? 'writing' : 'speaking responses'} with Gemini…</span></div>`;
   }
 
-  function getWritingTaskStorageKey(promptId: string, taskId: string): string {
-    return `${promptId}::${taskId}`;
+  function renderGradeBadge(
+    result: WritingRubricResult | SpeakingRubricResult,
+    skill: 'writing' | 'speaking',
+    canRetry: boolean,
+  ): string {
+    if (result.gradedBy === 'ai') return '<span class="ws-grade-badge is-ai">AI Graded · Gemini</span>';
+    return `<span class="ws-grade-badge is-heuristic">Quick Estimate</span>
+      ${result.aiError ? `<p class="t-micro">${esc(result.aiError)}</p>` : ''}
+      ${canRetry ? `<button type="button" class="ws-grade-retry-btn" data-retry-ai-${skill} ${savingAttempt ? 'disabled' : ''}>Retry AI Grading</button>` : ''}`;
   }
 
-  async function submitWritingExam(autoTriggered = false): Promise<void> {
+  async function submitWritingExam(autoTriggered = false, retry = false): Promise<void> {
+    if (writingAiGrading || savingAttempt || (retry ? writingPhase !== 'submitted' : writingPhase === 'submitted')) return;
     const snap = getCloud();
     const allPrompts = getAllWritingPrompts(snap);
-    const current = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
-    const elapsedBase = Math.max(20, current.durationSec - writingTimeLeft);
+    const current = retry ? writingGradingSession?.prompt : (allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0]);
+    if (!current) return;
+    const session = retry ? writingGradingSession : {
+      prompt: current, timeLeft: writingTimeLeft, uid: snap.user?.uid, attempts: new Map<string, string>(),
+    };
+    if (!session || session.uid !== snap.user?.uid) return;
+    const elapsedBase = Math.max(20, current.durationSec - session.timeLeft);
+    const pack = getWritingPack(allPrompts, current);
+    const proseUnits = current.tasks?.length
+      ? current.tasks.map((task) => ({ task, key: getWritingTaskStorageKey(current.id, task.id) }))
+      : pack.map((task) => ({ task, key: task.id }));
+    const proseToGrade = proseUnits.filter(({ task, key }) =>
+      !task.transformItems?.length && writingDrafts[key]?.trim() &&
+      (!retry || (writingResultsById[key]?.gradedBy === 'heuristic' && writingResultsById[key].words >= 15))
+    );
+    const gradeProse = async () => {
+      writingGradingSession = session;
+      writingAiGrading = proseToGrade.length > 0;
+      if (writingAiGrading) {
+        render();
+        if (activeTab === 'writing') {
+          rootEl?.querySelector('.ws-grade-pending')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+      }
+      const grades = await Promise.all(proseToGrade.map(async ({ task, key }) => ({
+        key,
+        result: await gradeWritingWithAi({ ...task, examId: current.examId }, writingDrafts[key].trim()),
+      })));
+      if (writingGradingSession !== session || getCloud().user?.uid !== session.uid) return null;
+      writingAiGrading = false;
+      return new Map(grades.map(({ key, result }) => [key, result]));
+    };
 
     // Case 1: Multi-task prompt (NEC Part D: Summary/Report/Essay or HSG Part IV: Rewrite + Essay)
     if (current.tasks && current.tasks.length > 0) {
@@ -1474,6 +1783,9 @@ export function createWorkspaceController(
       writingPauseReason = '';
       writingInactivitySec = 0;
       writingPhase = 'submitted';
+      clearDraft('w', current.id);
+      const grades = await gradeProse();
+      if (!grades) return;
 
       let ratioSum = 0;
       let weightSum = 0;
@@ -1491,19 +1803,26 @@ export function createWorkspaceController(
           noteBits.push(`${t.shortLabel}: ${evalRes.keyedCount > 0 ? `${evalRes.correctCount}/${evalRes.keyedCount}` : `${evalRes.answeredCount}/${evalRes.totalCount}`}`);
         } else {
           const text = (writingDrafts[key] || '').trim();
-          const res = evaluateWritingRubric(text, t.minWords, t.task === 'task1');
-          writingResultsById[key] = res;
+          const res = grades.get(key) ?? (retry ? writingResultsById[key] : undefined) ??
+            evaluateWritingRubric(text, t.minWords, t.task === 'task1');
+          const w = t.task === 'task2' ? 2 : 1;
+          weightSum += w;
           if (res.words > 0) {
-            const w = t.task === 'task2' ? 2 : 1;
+            writingResultsById[key] = res;
             ratioSum += res.qualityRatio * w;
-            weightSum += w;
             totalWords += res.words;
-            writingResult = res;
+          } else if (!retry) {
+            delete writingResultsById[key];
           }
           noteBits.push(`${t.shortLabel}: ${res.words}w`);
         }
       }
 
+      if (retry && !Array.from(grades.values()).some((grade) => grade.gradedBy === 'ai')) {
+        render();
+        return;
+      }
+      writingSavedCloud = false;
       const avgRatio = weightSum > 0 ? ratioSum / weightSum : 0.45;
       const nativeScore = buildNativeRubricScore(
         current.examId,
@@ -1523,7 +1842,7 @@ export function createWorkspaceController(
         setNotice(`Time is up — Writing parts scored (${nativeScore.headline}).`, 'ok');
       }
       render();
-      writingSavedCloud = await persistAttemptToCloud({
+      const saved = await persistAttemptToCloud({
         skill: 'writing',
         testId: current.id,
         testTitle: current.title,
@@ -1531,13 +1850,13 @@ export function createWorkspaceController(
         scoreText: nativeScore.scoreText,
         durationSec: elapsedBase,
         summary: `${nativeScore.headline} · ${noteBits.join(' · ')}.`,
-      });
+      }, session.attempts);
+      if (writingGradingSession === session) writingSavedCloud = saved;
       render();
       return;
     }
 
     // Case 2: Sibling Pack (e.g., IELTS Mock 01 Task 1 + Task 2, Cambridge 20, Olympic 30/4) or Standalone prompt
-    const pack = getWritingPack(allPrompts, current);
     const readyItems = pack.filter((p) => {
       if (p.transformItems && p.transformItems.length > 0) {
         const evalRes = evaluateTransformationAnswers(p.transformItems, transformAnswers[p.id] || {});
@@ -1577,6 +1896,9 @@ export function createWorkspaceController(
     writingPauseReason = '';
     writingInactivitySec = 0;
     writingPhase = 'submitted';
+    pack.forEach((prompt) => clearDraft('w', prompt.id));
+    const grades = await gradeProse();
+    if (!grades) return;
 
     const scoredEntries: Array<{
       prompt: WritingPrompt;
@@ -1586,8 +1908,13 @@ export function createWorkspaceController(
       summary: string;
     }> = [];
 
-    for (const p of readyItems) {
-      const pElapsed = Math.max(20, p.durationSec - Math.min(p.durationSec, writingTimeLeft));
+    for (const p of pack) {
+      const attempted = readyItems.includes(p) || grades.has(p.id);
+      if (retry && !grades.has(p.id)) continue;
+      // Do not record zero-score completions for untouched standalone prompts in a visual/multi-prompt pack;
+      // multi-task exams (e.g. NEC Summary + Essay) use prompt.tasks inside a single WritingPrompt.
+      if (!attempted && (p.transformItems?.length || pack.length === 1 || p.id !== current.id)) continue;
+      const pElapsed = Math.max(20, p.durationSec - Math.min(p.durationSec, session.timeLeft));
       if (p.transformItems && p.transformItems.length > 0) {
         const evalRes = evaluateTransformationAnswers(p.transformItems, transformAnswers[p.id] || {});
         transformEvalsById[p.id] = evalRes;
@@ -1617,9 +1944,14 @@ export function createWorkspaceController(
         });
       } else {
         const text = (writingDrafts[p.id] || '').trim();
-        const res = evaluateWritingRubric(text, p.minWords, p.task === 'task1');
+        const rubric = grades.get(p.id) ?? evaluateWritingRubric(text, p.minWords, p.task === 'task1');
+        const res = attempted ? rubric : {
+          ...rubric, overall: 0, qualityRatio: 0, ta: 0, cc: 0, lr: 0, gra: 0,
+          notes: [rubric.words ? 'Response below the 20-word scoring minimum.' : 'No response submitted.'],
+        };
         writingResultsById[p.id] = res;
-        if (p.id === current.id) writingResult = res;
+        if (p.id === writingPromptId) writingResult = res;
+        if (retry && res.gradedBy !== 'ai') continue;
         const nativeWriting = buildNativeRubricScore(
           p.examId,
           p.sectionKey,
@@ -1648,6 +1980,11 @@ export function createWorkspaceController(
       }
     }
 
+    if (scoredEntries.length === 0) {
+      render();
+      return;
+    }
+    writingSavedCloud = false;
     const primaryEntry = scoredEntries.find((e) => e.prompt.id === current.id) || scoredEntries[0];
     if (autoTriggered && primaryEntry) {
       setNotice(`Time is up — Writing scored (${primaryEntry.headline}).`, 'ok');
@@ -1656,6 +1993,7 @@ export function createWorkspaceController(
 
     let allSaved = true;
     for (const entry of scoredEntries) {
+      if (getCloud().user?.uid !== session.uid) return;
       const ok = await persistAttemptToCloud({
         skill: 'writing',
         testId: entry.prompt.id,
@@ -1664,53 +2002,88 @@ export function createWorkspaceController(
         scoreText: entry.scoreText,
         durationSec: elapsedBase,
         summary: entry.summary,
-      });
+      }, session.attempts);
       if (!ok) allSaved = false;
     }
-    writingSavedCloud = allSaved;
+    if (writingGradingSession === session) writingSavedCloud = allSaved;
     render();
+  }
+
+  function clearNoticeTimers(): void {
+    if (noticeTimerId !== null) {
+      window.clearTimeout(noticeTimerId);
+      noticeTimerId = null;
+    }
+    if (noticeRemoveTimerId !== null) {
+      window.clearTimeout(noticeRemoveTimerId);
+      noticeRemoveTimerId = null;
+    }
+  }
+
+  function removeNoticeToast(immediate = false): void {
+    clearNoticeTimers();
+    const el = document.getElementById('ws-notice-toast');
+    if (!el) return;
+    if (immediate) {
+      el.remove();
+      return;
+    }
+    el.classList.add('is-leaving');
+    noticeRemoveTimerId = window.setTimeout(() => {
+      noticeRemoveTimerId = null;
+      document.getElementById('ws-notice-toast')?.remove();
+    }, 260);
+  }
+
+  function syncNoticeToast(msg: string, kind: 'ok' | 'err'): void {
+    clearNoticeTimers();
+    document.getElementById('ws-notice-toast')?.remove();
+    if (!msg) return;
+    const toast = document.createElement('div');
+    toast.id = 'ws-notice-toast';
+    toast.className = `ws-notice ${kind === 'err' ? 'is-err' : 'is-ok'} t-small`;
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.innerHTML = `<span>${esc(msg)}</span><button type="button" class="btn-text t-micro" id="ws-notice-dismiss">Dismiss</button>`;
+    toast.querySelector('#ws-notice-dismiss')?.addEventListener('click', () => {
+      statusNotice = '';
+      statusKind = '';
+      removeNoticeToast();
+    });
+    document.body.appendChild(toast);
+    noticeTimerId = window.setTimeout(() => {
+      noticeTimerId = null;
+      statusNotice = '';
+      statusKind = '';
+      removeNoticeToast();
+    }, 3500);
   }
 
   function setNotice(msg: string, kind: 'ok' | 'err' = 'ok'): void {
     statusNotice = msg;
     statusKind = kind;
+    syncNoticeToast(msg, kind);
   }
 
   async function handleGoogleLogin(): Promise<void> {
     if (authBusy) return;
     authBusy = true;
-    statusNotice = '';
-    render();
+    loginError = '';
+    updateLoginButton();
     try {
       await signInWithGoogle();
-      setNotice('Signed in with Google. Your IELTS attempts and band goals now sync to Firebase.', 'ok');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
       if (msg.includes('popup-closed-by-user')) {
-        setNotice('Google sign-in popup was closed before completing authentication.', 'err');
+        loginError = 'Google sign-in was cancelled. You can try again.';
       } else if (msg.includes('popup-blocked')) {
-        setNotice('Browser blocked the Google sign-in popup. Please allow popups for this site and try again.', 'err');
+        loginError = 'Allow popups for this site and try again.';
       } else {
-        setNotice(`Google Sign-In error: ${msg}`, 'err');
+        loginError = `Google Sign-In error: ${msg}`;
       }
     } finally {
       authBusy = false;
-      render();
-    }
-  }
-
-  async function handleSignOut(): Promise<void> {
-    if (authBusy) return;
-    authBusy = true;
-    render();
-    try {
-      await signOutUser();
-      setNotice('Signed out cleanly. Sign back in with Google anytime to resume cloud sync.', 'ok');
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Sign-out failed.', 'err');
-    } finally {
-      authBusy = false;
-      render();
+      updateLoginButton();
     }
   }
 
@@ -1722,7 +2095,7 @@ export function createWorkspaceController(
     scoreText: string;
     durationSec: number;
     summary: string;
-  }): Promise<boolean> {
+  }, attemptIds?: Map<string, string>): Promise<boolean> {
     const snap = getCloud();
     if (!snap.user) {
       setNotice('Scored locally. Sign in with Google above to save this attempt to your Firebase profile.', 'ok');
@@ -1731,8 +2104,33 @@ export function createWorkspaceController(
     savingAttempt = true;
     render();
     try {
-      await saveAttempt(snap.user.uid, payload);
-      setNotice(`Saved ${payload.scoreText} (${payload.testTitle}) to your Firebase attempt history.`, 'ok');
+      const uid = snap.user.uid;
+      const previousId = attemptIds?.get(payload.testId);
+      if (previousId) {
+        // Attempt documents are immutable. Replace the original score in one batch.
+        const attempts = collection(db, 'users', uid, 'attempts');
+        const previousRef = doc(attempts, previousId);
+        const previous = (await getDoc(previousRef)).data();
+        if (previous) {
+          const replacement = doc(attempts);
+          const batch = writeBatch(db);
+          batch.set(replacement, {
+            ...previous,
+            band: Math.min(9, Math.max(0, Math.round(payload.band * 2) / 2)),
+            scoreText: payload.scoreText.trim().slice(0, 64) || 'Completed',
+            summary: payload.summary.trim().slice(0, 1000) || 'Attempt submitted.',
+            createdAt: serverTimestamp(),
+          });
+          batch.delete(previousRef);
+          await batch.commit();
+          attemptIds?.set(payload.testId, replacement.id);
+        } else {
+          attemptIds?.set(payload.testId, await saveAttempt(uid, payload));
+        }
+      } else {
+        const id = await saveAttempt(uid, payload);
+        attemptIds?.set(payload.testId, id);
+      }
       return true;
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Could not save attempt to Firestore.', 'err');
@@ -1743,60 +2141,31 @@ export function createWorkspaceController(
     }
   }
 
-  function renderAuthBar(snap: CloudSnapshot): string {
-    if (!snap.authReady) {
-      return `
-        <div class="ws-auth-bar">
-          <div class="ws-auth-left">
-            <span class="t-micro">Checking Firebase Google session…</span>
-          </div>
-        </div>
-      `;
-    }
-    if (snap.user) {
-      const name = snap.profile?.displayName || snap.user.displayName || 'IELTS Learner';
-      const photo = snap.user.photoURL || '';
-      return `
-        <div class="ws-auth-bar is-signed-in">
-          <div class="ws-auth-left">
-            ${
-              photo
-                ? `<img class="ws-avatar" src="${esc(photo)}" alt="${esc(name)}" referrerpolicy="no-referrer"/>`
-                : `<span class="ws-avatar-fallback t-micro fw-600">${esc(name.slice(0, 2).toUpperCase())}</span>`
-            }
-            <div>
-              <div class="t-small fw-600">${esc(name)}${snap.isAdmin ? ' · Admin' : ''}</div>
-            </div>
-          </div>
-          <div class="ws-auth-right">
-            <button type="button" class="chip-toggle t-micro" id="ws-signout-btn" ${authBusy ? 'disabled' : ''}>(Sign out)</button>
-          </div>
-        </div>
-      `;
-    }
-    return `
-      <div class="ws-auth-bar">
-        <div class="ws-auth-left">
-          <div>
-            <div class="t-small fw-600">Google Sign-In Required · Private Mock Exam Sandbox</div>
-            <div class="t-micro">Sign in exclusively with Google via Firebase to unlock Reading, Listening, Writing, and 3D Speaking mock exams before uploading official materials.</div>
-          </div>
-        </div>
-        <div class="ws-auth-right">
-          <button type="button" class="ws-google-btn t-small" id="ws-google-login-btn" ${authBusy ? 'disabled' : ''}>
-            ${googleMarkSvg()}
-            <span>${authBusy ? 'Opening Google…' : 'Continue with Google'}</span>
-          </button>
-        </div>
-      </div>
-    `;
+  function withRouteWipe(cb: () => void): void {
+    const play = (window as unknown as { IEAFL_PLAY_WIPE?: (fn: () => void) => void }).IEAFL_PLAY_WIPE;
+    if (typeof play === 'function') play(cb);
+    else cb();
   }
 
-  function renderTabStrip(snap: CloudSnapshot): string {
-    const tabs: Array<{ id: WorkspaceTab; label: string; route: string }> = [
-      { id: 'catalog', label: 'Exam Catalog', route: 'app/catalog' },
-      { id: 'progress', label: 'Progress & Results', route: 'app/progress' },
-      { id: 'admin', label: 'Test Bank Admin', route: 'app/admin' },
+  function switchWorkspaceTab(next: WorkspaceTab): void {
+    if (!next || next === activeTab) return;
+    withRouteWipe(() => {
+      pauseActiveRunnerIfNeeded();
+      selectedModalExamId = null;
+      catalogModalTrigger = null;
+      showFullSummary = false;
+      examToolsOpen = false;
+      activeTab = next;
+      window.history.replaceState(null, '', next === 'catalog' ? '#/workspace' : `#/workspace/${next}`);
+      render();
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function renderTabButtonsHtml(): string {
+    const tabs: Array<{ id: WorkspaceTab; label: string }> = [
+      { id: 'catalog', label: 'Exams' },
+      { id: 'progress', label: 'Progress' },
     ];
     const inRunner =
       activeTab === 'reading' ||
@@ -1804,34 +2173,84 @@ export function createWorkspaceController(
       activeTab === 'writing' ||
       activeTab === 'speaking';
     return `
-      <div class="ws-tabs" role="tablist" aria-label="Workspace tools">
-        ${tabs
-          .map((t) => {
-            const active = activeTab === t.id;
-            const badge =
-              t.id === 'progress' && snap.user ? ` (${snap.attempts.length})` : '';
-            return `
-              <button type="button" class="ws-tab-btn t-small" role="tab" aria-selected="${active ? 'true' : 'false'}" data-ws-tab="${t.id}">
-                ${pixelIcon(t.id)}
-                <span>${esc(t.label)}${esc(badge)}</span>
-              </button>
-            `;
-          })
-          .join('')}
-        ${
-          inRunner
-            ? `<div class="ws-tab-active-runner t-micro fw-600" aria-live="polite">
-                ${pixelIcon(activeTab)}
-                <span>Active Runner · ${esc(SKILL_META[activeTab as SkillId]?.label || activeTab)}</span>
-              </div>`
-            : ''
-        }
+      ${tabs
+        .map((t) => {
+          const active = activeTab === t.id;
+          return `
+            <button type="button" class="ws-tab-btn t-small" role="tab" aria-selected="${active ? 'true' : 'false'}" data-ws-tab="${t.id}">
+              ${pixelIcon(t.id)}
+              <span>${esc(t.label)}</span>
+            </button>
+          `;
+        })
+        .join('')}
+      ${
+        inRunner
+          ? `<div class="ws-tab-active-runner t-micro fw-600" aria-live="polite">
+              ${pixelIcon(activeTab)}
+              <span>Active</span>
+            </div>`
+          : ''
+      }
+    `;
+  }
+
+  function renderTabStrip(): string {
+    return `
+      <div class="ws-tabs ws-tabs-mobile" role="tablist" aria-label="Workspace tools">
+        ${renderTabButtonsHtml()}
       </div>
     `;
   }
 
+  function syncHeaderTabs(): void {
+    const headerNav = document.getElementById('header-nav');
+    if (!headerNav) return;
+    if (savedHeaderNavHtml === null) {
+      savedHeaderNavHtml = headerNav.innerHTML;
+    }
+    headerNav.classList.add('ws-nav-active');
+    headerNav.innerHTML = `<div class="ws-header-tabs" role="tablist" aria-label="Workspace tools">${renderTabButtonsHtml()}</div>`;
+    headerNav.querySelectorAll<HTMLButtonElement>('[data-ws-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchWorkspaceTab(btn.dataset.wsTab as WorkspaceTab);
+      });
+    });
+  }
+
+  function restoreHeaderNav(): void {
+    const headerNav = document.getElementById('header-nav');
+    if (!headerNav) return;
+    headerNav.classList.remove('ws-nav-active');
+    if (savedHeaderNavHtml !== null) {
+      headerNav.innerHTML = savedHeaderNavHtml;
+      savedHeaderNavHtml = null;
+    }
+  }
+
   // --- TAB 1: READING & LEXICO-GRAMMAR ADAPTIVE PLAYER ---
-  function renderReadingTab(snap: CloudSnapshot): string {
+  function renderReadingBank(group: SharedReadingQuestionGroup, locked: boolean): string {
+    return renderUnifiedReadingBank({
+      group,
+      answers: readingAnswers,
+      crossed: readingCrossed,
+      locked,
+    });
+  }
+
+  function renderQuestionDockActions(
+    skill: 'reading' | 'listening', answered: number, total: number, submitted: boolean, paused: boolean, correct: number
+  ): string {
+    return `<div class="ws-bottom-dock-actions">
+      <button type="button" class="chip-toggle t-micro" data-dock-step="-1">← Prev</button>
+      <button type="button" class="chip-toggle t-micro" data-dock-step="1">Next →</button>
+      <span class="t-micro tnum" ${skill === 'listening' ? 'data-listen-total-count' : 'data-reading-dock-count'}>${answered}/${total} answered</span>
+      ${submitted ? `<button type="button" class="chip-toggle t-micro" ${skill === 'reading' ? 'data-review-next-wrong' : 'data-listen-next-wrong'} ${correct === total ? 'disabled' : ''}>Next Mistake →</button>`
+        : `<button type="button" class="btn-primary btn-sm t-small" data-dock-submit ${savingAttempt || paused ? 'disabled' : ''}><span>Submit</span></button>`}
+    </div>`;
+  }
+
+  function renderReadingTab(snap: CloudSnapshot, hasRunnerBar: boolean, toolbarCrumbHtml = ''): string {
     const test = READING_TESTS[readingTestIdx] || READING_TESTS[0];
     const structured = isStructuredExam(test);
     const isSat = isSatPerQuestionExam(test);
@@ -1850,24 +2269,37 @@ export function createWorkspaceController(
     );
     const flaggedCount = paletteItems.filter((p) => p.flagged).length;
 
+    const matchesReviewFilter = (id: string) =>
+      !readingSubmitted || readingReviewFilter === 'all' ||
+      (readingReviewFilter === 'wrong' ? !evalRes.itemCorrectMap[id] : Boolean(readingFlags[id]));
+    const groups = structured ? [] : groupSharedReadingQuestions(test.questions);
+    const multiById = new Map<string, { keys: ReadingQuestion[]; duplicate: boolean }>();
+    if (!structured) {
+      for (const group of detectMultiSelectGroups(test.questions)) {
+        const { duplicateIds } = group.grade(readingAnswers);
+        for (const q of group.questions) multiById.set(q.id, { keys: group.questions, duplicate: duplicateIds.has(q.id) });
+      }
+    }
+    const locked = readingSubmitted || readingPaused;
+    const completionPrefix = (q?: ReadingQuestion) => q?.type === 'completion'
+      ? q.prompt.match(/^([^:\n]*(?:WORDS?|NUMBERS?)[^:\n]*):\s*/i)?.[0] ?? ''
+      : '';
+    const reviewFilters = [
+      { key: 'all', label: 'All', count: totalQ },
+      { key: 'wrong', label: 'Missed', count: totalQ - evalRes.correct },
+      { key: 'flagged', label: 'Flagged', count: flaggedCount },
+    ];
+
     const nativeReadingScore = readingSubmitted
       ? buildNativeObjectiveScore(test.examId, test.sectionKey, evalRes.correct, evalRes.total)
       : null;
 
     return `
-      <div class="ws-toolbar">
-        <div class="ws-toolbar-group">
-          <span class="ws-clock t-lead tnum${readingPaused ? ' is-paused' : ''}" id="ws-reading-clock">${fmtClock(readingTimeLeft)}</span>
-          ${
-            readingPhase === 'idle'
-              ? renderGlobalStartBtn('ws-reading-start-btn', 'Reading')
-              : !readingSubmitted
-                ? renderGlobalPauseBtn('ws-reading-pause-btn', readingPaused, 'Reading')
-                : ''
-          }
-          <button type="button" class="chip-toggle t-micro" id="ws-reading-reset-btn">(Reset)</button>
-        </div>
+      <div class="ws-reading-crumb"${hasRunnerBar ? ' hidden style="display:none"' : ''}>
+        ${!hasRunnerBar ? `<button type="button" class="ws-reading-crumb-back" data-reading-back>← Catalog</button>
+        <span class="ws-reading-crumb-title">${esc(test.title)}</span>` : ''}
       </div>
+
 
       <div class="ws-section-offer-slot" id="ws-reading-offer-slot">${readingActive && readingPauseOfferVisible ? renderSectionOfferBannerHtml('reading') : ''}</div>
 
@@ -1876,12 +2308,10 @@ export function createWorkspaceController(
           ? `
         <div class="ws-result-banner">
           <div>
-            <p class="t-micro">(Solution Mode Active · ${esc(nativeReadingScore.sectionBadge)})</p>
             <h2 class="t-lead tnum">${esc(nativeReadingScore.headline)}</h2>
             <p class="t-small" style="margin-top:4px;">${structured ? 'Official answer keys and explanations are unlocked below each item.' : 'Evidence paragraphs are pinned below each question.'} ${readingSavedCloud ? 'Saved to Firebase Firestore.' : snap.user ? 'Saving to Firebase…' : 'Sign in with Google to save this attempt.'}</p>
           </div>
           <div class="ws-toolbar-group">
-            ${!readingSavedCloud && !snap.user ? `<button type="button" class="ws-google-btn t-micro" id="ws-reading-save-google">${googleMarkSvg()}<span>Sign in with Google to save</span></button>` : ''}
             <button type="button" class="chip-toggle t-micro" id="ws-reading-retry-btn">(Retry paper)</button>
           </div>
         </div>
@@ -1895,10 +2325,49 @@ export function createWorkspaceController(
               section: 'reading',
               source: test.source,
               title: test.title,
-              summary: test.subtitle,
               meta: getTestStartGateMeta(test, fmtClock(test.durationSec)),
             })
           : `<div class="ws-pause-host${readingPaused ? ' is-paused' : ''}">
+              ${
+                !structured && !isSat
+                  ? `<div class="ws-sec-bar ws-reading-controls" aria-label="Reading navigation">
+                      <div class="ws-mobile-pane-tabs" role="tablist" aria-label="Switch reading view">
+                        <button type="button" class="ws-mobile-pane-btn${readingMobilePane === 'passage' ? ' is-active' : ''}" data-mobile-pane="passage" role="tab" aria-selected="${readingMobilePane === 'passage'}">Passage</button>
+                        <button type="button" class="ws-mobile-pane-btn${readingMobilePane === 'questions' ? ' is-active' : ''}" data-mobile-pane="questions" role="tab" aria-selected="${readingMobilePane === 'questions'}">Questions</button>
+                      </div>
+                      <div class="ws-sec-tabs">
+                        <div class="ws-sec-tab-wrap">
+                          <button type="button" class="ws-sec-tab is-active t-micro">
+                            <span class="fw-600">Jump to question</span>
+                            <span class="tnum ws-sec-tab-count" data-reading-dock-count>${answeredCount}/${totalQ}</span>
+                          </button>
+                          <div class="ws-sec-popover" role="region" aria-label="All questions">
+                            <div class="ws-sec-pop-head">
+                              <span>Questions 1–${totalQ}</span>
+                              <span>${answeredCount}/${totalQ}</span>
+                            </div>
+                            <div class="ws-sec-pop-grid">
+                              ${paletteItems
+                                .filter((item) => matchesReviewFilter(item.id))
+                                .map((p) => {
+                                  const isCurrent = readingActiveQ === p.num;
+                                  return `<button type="button" class="ws-pal-btn t-micro tnum${p.answered ? ' is-answered' : ''}${p.flagged ? ' is-flagged' : ''}${isCurrent ? ' is-current' : ''}${readingSubmitted ? (p.correct ? ' is-correct' : ' is-wrong') : ''}" data-jump-q="${p.num}" data-jump-sec="${p.sectionIdx}" data-pal-id="${esc(p.id)}">${p.num}</button>`;
+                                })
+                                .join('')}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="ws-sec-bar-right">
+                        ${
+                          readingSubmitted
+                            ? `<button type="button" class="chip-toggle t-micro" data-review-next-wrong ${evalRes.correct === totalQ ? 'disabled' : ''}>Next Mistake →</button>`
+                            : `<button type="button" class="btn-primary btn-sm t-micro" id="ws-reading-submit-top" ${savingAttempt || readingPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
+                        }
+                      </div>
+                    </div>`
+                  : ''
+              }
               ${
                 structured
                   ? renderStructuredExamBody({
@@ -1909,17 +2378,19 @@ export function createWorkspaceController(
                       crossed: readingCrossed,
                       activeQ: readingActiveQ,
                       satQuestionIdx,
+                      satModule2Unlocked,
+                      mobilePane: readingMobilePane,
                       satNavOpen,
                       submitted: readingSubmitted,
                       paused: readingPaused,
                       savingAttempt,
                       evalResult: evalRes,
-                    })
-                  : `<div class="ws-reading-split">
+                      reviewFilter: readingReviewFilter,
+                    } satisfies RenderStructuredExamArgs)
+                  : `<div class="ws-reading-split ws-split-resizable" data-reading-split data-mobile-active="${readingMobilePane}">
                       <article class="ws-pane ws-passage-pane" id="ws-passage-pane" aria-label="Reading passage">
                         <p class="t-micro">${esc(test.source)}</p>
                         <h2 class="t-h2" style="margin-top:6px;">${esc(test.title)}</h2>
-                        <p class="t-micro" style="margin-top:6px;">Select any phrase and right-click to highlight (or press Alt+H) and ask AIEFL.</p>
                         <div class="ws-passage-body" id="ws-passage-body">
                           ${test.paragraphs
                             .map((p) => {
@@ -1928,10 +2399,18 @@ export function createWorkspaceController(
                                 test.questions.some(
                                   (q) => q.num === readingActiveQ && q.evidenceParagraph === p.label
                                 );
+                              const headingGroup = groups.find((group) => group.kind === 'heading-bank' &&
+                                group.questions.some((q) => paragraphLabel(q.evidenceParagraph) === paragraphLabel(p.label)));
+                              const heading = headingGroup?.questions.find((q) =>
+                                paragraphLabel(q.evidenceParagraph) === paragraphLabel(p.label));
+                              const selected = heading && readingAnswers[heading.id];
                               return `
-                                <div class="ws-para${isEvidence ? ' is-evidence' : ''}" data-para="${esc(p.label)}">
+                                <div class="ws-para${isEvidence ? ' is-evidence' : ''}" data-para="${esc(p.label)}" data-para-letter="${esc(p.label)}">
                                   <span class="ws-para-tag t-micro fw-600">${esc(p.label)}</span>
-                                  <p class="t-body">${esc(p.text)}</p>
+                                  <div class="ws-para-content">
+                                    ${heading && headingGroup ? `<button type="button" class="ws-para-heading-slot${selected ? ' is-filled' : ''}" data-drop-qid="${esc(heading.id)}" data-bank-group="${esc(headingGroup.id)}" data-jump-q="${heading.num}">${selected ? `Q${heading.num}: ${esc(selected)}` : `Drop or select heading for Q${heading.num}`}</button>` : ''}
+                                    <p class="t-body">${esc(p.text)}</p>
+                                  </div>
                                 </div>
                               `;
                             })
@@ -1940,88 +2419,47 @@ export function createWorkspaceController(
                       </article>
 
                       <section class="ws-pane ws-questions-pane" aria-label="Reading questions">
-                        <div class="ws-q-head">
-                          <span class="t-micro tnum">${answeredCount}/${totalQ} answered · ${flaggedCount} flagged · Alt+N / Alt+P to navigate</span>
-                          ${
-                            !readingSubmitted
-                              ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-reading-submit-btn" ${savingAttempt || readingPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
-                              : ''
-                          }
-                        </div>
 
                         <div class="ws-questions-list">
-                          ${test.questions
-                            .map((q) => {
-                              const val = readingAnswers[q.id] || '';
-                              const flagged = Boolean(readingFlags[q.id]);
-                              const isCurrent = readingActiveQ === q.num;
-                              const isCorrect =
-                                readingSubmitted && val.trim().toLowerCase() === q.answer.trim().toLowerCase();
-                              return `
-                                <div class="ws-q-card${isCurrent ? ' is-current' : ''}${readingSubmitted ? (isCorrect ? ' is-correct' : ' is-wrong') : ''}" id="ws-q-${q.num}" data-q-num="${q.num}">
-                                  <div class="ws-q-top">
-                                    <span class="t-micro fw-600 tnum">Q${String(q.num).padStart(2, '0')} · ${q.type.toUpperCase()}</span>
-                                    <button type="button" class="chip-toggle t-micro" data-flag-q="${esc(q.id)}" aria-pressed="${flagged ? 'true' : 'false'}">
-                                      ${flagged ? '(Flagged)' : '(Flag)'}
-                                    </button>
-                                  </div>
-                                  <p class="t-small fw-600" style="margin-top:8px;">${esc(q.prompt)}</p>
-                                  ${
-                                    q.options
-                                      ? `<div class="ws-options">
-                                          ${q.options
-                                            .map((opt, oi) => {
-                                              const crossKey = `${q.id}:${oi}`;
-                                              const crossed = Boolean(readingCrossed[crossKey]);
-                                              const checked = val === opt;
-                                              return `
-                                                <div class="ws-opt-row${crossed ? ' is-crossed' : ''}">
-                                                  <label class="ws-opt-label t-small">
-                                                    <input type="radio" name="rq-${esc(q.id)}" value="${esc(opt)}" ${checked ? 'checked' : ''} ${readingSubmitted || readingPaused ? 'disabled' : ''} data-rq="${esc(q.id)}"/>
-                                                    <span>${esc(opt)}</span>
-                                                  </label>
-                                                  <button type="button" class="ws-strike-btn t-micro" data-cross="${esc(crossKey)}" aria-pressed="${crossed ? 'true' : 'false'}" title="Cross out option">✕</button>
-                                                </div>
-                                              `;
-                                            })
-                                            .join('')}
-                                        </div>`
-                                      : `<div style="margin-top:10px;">
-                                          <input type="text" class="text-input t-small" data-rq-text="${esc(q.id)}" value="${esc(val)}" placeholder="Type ONE WORD from passage…" ${readingSubmitted || readingPaused ? 'disabled' : ''}/>
-                                        </div>`
-                                  }
-                                  ${
-                                    readingSubmitted
-                                      ? `<div class="ws-solution-box t-micro">
-                                          <strong>${isCorrect ? 'Correct' : 'Incorrect'}</strong> · Key: <span class="fw-600">${esc(q.answer)}</span> · Evidence: Paragraph ${esc(q.evidenceParagraph)}<br/>
-                                          ${esc(q.explanation)}
-                                        </div>`
-                                      : ''
-                                  }
-                                </div>
-                              `;
-                            })
-                            .join('')}
+                          ${groups.some((group) => group.questions.some((q) => matchesReviewFilter(q.id)))
+                            ? groups.map((group) => {
+                              const shown = group.questions.filter((q) => matchesReviewFilter(q.id));
+                              if (!shown.length) return '';
+                              const bank = group.kind === 'heading-bank' || group.kind === 'shared-bank';
+                              return `${bank ? renderReadingBank(group, locked) : ''}${shown.map((q) => {
+                                const correct = Boolean(evalRes.itemCorrectMap[q.id]);
+                                const multi = multiById.get(q.id);
+                                const index = test.questions.indexOf(q);
+                                const prefix = completionPrefix(q);
+                                const samePrefix = (other?: ReadingQuestion) => Boolean(prefix) &&
+                                  prefix.trim().toUpperCase() === completionPrefix(other).trim().toUpperCase();
+                                const previous = test.questions[index - 1];
+                                const repeated = samePrefix(test.questions[index + 1]) || samePrefix(previous);
+                                const showBanner = repeated && (!samePrefix(previous) || !matchesReviewFilter(previous.id));
+                                const prompt = repeated ? q.prompt.slice(prefix.length) : q.prompt;
+                                return renderUnifiedReadingQuestion({
+                                  question: q,
+                                  group,
+                                  answers: readingAnswers,
+                                  flags: readingFlags,
+                                  crossed: readingCrossed,
+                                  activeQ: readingActiveQ,
+                                  submitted: readingSubmitted,
+                                  paused: readingPaused,
+                                  correct,
+                                  multi: multi ? { questions: multi.keys, duplicateIds: multi.duplicate ? new Set([q.id]) : new Set() } : undefined,
+                                  promptOverride: prompt,
+                                  bannerHtml: showBanner ? `<div class="ws-group-instr-banner">${esc(prefix.trim())}</div>` : '',
+                                  useHeadingJumpEvidence: true,
+                                });
+                              }).join('')}`;
+                            }).join('') : '<p class="ws-review-empty" role="status">No questions match this filter.</p>'}
                         </div>
                       </section>
                     </div>`
               }
 
-              ${
-                !isSat
-                  ? `<div class="ws-palette" aria-label="Question Palette">
-                      <span class="t-micro fw-600">Question Palette:</span>
-                      <div class="ws-palette-nums">
-                        ${paletteItems
-                          .map((p) => {
-                            const isCurrent = readingActiveQ === p.num;
-                            return `<button type="button" class="ws-pal-btn t-micro tnum${p.answered ? ' is-answered' : ''}${p.flagged ? ' is-flagged' : ''}${isCurrent ? ' is-current' : ''}${readingSubmitted ? (p.correct ? ' is-correct' : ' is-wrong') : ''}" data-jump-q="${p.num}" data-jump-sec="${p.sectionIdx}" data-pal-id="${esc(p.id)}">${p.num}${p.flagged ? '*' : ''}</button>`;
-                          })
-                          .join('')}
-                      </div>
-                    </div>`
-                  : ''
-              }
+
               ${readingPaused ? renderSectionPauseOverlay('reading', 'Reading Exam', readingTimeLeft, readingPauseReason) : ''}
             </div>`
       }
@@ -2029,142 +2467,77 @@ export function createWorkspaceController(
   }
 
   // --- TAB 2: LISTENING SECTIONED AUDIO PLAYER ---
-  function getListeningSectionsMeta(test: ListeningTest, answers: Record<string, string>) {
-    const sections = test.sections || [];
-    let offset = 0;
-    return sections.map((sec, idx) => {
-      const cueStart = offset;
-      const cueEnd = offset + sec.cues.length;
-      offset = cueEnd;
-      const answered = sec.questions.filter((q) => (answers[q.id] || '').trim().length > 0).length;
-      return {
-        sec,
-        idx,
-        cueStart,
-        cueEnd,
-        answered,
-        total: sec.questions.length,
-      };
-    });
-  }
-
-  function syncListeningCountsDom(root: HTMLElement, test: ListeningTest, answers: Record<string, string>): void {
-    const meta = getListeningSectionsMeta(test, answers);
-    const totalQ = test.questions.length;
-    const totalAnswered = test.questions.filter((q) => (answers[q.id] || '').trim().length > 0).length;
-
-    meta.forEach((m) => {
-      const tabCount = root.querySelector<HTMLElement>(`[data-listen-tab-count="${m.idx}"]`);
-      if (tabCount) tabCount.textContent = `${m.answered}/${m.total}`;
-      const tabBtn = root.querySelector<HTMLElement>(`[data-listening-sec="${m.idx}"]`);
-      if (tabBtn) tabBtn.classList.toggle('is-complete', m.answered === m.total && m.total > 0);
-      const headCount = root.querySelector<HTMLElement>(`[data-listen-sec-header-count="${m.sec.id}"]`);
-      if (headCount) headCount.textContent = `${m.answered}/${m.total} answered`;
-    });
-
-    const progText = root.querySelector<HTMLElement>('[data-listen-progress-text]');
-    if (progText) progText.textContent = `${totalAnswered}/${totalQ} answered`;
-    const progShort = root.querySelector<HTMLElement>('[data-listen-progress-short]');
-    if (progShort) progShort.textContent = `${totalAnswered}/${totalQ}`;
-
-    test.questions.forEach((q) => {
-      const pal = root.querySelector<HTMLElement>(`[data-listen-pal-id="${q.id}"]`);
-      if (pal) pal.classList.toggle('is-answered', (answers[q.id] || '').trim().length > 0);
-    });
-  }
-
-  function renderListeningTab(snap: CloudSnapshot): string {
+  function renderListeningTab(snap: CloudSnapshot, toolbarCrumbHtml = ''): string {
+    if (listeningPhase === 'idle') {
+      listeningMode = readPreference('ieafl_listen_mode') === 'practice' ? 'practice' : 'exam';
+      const savedRate = Number(readPreference('ieafl_listen_rate'));
+      listeningRate = [0.85, 1, 1.15, 1.25].includes(savedRate) ? savedRate : 1.0;
+    }
     const test = LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0];
     const totalQ = test.questions.length;
     const totalAnswered = test.questions.filter((q) => (listeningAnswers[q.id] || '').trim().length > 0).length;
     const listeningSubmitted = listeningPhase === 'submitted';
+    const isIelts = test.examId === 'ielts';
     const listeningPaused = listeningPhase === 'paused';
     const listeningActive = listeningPhase === 'active';
 
     const secMeta = getListeningSectionsMeta(test, listeningAnswers);
     const hasSections = secMeta.length > 0;
-    const showAll = !hasSections || listeningSectionIdx < 0;
+    const showAll = !hasSections;
     const safeSecIdx = hasSections
       ? Math.max(0, Math.min(secMeta.length - 1, listeningSectionIdx < 0 ? 0 : listeningSectionIdx))
       : 0;
-    const visibleMeta = hasSections
+    const visibleMeta = (hasSections
       ? showAll
         ? secMeta
         : [secMeta[safeSecIdx]]
-      : [];
+      : []
+    ).map((m) => ({
+      ...m,
+      resolvedNative: synthesizeListeningTextNative(m.sec),
+    }));
 
-    const activeCuePart = hasSections && listeningCueIdx >= 0
-      ? secMeta.find((m) => listeningCueIdx >= m.cueStart && listeningCueIdx < m.cueEnd)
-      : undefined;
-
-    let correctCount = 0;
-    if (listeningSubmitted) {
-      test.questions.forEach((q) => {
-        const u = (listeningAnswers[q.id] || '').trim().toLowerCase();
-        if (q.answers.includes(u)) correctCount++;
-      });
-    }
+    const grading = gradeListening(test);
+    const correctCount = grading.correct.size;
+    const canControl = listeningMode === 'practice' || listeningSubmitted;
     const nativeListeningScore = listeningSubmitted
       ? buildNativeObjectiveScore(test.examId, test.sectionKey, correctCount, totalQ)
       : null;
     const progressPct =
-      listeningCueIdx < 0
-        ? 0
-        : Math.min(100, Math.round(((listeningCueIdx + 1) / test.cues.length) * 100));
+      listeningAudioDurationSec > 0
+        ? Math.min(100, Math.round((listeningAudioCurrentSec / listeningAudioDurationSec) * 100))
+        : 0;
 
-    const gateMeta = hasSections
-      ? [
-          `${totalQ} Questions`,
-          `${secMeta.length} Parts (${secMeta.map((m) => m.sec.shortLabel).join(' · ')})`,
-          `${test.cues.length} Audio Segments`,
-          listeningExamLock ? 'Exam Lock: 1 Play Only' : 'Practice Mode: Unlimited Replay',
-          `Time Limit: ${fmtClock(test.durationSec)}`,
-        ]
-      : [
-          `${totalQ} Questions`,
-          `${test.cues.length} Audio Segments`,
-          listeningExamLock ? 'Exam Lock: 1 Play Only' : 'Practice Mode: Unlimited Replay',
-          `Time Limit: ${fmtClock(test.durationSec)}`,
-        ];
+    const gateMeta = [
+      `${totalQ} Questions`,
+      listeningMode === 'exam' ? 'Exam: audio plays once' : 'Practice: unlimited replay',
+      `Time Limit: ${fmtClock(test.durationSec)}`,
+    ];
 
+    const instructionPool = [test.instructions, ...(test.sections || []).map((s) => s.instructions)].join(' ').toUpperCase();
     const renderListeningQuestionCard = (q: ListeningTest['questions'][number]) => {
+      const limitLabel = q.type === 'completion' && q.wordLimit && !instructionPool.includes(q.wordLimit.toUpperCase()) ? q.wordLimit : '';
       const val = listeningAnswers[q.id] || '';
-      const isCorrect =
-        listeningSubmitted && q.answers.includes(val.trim().toLowerCase());
-      return `
-        <div class="ws-q-card${listeningSubmitted ? (isCorrect ? ' is-correct' : ' is-wrong') : ''}" id="ws-lq-${q.num}">
-          <div class="ws-q-top">
-            <span class="t-micro fw-600 tnum">Q${String(q.num).padStart(2, '0')} · ${q.type === 'completion' ? `COMPLETION (${esc(q.wordLimit || 'ONE WORD')})` : 'MULTIPLE CHOICE'}</span>
-          </div>
-          <p class="t-small fw-600" style="margin-top:6px;">${esc(q.prompt)}</p>
-          ${
-            q.options
-              ? `<div class="ws-options">
-                  ${q.options
-                    .map(
-                      (opt) => `
-                    <label class="ws-opt-label t-small">
-                      <input type="radio" name="lq-${esc(q.id)}" value="${esc(opt)}" ${val === opt ? 'checked' : ''} ${listeningSubmitted || listeningPaused ? 'disabled' : ''} data-lq="${esc(q.id)}"/>
-                      <span>${esc(opt)}</span>
-                    </label>
-                  `
-                    )
-                    .join('')}
-                </div>`
-              : `<div style="margin-top:8px;">
-                  <input type="text" class="text-input t-small" data-lq-text="${esc(q.id)}" value="${esc(val)}" placeholder="Enter answer (${esc(q.wordLimit || 'ONE WORD')})…" ${listeningSubmitted || listeningPaused ? 'disabled' : ''}/>
-                </div>`
-          }
-          ${
-            listeningSubmitted
-              ? `<div class="ws-solution-box t-micro">
-                  <strong>${isCorrect ? 'Correct' : 'Check spelling / distractor'}</strong> · Accepted key: <span class="fw-600">${esc(q.answers[0])}</span><br/>
-                  ${esc(q.explanation)}
-                </div>`
-              : ''
-          }
-        </div>
-      `;
+      const isCorrect = listeningSubmitted && grading.correct.has(q.id);
+      const keys = grading.keys.get(q.id) ?? q.answers;
+      const evidenceQuestion = isCorrect && grading.keys.has(q.id)
+        ? test.questions.find((item) => grading.keys.get(item.id) === keys && matchesListeningAnswer(item, val)) ?? q
+        : q;
+      const cue = listeningSubmitted ? findListeningEvidence(test, evidenceQuestion, evidenceQuestion.answers[0] ?? '') : -1;
+      return renderUnifiedListeningQuestion({
+        question: q,
+        value: val,
+        keys,
+        flagged: Boolean(listeningFlags[q.id]),
+        crossed: listeningCrossed,
+        submitted: listeningSubmitted,
+        paused: listeningPaused,
+        correct: isCorrect,
+        duplicate: grading.duplicates.has(q.id),
+        isIelts,
+        evidenceCueIndex: cue,
+        limitLabel,
+      });
     };
 
     const sectionTabsHtml =
@@ -2174,26 +2547,40 @@ export function createWorkspaceController(
             <div class="ws-sec-tabs">
               ${secMeta
                 .map((m) => {
-                  const isActive = !showAll && m.idx === safeSecIdx;
+                  const isActive = m.idx === safeSecIdx;
+                  const firstQ = m.sec.questions[0]?.num ?? 1;
+                  const lastQ = m.sec.questions[m.sec.questions.length - 1]?.num ?? firstQ;
+                  const popGrid = m.sec.questions
+                    .map((q) => {
+                      const answered = (listeningAnswers[q.id] || '').trim().length > 0;
+                      const ok = listeningSubmitted && grading.correct.has(q.id);
+                      return `<button type="button" class="ws-pal-btn t-micro tnum${answered ? ' is-answered' : ''}${listeningFlags[q.id] ? ' is-flagged' : ''}${listeningActiveQ === q.num ? ' is-current' : ''}${listeningSubmitted ? (ok ? ' is-correct' : ' is-wrong') : ''}" data-listen-jump-q="${q.num}" data-listen-jump-sec="${m.idx}" data-listen-pal-id="${esc(q.id)}">${q.num}</button>`;
+                    })
+                    .join('');
                   return `
-                    <button type="button" role="tab" aria-selected="${isActive ? 'true' : 'false'}" class="ws-sec-tab t-micro${isActive ? ' is-active' : ''}${m.answered === m.total ? ' is-complete' : ''}" data-listening-sec="${m.idx}">
-                      <span class="fw-600">${esc(m.sec.shortLabel)}</span>
-                      <span class="tnum ws-sec-tab-count" data-listen-tab-count="${m.idx}">${m.answered}/${m.total}</span>
-                    </button>
+                    <div class="ws-sec-tab-wrap">
+                      <button type="button" role="tab" aria-selected="${isActive ? 'true' : 'false'}" class="ws-sec-tab t-micro${isActive ? ' is-active' : ''}${m.answered === m.total ? ' is-complete' : ''}" data-listening-sec="${m.idx}">
+                        <span class="fw-600">${esc(m.sec.shortLabel)}</span>
+                        <span class="tnum ws-sec-tab-count" data-listen-tab-count="${m.idx}">${m.answered}/${m.total}</span>
+                      </button>
+                      <div class="ws-sec-popover" role="region" aria-label="${esc(m.sec.shortLabel)} questions">
+                        <div class="ws-sec-pop-head">
+                          <span>${esc(m.sec.shortLabel)} · Q${firstQ}–${lastQ}</span>
+                          <span>${m.answered}/${m.total}</span>
+                        </div>
+                        <div class="ws-sec-pop-grid">${popGrid}</div>
+                      </div>
+                    </div>
                   `;
                 })
                 .join('')}
-              <button type="button" role="tab" aria-selected="${showAll ? 'true' : 'false'}" class="ws-sec-tab t-micro${showAll ? ' is-active' : ''}" data-listening-sec="-1">
-                <span class="fw-600">All Parts</span>
-                <span class="tnum ws-sec-tab-count" data-listen-progress-short>${totalAnswered}/${totalQ}</span>
-              </button>
             </div>
             <div class="ws-sec-bar-right">
-              <span class="t-micro tnum" data-listen-progress-text>${totalAnswered}/${totalQ} answered</span>
+              <span class="t-micro tnum" data-listen-total-count>${totalAnswered}/${totalQ}</span>
               ${
-                !listeningSubmitted
-                  ? `<button type="button" class="btn-primary btn-sm t-micro" id="ws-listen-submit-top" ${savingAttempt || listeningPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
-                  : ''
+                listeningSubmitted
+                  ? `<button type="button" class="chip-toggle t-micro" data-listen-next-wrong ${correctCount === totalQ ? 'disabled' : ''}>Next Mistake →</button>`
+                  : `<button type="button" class="btn-primary btn-sm t-micro" id="ws-listen-submit-top" ${savingAttempt || listeningPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
               }
             </div>
           </div>
@@ -2230,29 +2617,7 @@ export function createWorkspaceController(
     });
 
     return `
-      <div class="ws-toolbar">
-        <div class="ws-toolbar-group">
-          <select id="ws-listening-select" aria-label="Listening Section" class="text-input ws-select t-small" ${listeningActive || listeningPaused ? 'disabled' : ''}>
-            ${LISTENING_TESTS.map((t, i) => `<option value="${i}" ${i === listeningTestIdx ? 'selected' : ''}>${esc(t.source)} — ${esc(t.title)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="ws-toolbar-group">
-          <span class="ws-clock t-lead tnum${listeningPaused ? ' is-paused' : ''}" id="ws-listening-clock">${fmtClock(listeningTimeLeft)}</span>
-          ${
-            listeningPhase === 'idle'
-              ? renderGlobalStartBtn('ws-listening-start-btn', 'Listening')
-              : !listeningSubmitted
-                ? renderGlobalPauseBtn('ws-listening-pause-btn', listeningPaused, 'Listening')
-                : ''
-          }
-          <button type="button" class="chip-toggle ws-icon-btn t-micro" id="ws-listen-reset-btn" aria-label="Reset Listening section" title="Reset Listening section">
-            <svg class="ws-ctrl-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
-              <path d="M13 8a5 5 0 1 1-1.5-3.5L13 6"/>
-              <path d="M13 2.5V6H9.5"/>
-            </svg>
-          </button>
-        </div>
-      </div>
+
 
       <div class="ws-section-offer-slot" id="ws-listening-offer-slot">${listeningActive && listeningPauseOfferVisible ? renderSectionOfferBannerHtml('listening') : ''}</div>
 
@@ -2268,27 +2633,28 @@ export function createWorkspaceController(
               <div class="ws-audio-deck">
                 <div class="ws-audio-top">
                   <div>
-                    <p class="t-micro">${esc(test.partLabel)} · ${esc(test.source)}</p>
-                    <h2 class="t-lead" style="margin-top:4px;">${esc(test.title)}</h2>
-                    <p class="t-micro" style="margin-top:4px;">${esc(test.instructions)}</p>
+                    <h2 class="t-lead">${esc(test.title)}</h2>
                   </div>
                   <div class="ws-toolbar-group">
                     ${
-                      !listeningSubmitted
-                        ? `<button type="button" class="chip-toggle ws-icon-btn ws-icon-btn-sq t-small" id="ws-listen-submit-btn" aria-label="Submit &amp; Unlock Transcript" title="Submit &amp; Unlock Transcript" ${savingAttempt || listeningPaused ? 'disabled' : ''}>
-                            <svg class="ws-ctrl-icon ws-ctrl-icon-lg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
-                              <path d="M3 8.5l3.5 3.5L13 4.5"/>
-                            </svg>
-                          </button>`
-                        : `<button type="button" class="chip-toggle t-small" id="ws-listen-retry-btn">(Retry Section)</button>`
+                      canControl
+                        ? `<button type="button" class="ws-audio-skip-btn" data-listen-skip="-5" aria-label="Back 5 seconds" title="Back 5s" ${listeningPaused ? 'disabled' : ''}>${iconRewind5Svg()}</button>
+                           <button type="button" class="ws-audio-skip-btn" id="ws-listen-toggle" aria-label="${listeningPlaying ? 'Pause audio' : 'Play audio'}" title="${listeningPlaying ? 'Pause audio' : 'Play audio'}" ${listeningPaused ? 'disabled' : ''}>${listeningPlaying ? iconPauseSvg() : iconPlaySvg()}</button>
+                           <button type="button" class="ws-audio-skip-btn" data-listen-skip="5" aria-label="Forward 5 seconds" title="Forward 5s" ${listeningPaused ? 'disabled' : ''}>${iconForward5Svg()}</button>`
+                        : `<button type="button" class="ws-audio-skip-btn" id="ws-listen-play-btn" aria-label="Play audio" title="Play audio" ${listeningPlaying || listeningPlayCount > 0 ? 'style="display:none"' : ''} ${listeningPaused ? 'disabled' : ''}>${iconPlaySvg()}</button>`
+                    }
+                    ${
+                      listeningSubmitted
+                        ? `<button type="button" class="ws-audio-skip-btn ws-audio-icon-btn" id="ws-listen-retry-btn" aria-label="Retry section" title="Retry section">${iconRetrySvg()}</button>`
+                        : ''
                     }
                   </div>
                 </div>
+                <p role="status" class="t-small" data-listen-error ${listeningAudioError ? '' : 'hidden'}>${esc(listeningAudioError)}</p>
                 <div class="ws-audio-bar-wrap">
-                  <div class="ws-audio-bar"><div class="ws-audio-fill" style="transform:scaleX(${(progressPct / 100).toFixed(3)})"></div></div>
-                  <div class="ws-audio-meta t-micro tnum">
-                    <span>${listeningPlaying && listeningCueIdx >= 0 ? `Speaking: ${esc(test.cues[listeningCueIdx].speaker)} (Segment ${listeningCueIdx + 1}/${test.cues.length}${activeCuePart ? ` · ${esc(activeCuePart.sec.shortLabel)}` : ''})` : listeningPlayCount > 0 ? `Completed ${listeningPlayCount} playback${listeningPlayCount === 1 ? '' : 's'}` : 'Ready · Auto-plays when timer starts'}</span>
-                    <span>${progressPct}%</span>
+                  <div class="ws-audio-bar${canControl ? ' is-seekable' : ''}" ${canControl ? `role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct}"` : ''}><div class="ws-audio-fill" style="transform:scaleX(${(progressPct / 100).toFixed(3)})"></div></div>
+                  <div class="ws-audio-meta ws-audio-meta-end t-micro tnum">
+                    <span id="ws-audio-pct-text">${progressPct}%</span>
                   </div>
                 </div>
               </div>
@@ -2298,9 +2664,7 @@ export function createWorkspaceController(
                   ? `
                 <div class="ws-result-banner">
                   <div>
-                    <p class="t-micro">(Solution Review · ${esc(nativeListeningScore.sectionBadge)})</p>
                     <h2 class="t-lead tnum">${esc(nativeListeningScore.headline)}</h2>
-                    <p class="t-small" style="margin-top:4px;">Full audio transcript is now unlocked below with highlighted answer cues. ${listeningSavedCloud ? 'Saved to Firebase Firestore.' : snap.user ? 'Saving…' : 'Sign in with Google to save.'}</p>
                   </div>
                 </div>
               `
@@ -2309,7 +2673,7 @@ export function createWorkspaceController(
 
               <div class="ws-structured-paper" style="margin-top:16px;">
                 ${sectionTabsHtml}
-                <div class="ws-listening-grid" style="${secMeta.length > 1 ? 'margin-top:16px;' : ''}">
+                <div class="ws-listening-grid is-one-page-booklet${hasSections && visibleMeta.some((m) => !m.resolvedNative && (m.sec.paperPages?.length || isSubstantiveListeningPassage(m.sec.passage))) ? ' has-paper-split' : ''}${listeningSubmitted && (test.transcriptPages?.length || test.cues.length) ? ' has-inline-transcript' : ' is-single-col'}" style="${secMeta.length > 1 ? 'margin-top:16px;' : ''}">
                   <div class="ws-pane">
                     ${
                       hasSections
@@ -2318,20 +2682,33 @@ export function createWorkspaceController(
                               .map(
                                 (m) => `
                               <div class="ws-listening-part-block">
-                                <div class="ws-tpl-head">
-                                  <div class="ws-tpl-head-copy">
-                                    <div class="ws-tpl-eyebrow t-micro fw-600">
-                                      <span>${esc(m.sec.shortLabel)}</span>
-                                      <span aria-hidden="true">·</span>
-                                      <span class="tnum" data-listen-sec-header-count="${esc(m.sec.id)}">${m.answered}/${m.total} answered</span>
-                                    </div>
-                                    <h3 class="t-lead" style="margin-top:4px;">${esc(m.sec.title)}</h3>
-                                    <p class="t-small ws-tpl-inst">${esc(m.sec.instructions)}</p>
-                                  </div>
-                                </div>
-                                <div class="ws-questions-list" style="margin-top:12px;">
-                                  ${m.sec.questions.map((q) => renderListeningQuestionCard(q)).join('')}
-                                </div>
+                                ${
+                                  m.resolvedNative
+                                    ? renderTextNativeListeningPart({
+                                        part: m.resolvedNative,
+                                        questions: m.sec.questions,
+                                        answers: listeningAnswers,
+                                        flags: listeningFlags,
+                                        crossed: listeningCrossed,
+                                        submitted: listeningSubmitted,
+                                        paused: listeningPaused,
+                                        correctIds: grading.correct,
+                                        keysByQid: grading.keys,
+                                      })
+                                    : `<div class="ws-tpl-head">
+                                        <div class="ws-tpl-head-copy">
+                                          <h3 class="t-lead">${esc(m.sec.title)}</h3>
+                                          <p class="t-small ws-tpl-inst">${esc(m.sec.instructions)}</p>
+                                        </div>
+                                      </div>
+                                      <div class="${m.sec.paperPages?.length || isSubstantiveListeningPassage(m.sec.passage) ? 'ws-paper-split' : ''}">
+                                        ${isSubstantiveListeningPassage(m.sec.passage) ? `<div class="t-body ws-paper-passage">${esc(m.sec.passage || '')}</div>` : ''}
+                                        ${m.sec.paperPages ? `<div class="ws-paper-scans">${renderPaperPages(m.sec.paperPages, m.sec.title)}</div>` : ''}
+                                        <div class="ws-questions-list">
+                                          ${m.sec.questions.map((q) => renderListeningQuestionCard(q)).join('')}
+                                        </div>
+                                      </div>`
+                                }
                               </div>
                             `
                               )
@@ -2344,11 +2721,12 @@ export function createWorkspaceController(
                     }
                   </div>
 
-                  <div class="ws-pane">
-                    <p class="t-micro fw-600">Audio Transcript Verification${!showAll && hasSections ? ` · ${esc(secMeta[safeSecIdx].sec.shortLabel)}` : ''}</p>
+                  ${listeningSubmitted && test.transcriptPages?.length ? `<div class="ws-pane ws-transcript-pane" data-peel-key="${esc(test.id)}:pages">
+                    <div class="ws-transcript-head"><h3 class="t-small">Transcript</h3><button type="button" class="ws-peel-toggle-btn" data-peel-toggle aria-pressed="false">Reveal</button></div><div class="ws-transcript-peel-body"><div class="ws-transcript-pages-scroll">${renderPaperPages(test.transcriptPages, 'Audio transcript')}</div><div class="ws-peel-cover" aria-hidden="false"><div><span class="t-micro fw-600">Transcript Locked</span><p class="ws-peel-cover-title">Drag left to peel back the audio transcript</p><p class="ws-peel-cover-sub">Flick across this sheet or press Reveal above when you are ready to verify answers.</p></div><span class="ws-peel-cover-hint">← DRAG TO PEEL</span></div><canvas class="ws-peel-fx-canvas" aria-hidden="true"></canvas></div>
+                  </div>` : listeningSubmitted && test.cues.length ? `<div class="ws-pane ws-transcript-pane" data-peel-key="${esc(test.id)}:cues">
+                    <div class="ws-transcript-head"><p class="t-micro fw-600">Transcript</p><button type="button" class="ws-peel-toggle-btn" data-peel-toggle aria-pressed="false">Reveal</button></div><div class="ws-transcript-peel-body">
                     ${
-                      listeningSubmitted
-                        ? hasSections
+                      hasSections && visibleMeta.some((m) => m.sec.cues.length > 0)
                           ? `<div class="ws-transcript-list">
                               ${visibleMeta
                                 .map(
@@ -2363,7 +2741,7 @@ export function createWorkspaceController(
                                         const re = new RegExp(`(${c.highlightPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
                                         htmlText = htmlText.replace(re, '<mark class="ws-hl-mint">$1</mark>');
                                       }
-                                      return `<div class="ws-cue-row${listeningCueIdx === globalIdx && listeningPlaying ? ' is-live' : ''}">
+                                      return `<div class="ws-cue-row" data-listen-cue="${globalIdx}">
                                         <span class="t-micro fw-600">${esc(c.speaker)}:</span>
                                         <span class="t-small">${htmlText}</span>
                                       </div>`;
@@ -2382,34 +2760,15 @@ export function createWorkspaceController(
                                     const re = new RegExp(`(${c.highlightPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
                                     htmlText = htmlText.replace(re, '<mark class="ws-hl-mint">$1</mark>');
                                   }
-                                  return `<div class="ws-cue-row${listeningCueIdx === idx && listeningPlaying ? ' is-live' : ''}">
+                                  return `<div class="ws-cue-row" data-listen-cue="${idx}">
                                     <span class="t-micro fw-600">${esc(c.speaker)}:</span>
                                     <span class="t-small">${htmlText}</span>
                                   </div>`;
                                 })
                                 .join('')}
                             </div>`
-                        : `<div class="ws-locked-transcript">
-                            <p class="t-small fw-600">Transcript hidden during active Listening attempt.</p>
-                            <p class="t-micro" style="margin-top:6px;">Submit your answers to unlock the full synchronized transcript with highlighted distractor corrections and replay controls.</p>
-                          </div>`
                     }
-                  </div>
-                </div>
-                ${partPagerHtml}
-              </div>
-
-              <div class="ws-palette" aria-label="Listening Question Palette">
-                <span class="t-micro fw-600">Question Palette:</span>
-                <div class="ws-palette-nums">
-                  ${test.questions
-                    .map((q) => {
-                      const answered = (listeningAnswers[q.id] || '').trim().length > 0;
-                      const ok = listeningSubmitted && q.answers.includes((listeningAnswers[q.id] || '').trim().toLowerCase());
-                      const secIdx = qSecById.get(q.id) ?? 0;
-                      return `<button type="button" class="ws-pal-btn t-micro tnum${answered ? ' is-answered' : ''}${listeningSubmitted ? (ok ? ' is-correct' : ' is-wrong') : ''}" data-listen-jump-q="${q.num}" data-listen-jump-sec="${secIdx}" data-listen-pal-id="${esc(q.id)}">${q.num}</button>`;
-                    })
-                    .join('')}
+                      <div class="ws-peel-cover" aria-hidden="false"><div><span class="t-micro fw-600">Transcript Locked</span><p class="ws-peel-cover-title">Drag left to peel back the audio transcript</p><p class="ws-peel-cover-sub">Flick across this sheet or press Reveal above when you are ready to verify answers.</p></div><span class="ws-peel-cover-hint">← DRAG TO PEEL</span></div><canvas class="ws-peel-fx-canvas" aria-hidden="true"></canvas></div></div>` : ''}
                 </div>
               </div>
               ${listeningPaused ? renderSectionPauseOverlay('listening', 'Listening Section', listeningTimeLeft, listeningPauseReason) : ''}
@@ -2420,163 +2779,24 @@ export function createWorkspaceController(
 
   // --- TAB 3: WRITING STUDIO + SENTENCE TRANSFORMATION + CUSTOM FORM RECEPTION ---
   function getAllWritingPrompts(snap: CloudSnapshot): WritingPrompt[] {
-    const localTransforms: WritingPrompt[] = customTransformSets.map((set) => ({
-      id: set.id,
-      examId: 'olympic304',
-      sectionKey: 'transform',
-      task: 'task1',
-      source: set.source,
-      title: set.title,
-      durationSec: set.durationSec,
-      minWords: Math.max(20, set.items.length * 5),
-      prompt: 'Complete the second sentence so that it has a similar meaning to the first sentence, using the word given in brackets without changing it.',
-      transformItems: set.items,
-      isCustomLocal: true,
-    }));
-
-    const customWriting: WritingPrompt[] = snap.testBank
-      .filter((item) => item.skill === 'writing' && (item.published || snap.isAdmin))
-      .map((item) => {
-        const isTransform = looksLikeTransformationPrompt(item.prompt);
-        const srcLower = `${item.source} ${item.title}`.toLowerCase();
-        const examId: ExamId = isTransform || /olympic/.test(srcLower)
-          ? 'olympic304'
-          : /\bhsg\b/.test(srcLower)
-            ? 'hsg'
-            : /\bnec\b|hsgqg/.test(srcLower)
-              ? 'nec'
-              : 'ielts';
-        const sectionKey = isTransform || examId === 'olympic304' ? 'transform' : 'writing';
-        const parsedItems = isTransform ? parseTransformationWorksheet(item.prompt) : undefined;
-        return {
-          id: item.id,
-          examId,
-          sectionKey,
-          task: (isTransform ? 'task1' : 'task2') as 'task1' | 'task2',
-          source: `${item.source} (Custom Bank)`,
-          title: item.title,
-          durationSec: isTransform ? 1200 : 2400,
-          minWords: isTransform ? Math.max(20, (parsedItems?.length || 4) * 5) : 250,
-          prompt: isTransform
-            ? 'Complete the second sentence so that it has a similar meaning to the first sentence, using the starter or keyword given without changing it.'
-            : item.prompt,
-          transformItems: parsedItems && parsedItems.length > 0 ? parsedItems : undefined,
-        };
-      });
-    return [...WRITING_PROMPTS, ...localTransforms, ...customWriting];
+    return getAllWritingPromptsPure(snap, customTransformSets);
   }
 
-  interface WritingUnitDescriptor {
-    storageKey: string;
-    promptObj: WritingPrompt;
-    taskBlock?: WritingTaskBlock;
-    title: string;
-    source: string;
-    shortLabel: string;
-    taskType: 'task1' | 'task2';
-    minWords: number;
-    promptText: string;
-    sourcePassage?: string;
-    chartSpec?: WritingPrompt['chartSpec'];
-    tableData?: WritingPrompt['tableData'];
-    transformItems?: WritingPrompt['transformItems'];
-    isCustomLocal?: boolean;
-  }
-
-  function buildWritingUnitDescriptors(
-    current: WritingPrompt,
-    allPrompts: WritingPrompt[]
-  ): { mode: 'tasks' | 'pack' | 'single'; units: WritingUnitDescriptor[]; packPrompts: WritingPrompt[] } {
-    if (current.tasks && current.tasks.length > 0) {
-      return {
-        mode: 'tasks',
-        packPrompts: [current],
-        units: current.tasks.map((t) => ({
-          storageKey: getWritingTaskStorageKey(current.id, t.id),
-          promptObj: current,
-          taskBlock: t,
-          title: t.title,
-          source: current.source,
-          shortLabel: t.shortLabel,
-          taskType: t.task,
-          minWords: t.minWords,
-          promptText: t.prompt,
-          sourcePassage: t.sourcePassage,
-          chartSpec: t.chartSpec,
-          tableData: t.tableData,
-          transformItems: t.transformItems,
-        })),
-      };
-    }
-    const pack = getWritingPack(allPrompts, current);
-    if (pack.length > 1) {
-      return {
-        mode: 'pack',
-        packPrompts: pack,
-        units: pack.map((p) => ({
-          storageKey: p.id,
-          promptObj: p,
-          title: p.title,
-          source: p.source,
-          shortLabel: p.shortLabel || p.title,
-          taskType: p.task,
-          minWords: p.minWords,
-          promptText: p.prompt,
-          sourcePassage: p.sourcePassage,
-          chartSpec: p.chartSpec,
-          tableData: p.tableData,
-          transformItems: p.transformItems,
-          isCustomLocal: p.isCustomLocal,
-        })),
-      };
-    }
-    return {
-      mode: 'single',
-      packPrompts: [current],
-      units: [
-        {
-          storageKey: current.id,
-          promptObj: current,
-          title: current.title,
-          source: current.source,
-          shortLabel: current.shortLabel || current.title,
-          taskType: current.task,
-          minWords: current.minWords,
-          promptText: current.prompt,
-          sourcePassage: current.sourcePassage,
-          chartSpec: current.chartSpec,
-          tableData: current.tableData,
-          transformItems: current.transformItems,
-          isCustomLocal: current.isCustomLocal,
-        },
-      ],
-    };
+  function buildWritingUnitDescriptors(current: WritingPrompt, allPrompts: WritingPrompt[]) {
+    return buildWritingUnitDescriptorsPure(current, allPrompts);
   }
 
   function getWritingUnitShortCount(unit: WritingUnitDescriptor): { text: string; done: boolean } {
-    if (unit.transformItems && unit.transformItems.length > 0) {
-      const map = transformAnswers[unit.storageKey] || {};
-      const filled = unit.transformItems.filter((it) => (map[it.id] || '').trim().length > 0).length;
-      return {
-        text: `${filled}/${unit.transformItems.length}`,
-        done: filled === unit.transformItems.length && unit.transformItems.length > 0,
-      };
-    }
-    const draft = writingDrafts[unit.storageKey] || '';
-    const words = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
-    return {
-      text: `${words}w`,
-      done: words >= unit.minWords,
-    };
+    return getWritingUnitShortCountPure(unit, writingDrafts, transformAnswers);
   }
 
-  function renderWritingTab(snap: CloudSnapshot): string {
+  function renderWritingTab(snap: CloudSnapshot, toolbarCrumbHtml = ''): string {
     const allPrompts = getAllWritingPrompts(snap);
     const current = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
     const { mode, units } = buildWritingUnitDescriptors(current, allPrompts);
 
     const hasTabs = units.length > 1;
-    const showAll = hasTabs && writingSectionIdx < 0;
+    const showAll = false;
     let activeUnitIdx = 0;
     if (mode === 'pack') {
       const idxByPrompt = units.findIndex((u) => u.promptObj.id === current.id);
@@ -2585,7 +2805,7 @@ export function createWorkspaceController(
       activeUnitIdx = Math.max(0, Math.min(units.length - 1, writingSectionIdx < 0 ? 0 : writingSectionIdx));
     }
 
-    const visibleUnits = hasTabs ? (showAll ? units : [units[activeUnitIdx]]) : units;
+    const visibleUnits = hasTabs ? [units[activeUnitIdx]] : units;
 
     const writingSubmitted = writingPhase === 'submitted';
     const writingPaused = writingPhase === 'paused';
@@ -2593,21 +2813,21 @@ export function createWorkspaceController(
 
     const gateSummary =
       mode === 'tasks'
-        ? `${units.length} integrated writing parts (${units.map((u) => u.shortLabel).join(', ')}). Click Start to unlock all parts and begin.`
+        ? 'Complete all parts once you start.'
         : mode === 'pack'
-          ? `${units.length} linked tasks (${units.map((u) => u.shortLabel).join(', ')}). Switch freely between tasks or view All Tasks.`
+          ? 'Switch freely between tasks.'
           : current.transformItems && current.transformItems.length > 0
-            ? `${current.transformItems.length} inline-textbox sentence transformation items. Click Start to reveal the items and start the countdown clock.`
-            : `${current.task === 'task1' ? 'Task 1 Visual Data Report' : 'Task 2 Academic Essay'} (minimum ${current.minWords} words). Click Start to reveal the prompt and begin writing.`;
+            ? ''
+            : `Minimum ${current.minWords} words.`;
 
     const gateMeta =
       mode === 'tasks'
-        ? [`${units.length} Parts (${units.map((u) => u.shortLabel).join(' · ')})`, `Time Limit: ${fmtClock(current.durationSec)}`]
+        ? [`${units.length} Parts`, `Time Limit: ${fmtClock(current.durationSec)}`]
         : mode === 'pack'
-          ? [`${units.length} Tasks (${units.map((u) => u.shortLabel).join(' · ')})`, `Time Limit: ${fmtClock(current.durationSec)}`]
+          ? [`${units.length} Tasks`, `Time Limit: ${fmtClock(current.durationSec)}`]
           : current.transformItems && current.transformItems.length > 0
-            ? [`${current.transformItems.length} Transformation Items`, `Time Limit: ${fmtClock(current.durationSec)}`]
-            : [`${current.task === 'task1' ? '1/3 Weight' : '2/3 Weight'}`, `Target: ${current.minWords}+ words`, `Time Limit: ${fmtClock(current.durationSec)}`];
+            ? [`${current.transformItems.length} Items`, `Time Limit: ${fmtClock(current.durationSec)}`]
+            : [`${current.task === 'task1' ? '1/3 Weight' : '2/3 Weight'}`, `Time Limit: ${fmtClock(current.durationSec)}`];
 
     const completedUnits = units.filter((u) => getWritingUnitShortCount(u).done).length;
 
@@ -2632,10 +2852,6 @@ export function createWorkspaceController(
                   `;
                 })
                 .join('')}
-              <button type="button" role="tab" aria-selected="${showAll ? 'true' : 'false'}" class="ws-sec-tab t-micro${showAll ? ' is-active' : ''}" ${mode === 'pack' ? 'data-writing-all="1"' : 'data-writing-sec="-1"'}>
-                <span class="fw-600">${mode === 'pack' ? 'All Tasks' : 'All Parts'}</span>
-                <span class="tnum ws-sec-tab-count" data-writing-pack-count>${completedUnits}/${units.length}</span>
-              </button>
             </div>
             <div class="ws-sec-bar-right">
               <span class="t-micro tnum">${completedUnits}/${units.length} ready</span>
@@ -2797,19 +3013,43 @@ export function createWorkspaceController(
       const words = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
       const paragraphs = draft.trim() ? draft.trim().split(/\n\s*\n/).filter((p) => p.trim()).length : 0;
       const meetsFloor = words >= u.minWords;
-      const chartSvg = u.chartSpec
-        ? renderChartModule(u.chartSpec)
+      const chartSpecs = u.charts?.length ? u.charts : u.chartSpec ? [u.chartSpec] : [];
+      const tableSpecs = u.tables?.length
+        ? u.tables
         : u.tableData
-          ? renderChartModule(tableDataToBarSpec(u.tableData))
+          ? [{ title: u.tableData.caption, headers: u.tableData.headers, rows: u.tableData.rows }]
+          : [];
+      const visualsHtml =
+        chartSpecs.length || tableSpecs.length
+          ? `<div class="ws-writing-visuals-stack">
+              ${chartSpecs.map((spec) => renderChartModule(spec)).join('')}
+              ${tableSpecs
+                .map((tbl) => {
+                  const caption = 'title' in tbl && tbl.title ? tbl.title : 'caption' in tbl && tbl.caption ? String(tbl.caption) : '';
+                  const note = 'note' in tbl && tbl.note ? String(tbl.note) : '';
+                  return `<table class="data-table">
+                    ${caption ? `<caption class="t-micro">${esc(caption)}</caption>` : ''}
+                    <thead><tr>${tbl.headers.map((h) => `<th class="t-micro">${esc(h)}</th>`).join('')}</tr></thead>
+                    <tbody>
+                      ${tbl.rows.map((row) => `<tr>${row.map((cell) => `<td class="t-small tnum">${esc(String(cell))}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                  </table>${note ? `<p class="t-micro ws-writing-visual-note">${esc(note)}</p>` : ''}`;
+                })
+                .join('')}
+            </div>`
           : '';
+      const hideRedundantSummaryPrompt =
+        Boolean(u.sourcePassage) &&
+        /\bsummari[sz]e\b/i.test(u.promptText) &&
+        u.promptText.trim().length <= 420;
       const unitResult =
         writingResultsById[u.storageKey] ||
         (u.storageKey === current.id ? writingResult : null);
 
       return `
-        <div class="ws-reading-split">
-          <article class="ws-pane">
-            <p class="t-micro">${esc(u.source)} · ${u.taskType === 'task1' ? 'Task 1' : 'Task 2'} · Target ${u.minWords}+ words</p>
+        <div class="ws-reading-split ws-writing-split">
+          <article class="ws-pane ws-writing-prompt-sticky">
+            <p class="t-micro">${u.taskType === 'task1' ? 'Task 1' : 'Task 2'} · Target ${u.minWords}+ words</p>
             <h2 class="t-h2" style="margin-top:6px;">${esc(u.title)}</h2>
             ${
               u.sourcePassage
@@ -2819,27 +3059,19 @@ export function createWorkspaceController(
                   </div>`
                 : ''
             }
-            <p class="t-body" style="margin-top:12px;">${esc(u.promptText)}</p>
-            ${chartSvg}
             ${
-              u.tableData
-                ? `
-              <table class="data-table" style="margin-top:16px;">
-                <caption class="t-micro">${esc(u.tableData.caption)}</caption>
-                <thead><tr>${u.tableData.headers.map((h) => `<th class="t-micro">${esc(h)}</th>`).join('')}</tr></thead>
-                <tbody>
-                  ${u.tableData.rows.map((row) => `<tr>${row.map((cell) => `<td class="t-small tnum">${esc(String(cell))}</td>`).join('')}</tr>`).join('')}
-                </tbody>
-              </table>
-            `
-                : ''
+              hideRedundantSummaryPrompt
+                ? ''
+                : `<p class="t-body" style="margin-top:12px;">${esc(u.promptText)}</p>`
             }
+            ${renderPaperPages(u.taskBlock?.paperPages, u.title)}
+            ${visualsHtml}
           </article>
 
-          <section class="ws-pane">
+          <section class="ws-pane ws-writing-editor-pane">
             <div class="ws-q-head">
               <span class="t-micro tnum" data-writing-stats-key="${esc(u.storageKey)}" data-min-words="${u.minWords}">
-                <strong style="color:${meetsFloor ? '#1A7A54' : '#0A0A0A'}">${words} / ${u.minWords}+ words</strong> · ${paragraphs} paragraph${paragraphs === 1 ? '' : 's'}
+                <strong style="color:${meetsFloor ? 'var(--mint)' : 'var(--ink)'}">${words} / ${u.minWords}+ words</strong> · ${paragraphs} paragraph${paragraphs === 1 ? '' : 's'}
               </span>
               ${
                 showUnitSubmitBtn
@@ -2849,10 +3081,13 @@ export function createWorkspaceController(
                   : ''
               }
             </div>
-            <textarea class="ws-textarea t-body" rows="15" data-writing-editor-key="${esc(u.storageKey)}" data-min-words="${u.minWords}" placeholder="Write your response here. Separate paragraphs with a blank line..." ${writingPaused ? 'disabled' : ''}>${esc(draft)}</textarea>
+            <div class="ws-word-meter" role="progressbar" aria-label="Minimum word count" aria-valuemin="0" aria-valuemax="${u.minWords}" aria-valuenow="${Math.min(words, u.minWords)}">
+              <div class="ws-word-meter-fill${meetsFloor ? ' is-met' : ''}" style="width:${Math.min(100, 100 * words / u.minWords)}%"></div>
+            </div>
+            <textarea class="ws-textarea t-body" rows="15" data-writing-editor-key="${esc(u.storageKey)}" data-min-words="${u.minWords}" placeholder="Write your response here. Separate paragraphs with a blank line..." ${writingSubmitted ? 'readonly' : ''} ${writingPaused ? 'disabled' : ''}>${esc(draft)}</textarea>
 
             ${
-              unitResult
+              unitResult && writingSubmitted && !writingAiGrading
                 ? (() => {
                     const nativeWriting = buildNativeRubricScore(
                       u.promptObj.examId,
@@ -2870,6 +3105,7 @@ export function createWorkspaceController(
                   <div>
                     <p class="t-micro">(${esc(nativeWriting.sectionBadge)} Rubric Evaluation)</p>
                     <h3 class="t-lead tnum">${esc(nativeWriting.headline)}</h3>
+                    ${renderGradeBadge(unitResult, 'writing', words >= 15 && Boolean(writingGradingSession))}
                   </div>
                   <span class="t-micro">${writingSavedCloud ? 'Saved to Firebase' : snap.user ? 'Syncing…' : 'Local score only'}</span>
                 </div>
@@ -2893,25 +3129,9 @@ export function createWorkspaceController(
     };
 
     return `
-      <div class="ws-toolbar">
-        <div class="ws-toolbar-group">
-          <select id="ws-writing-select" aria-label="Writing Task" class="text-input ws-select t-small" ${writingActive || writingPaused ? 'disabled' : ''}>
-            ${allPrompts.map((p) => `<option value="${esc(p.id)}" ${p.id === current.id ? 'selected' : ''}>${esc(p.source)} — ${esc(p.title)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="ws-toolbar-group">
-          <span class="ws-clock t-lead tnum${writingPaused ? ' is-paused' : ''}" id="ws-writing-clock">${fmtClock(writingTimeLeft)}</span>
-          ${
-            writingPhase === 'idle'
-              ? renderGlobalStartBtn('ws-writing-start-btn', 'Writing')
-              : !writingSubmitted
-                ? renderGlobalPauseBtn('ws-writing-pause-btn', writingPaused, 'Writing')
-                : ''
-          }
-          <button type="button" class="chip-toggle t-micro" id="ws-writing-reset-btn">(Reset)</button>
-        </div>
-      </div>
 
+
+      ${writingAiGrading ? renderGradePending('writing') : ''}
       <div class="ws-section-offer-slot" id="ws-writing-offer-slot">${writingActive && writingPauseOfferVisible ? renderSectionOfferBannerHtml('writing') : ''}</div>
 
       ${
@@ -2929,8 +3149,7 @@ export function createWorkspaceController(
                   hasTabs
                     ? `<div class="ws-paper-banner">
                         <div>
-                          <p class="t-micro fw-600" style="color:var(--cobalt);">${esc(current.source)}</p>
-                          <h2 class="t-h2" style="margin-top:4px;">${esc(current.title)}</h2>
+                          <h2 class="t-h2">${esc(current.title)}</h2>
                         </div>
                       </div>`
                     : ''
@@ -2950,6 +3169,15 @@ export function createWorkspaceController(
   // --- TAB 4: 3D-STAGE-FIRST SPEAKING STUDIO (GAME-LEVEL STAGES + GEMINI 3.8 TTS + UNINTERRUPTED AUTO-ADVANCE) ---
   function renderSpeakingTab(snap: CloudSnapshot): string {
     const activeTest = getActiveSpeakingTest();
+    if (activeTest.examMode === 'nec') {
+      if (speakingPhase !== 'complete') {
+        return renderSpeakingReport(snap) || '<p role="status">Đang xử lý bài thi nói…</p>';
+      }
+      return `${renderSpeakingReport(snap)}
+        <div class="ws-speaking-report-actions">
+          <button type="button" id="ws-speak-restart-btn" class="chip-toggle">Làm lại</button>
+        </div>`;
+    }
     const turns = activeTest.turns;
     const turn = turns[speakingTurnIdx] || turns[0];
     const nextTurn = turns[speakingTurnIdx + 1] || null;
@@ -2975,7 +3203,6 @@ export function createWorkspaceController(
     const currentBadge = speakingPaused
       ? { tag: `STAGE ${stageNum} / ${totalStages} · PAUSED (TIME FROZEN)`, cls: 'is-paused' }
       : phaseMeta[speakingPhase];
-    const isRunning = speakingPhase !== 'idle' && speakingPhase !== 'complete';
     const canPause =
       speakingPhase === 'examiner_speaking' ||
       speakingPhase === 'prep' ||
@@ -2987,36 +3214,13 @@ export function createWorkspaceController(
         speakingPhase === 'candidate_speaking' ||
         speakingPhase === 'examiner_speaking');
 
-    const modelDone = avatarStatus.state !== 'loading';
-    const modelPct =
-      avatarStatus.state === 'ready' || avatarStatus.state === 'error'
-        ? 100
-        : Math.max(5, Math.min(99, avatarStatus.progress ?? 10));
-    const audioTotal = Math.max(1, speakingPreloadAudioTotal || getSpeakingPreloadClips().length);
-    const audioDone = speakingPreloadState === 'ready';
-    const audioPct = audioDone
-      ? 100
-      : Math.round((speakingPreloadAudioDone / audioTotal) * 100);
-    const preloadAllReady = modelDone && audioDone;
+    const preloadAllReady = isSpeakingPreloadComplete();
 
-    return `
-      <div class="ws-toolbar ws-sp-toolbar">
-        <div class="ws-toolbar-group">
-          <select id="ws-speaking-select" aria-label="Speaking Exam" class="text-input ws-select t-small" ${isRunning ? 'disabled' : ''}>
-            ${SPEAKING_TESTS.map((t, i) => `<option value="${i}" ${i === speakingTestIdx ? 'selected' : ''}>${esc(t.source)} — ${esc(t.title)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="ws-toolbar-group">
-          ${
-            isRunning || speakingPhase === 'complete'
-              ? `<button type="button" class="chip-toggle t-micro" id="ws-speak-restart-btn">(Restart Exam)</button>`
-              : ''
-          }
-          <a class="chip-toggle t-micro" href="#/profile" id="ws-speak-profile-settings-link">(Examiner &amp; Voice Settings)</a>
-        </div>
-      </div>
-
-      <div class="ws-stage-rail" role="list" aria-label="Speaking exam stages">
+    const stagePickerOpen = rootEl?.querySelector<HTMLDetailsElement>('.ws-speaking-stages')?.open;
+    const stagePicker = `
+      <details class="ws-speaking-stages" ${stagePickerOpen ? 'open' : ''}>
+        <summary class="t-small">Speaking stages <span class="tnum">(${turns.length})</span></summary>
+        <div class="ws-stage-rail" aria-label="Speaking exam stages">
         ${turns
           .map((t, idx) => {
             const st: StageProgressState =
@@ -3049,8 +3253,10 @@ export function createWorkspaceController(
             `;
           })
           .join('')}
-      </div>
+        </div>
+      </details>`;
 
+    return `
       <div class="ws-3d-viewport ws-3d-viewport-cinema" id="ws-3d-viewport" aria-label="3D Speaking Examiner Stage">
         <div class="ws-3d-stage-slot" id="ws-3d-stage-slot"></div>
 
@@ -3076,63 +3282,14 @@ export function createWorkspaceController(
 
         ${
           speakingPhase === 'idle'
-            ? `<div class="ws-3d-preload-overlay" id="ws-3d-preload-overlay" role="status" aria-live="polite">
+            ? `<div class="ws-3d-preload-overlay" id="ws-3d-preload-overlay">
                 <div class="ws-preload-card">
-                  <div class="ws-preload-head">
-                    <div>
-                      <p class="t-micro fw-600" style="color:var(--cobalt);">${esc(activeTest.source)} · ${turns.length} STAGES</p>
-                      <h3 class="t-lead" id="ws-preload-title" style="margin-top:4px;">${preloadAllReady ? 'Speaking Room Ready' : 'Preparing Speaking Room…'}</h3>
-                      <p class="t-micro" id="ws-preload-sub" style="margin-top:4px;opacity:0.8;">
-                        ${
-                          preloadAllReady
-                            ? '3D examiner and all voice prompts are cached for zero-delay transitions.'
-                            : 'Loading 3D examiner model and pre-generating examiner voices behind the scenes.'
-                        }
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="ws-preload-steps">
-                    <div class="ws-preload-step">
-                      <div class="ws-preload-step-row t-micro">
-                        <span class="fw-600">01 · 3D Examiner Model</span>
-                        <span class="tnum" id="ws-preload-model-state">
-                          ${
-                            avatarStatus.state === 'ready'
-                              ? `Ready · ${esc(avatarStatus.label)} (${esc(avatarStatus.format)})`
-                              : avatarStatus.state === 'error'
-                                ? esc(avatarStatus.error || 'Avatar fallback active')
-                                : `Loading ${esc(avatarStatus.label)}… ${modelPct}%`
-                          }
-                        </span>
-                      </div>
-                      <div class="ws-preload-bar-track">
-                        <div class="ws-preload-bar-fill${modelDone ? ' is-done' : ''}" id="ws-preload-model-fill" style="width:${modelPct}%;"></div>
-                      </div>
-                    </div>
-
-                    <div class="ws-preload-step">
-                      <div class="ws-preload-step-row t-micro">
-                        <span class="fw-600">02 · Pre-Generating Examiner Audio</span>
-                        <span class="tnum" id="ws-preload-audio-state">
-                          ${
-                            audioDone
-                              ? speakingPreloadAudioFailed > 0
-                                ? `${speakingPreloadAudioDone}/${audioTotal} clips cached (${speakingPreloadAudioFailed} fallback)`
-                                : `All ${audioTotal} audio clips ready · ${esc(prefs.voiceName)}`
-                              : `${speakingPreloadAudioDone}/${audioTotal} · ${esc(speakingPreloadAudioLabel || 'Synthesizing voice…')}`
-                          }
-                        </span>
-                      </div>
-                      <div class="ws-preload-bar-track">
-                        <div class="ws-preload-bar-fill${audioDone ? ' is-done' : ''}" id="ws-preload-audio-fill" style="width:${audioPct}%;"></div>
-                      </div>
-                    </div>
-                  </div>
-
+                  <h3 class="t-lead">${esc(activeTest.title)}</h3>
+                  <p class="t-small" id="ws-preload-title" role="status">${preloadAllReady ? 'Ready to speak' : 'Preparing Speaking…'}</p>
+                  <p class="t-small" id="ws-preload-sub" hidden></p>
                   <div class="ws-preload-footer" id="ws-preload-start-wrap" style="display:${preloadAllReady ? 'flex' : 'none'};">
-                    <span class="t-micro" style="opacity:0.75;">${prefs.autoAdvance ? `${prefs.silenceDelaySec.toFixed(0)}s silence auto-advance` : 'Manual advance'} · ${esc(prefs.voiceName)}</span>
                     ${renderGlobalStartBtn('ws-speak-start-exam-btn', 'Speaking', true)}
+                    <span class="t-small">${prefs.autoAdvance ? `Advances after ${prefs.silenceDelaySec.toFixed(0)}s of silence` : 'Advance manually'}</span>
                   </div>
                 </div>
               </div>`
@@ -3185,6 +3342,7 @@ export function createWorkspaceController(
                   <h3 class="t-h2" style="color:#FFFFFF;margin-top:4px;">Speaking Exam Paused</h3>
                   <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;">
                     <button type="button" class="btn-primary btn-sm t-small" id="ws-speak-resume-overlay-btn"><span>Resume</span></button>
+                    <button type="button" class="chip-toggle t-small" id="ws-speak-restart-btn">Restart</button>
                   </div>
                 </div>
               </div>`
@@ -3255,8 +3413,35 @@ export function createWorkspaceController(
         }
       </div>
 
-      ${
-        speakingPhase === 'complete' && speakingResult
+      ${renderSpeakingReport(snap)}
+      ${stagePicker}`;
+  }
+
+  function renderSpeakingReport(snap: CloudSnapshot): string {
+    const activeTest = getActiveSpeakingTest();
+    const turns = activeTest.turns;
+    if (speakingPhase === 'complete' && failedSpeakingClips.size) {
+      return `<section class="ws-rubric-panel" aria-labelledby="ws-speaking-recovery-title">
+        <div class="ws-rubric-head">
+          <div>
+            <h3 class="t-lead" id="ws-speaking-recovery-title">Transcription failed</h3>
+            <p class="t-small">Listen to your recording or retry without recording again.</p>
+          </div>
+          <button type="button" class="btn-primary btn-sm t-small" data-retry-transcription>
+            <span>Retry transcription</span>
+          </button>
+        </div>
+        <div class="ws-stage-transcripts">
+          ${Array.from(failedSpeakingClips, ([idx, clip]) => `<div class="ws-stage-transcript-item">
+            <p class="t-small fw-600">${esc(turns[idx].label)}</p>
+            <audio controls preload="metadata" aria-label="${esc(`Play recording: ${turns[idx].label}`)}" src="${esc(clip.url)}" style="max-width:100%"></audio>
+            <p class="t-micro">${esc(clip.error)}</p>
+          </div>`).join('')}
+        </div>
+      </section>`;
+    }
+    return `${
+        speakingAiGrading ? renderGradePending('speaking') : speakingPhase === 'complete' && speakingResult
           ? (() => {
               const hasSpeech =
                 speakingResult.hasSpeech &&
@@ -3285,14 +3470,9 @@ export function createWorkspaceController(
                 if (bandVal === null) return 'N/A';
                 return isIeltsS ? bandVal.toFixed(1) : `${Math.round((bandVal / 9) * 100)}%`;
               };
-              const uniqueStageErrs = Array.from(
-                new Set(Object.values(speakingStageErrors).map((e) => e.trim()).filter(Boolean))
-              );
               const reportNotes = [...speakingResult.notes];
               if (!hasSpeech && speakingMicUnavailableReason) {
                 reportNotes.unshift(`Microphone issue: ${speakingMicUnavailableReason}`);
-              } else if (!hasSpeech && uniqueStageErrs.length > 0) {
-                reportNotes.unshift(`Transcription error: ${uniqueStageErrs[0]}`);
               }
               const cloudStatusText = !hasSpeech
                 ? 'Not saved (no speech captured)'
@@ -3306,6 +3486,7 @@ export function createWorkspaceController(
                 <div>
                   <p class="t-micro">(${esc(sectionBadge)} Report · ${speakingResult.turnsAnswered}/${turns.length} Stages Captured)</p>
                   <h3 class="t-lead tnum">${esc(headlineText)}</h3>
+                  ${hasSpeech ? renderGradeBadge(speakingResult, 'speaking', speakingResult.totalWords >= 10) : ''}
                 </div>
                 <div class="ws-toolbar-group">
                   <span class="t-micro">${esc(cloudStatusText)}</span>
@@ -3329,15 +3510,12 @@ export function createWorkspaceController(
                       ${turns
                         .map((t, idx) => {
                           const txt = (speakingResponses[idx] || '').trim();
-                          const stageErr = (speakingStageErrors[idx] || '').trim();
                           return `<div class="ws-stage-transcript-item">
                             <p class="t-micro fw-600">STAGE ${String(idx + 1).padStart(2, '0')} · ${esc(t.label)}</p>
                             <p class="t-small" style="margin-top:4px;">${
                               txt
                                 ? esc(txt)
-                                : stageErr
-                                  ? `<em style="opacity:0.75;">(Transcription error: ${esc(stageErr)})</em>`
-                                  : '<em style="opacity:0.65;">(No speech captured in this stage)</em>'
+                                : '<em style="opacity:0.65;">(No speech captured in this stage)</em>'
                             }</p>
                           </div>`;
                         })
@@ -3354,314 +3532,80 @@ export function createWorkspaceController(
 
   // --- TAB 5: PROGRESS & RESULTS DASHBOARD (PER-EXAM NATIVE SCORING) ---
   function renderProgressTab(snap: CloudSnapshot): string {
-    if (!snap.user) {
-      return `
-        <div class="ws-gate-card">
-          <p class="t-micro">(app/progress &amp; app/results · Google Sign-In Required)</p>
-          <h2 class="t-h2" style="margin-top:8px;">Sign in with Google to track each exam on its native scale.</h2>
-          <p class="t-body" style="margin-top:10px;max-width:60ch;">Your exam-specific score goals, section-level readiness breakdowns, and attempt history across IELTS, NEC (HSGQG), Digital SAT, HSG Tiếng Anh, and Olympic 30/4 are stored privately under your Google account.</p>
-          <div style="margin-top:20px;">
-            <button type="button" class="ws-google-btn t-small" id="ws-gate-google-btn" ${authBusy ? 'disabled' : ''}>
-              ${googleMarkSvg()}
-              <span>${authBusy ? 'Opening Google…' : 'Sign in with Google'}</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    const profile = snap.profile;
-    const roadmapCount = profile?.completedRoadmapSteps.length ?? 0;
-    const fc = computeExamForecast(progressFocusExam, snap.attempts, profile, roadmapCount);
-    const cfg = fc.config;
-    const allClassified = snap.attempts.map(classifyAttempt);
-    const displayedAttempts = progressShowAllExams ? allClassified : fc.examAttempts;
-
-    return `
-      <div class="ws-toolbar" style="margin-bottom:16px;">
-        <div class="ws-toolbar-group" role="group" aria-label="Select standardized exam">
-          <span class="t-micro fw-600">Exam Track:</span>
-          ${EXAM_ORDER.map((eid) => {
-            const ex = EXAM_CONFIGS[eid];
-            return `<button type="button" class="chip-toggle t-micro" data-progress-exam="${eid}" aria-pressed="${progressFocusExam === eid ? 'true' : 'false'}">${esc(ex.short)}</button>`;
-          }).join('')}
-        </div>
-        <span class="t-micro tnum">${esc(cfg.fullName)} · Native Scale: <strong>${esc(cfg.scaleRangeLabel)}</strong></span>
-      </div>
-
-      <div class="ws-progress-top">
-        <div class="ws-kpi-card">
-          <span class="t-micro">${esc(cfg.short)} Current Baseline</span>
-          <strong class="t-h1 tnum" style="margin-top:6px;">${fc.currentScore !== null ? esc(cfg.formatShort(fc.currentScore)) : '—'}</strong>
-          <span class="t-micro tnum" style="margin-top:4px;">${fc.currentScore !== null ? esc(cfg.formatScore(fc.currentScore)) : `No ${esc(cfg.short)} mocks yet`} · Goal ${esc(cfg.formatScore(fc.target))}</span>
-        </div>
-        <div class="ws-kpi-card">
-          <span class="t-micro">${esc(cfg.short)} Attempts</span>
-          <strong class="t-h1 tnum" style="margin-top:6px;">${fc.totalExamAttempts}</strong>
-          <span class="t-micro" style="margin-top:4px;">${fc.sectionsLoggedCount}/${cfg.sections.length} native sections logged</span>
-        </div>
-        <div class="ws-kpi-card">
-          <span class="t-micro">Study Roadmap</span>
-          <strong class="t-h1 tnum" style="margin-top:6px;">${roadmapCount}/24</strong>
-          <span class="t-micro" style="margin-top:4px;"><a class="u-anim" href="#/schedule">(Open 12-week roadmap)</a></span>
-        </div>
-        <div class="ws-kpi-card">
-          <span class="t-micro">${esc(cfg.short)} Exam Date</span>
-          <strong class="t-lead tnum" style="margin-top:10px;">${esc(fc.examDate)}</strong>
-          <span class="t-micro tnum" style="margin-top:6px;">${fc.daysLeft}d remaining</span>
-        </div>
-      </div>
-
-      <div class="ws-reading-split" style="margin-top:20px;">
-        <div class="ws-pane">
-          <p class="t-micro fw-600">${esc(cfg.short)} · Section Readiness Breakdown (${esc(cfg.scaleRangeLabel)})</p>
-          ${cfg.noSpeakingNote ? `<p class="t-micro" style="margin-top:6px;opacity:0.78;">${esc(cfg.noSpeakingNote)}</p>` : ''}
-          <div class="ws-skill-bars">
-            ${fc.sectionRows
-              .map((row) => {
-                return `
-                  <div class="ws-skill-bar-row">
-                    <div class="ws-skill-bar-head t-small">
-                      <span class="fw-600">${esc(row.section.label)}</span>
-                      <span class="tnum">${esc(row.bestDisplayValue)} · <a class="u-anim" href="${esc(row.practiceHref)}">Practice</a></span>
-                    </div>
-                    <div class="ws-bar-track"><div class="ws-bar-fill" style="width:${row.fillPct}%;background:${row.section.color}"></div></div>
-                  </div>
-                `;
-              })
-              .join('')}
-          </div>
-        </div>
-
-        <form class="ws-pane" id="ws-goals-form">
-          <p class="t-micro fw-600">Update ${esc(cfg.short)} Goal &amp; Exam Date</p>
-          <div class="ws-form-grid" style="margin-top:12px;">
-            <div class="field-group">
-              <label class="t-micro" for="ws-goal-name">Display Name</label>
-              <input id="ws-goal-name" class="text-input t-small" type="text" maxlength="120" required value="${esc(profile?.displayName || snap.user.displayName || '')}"/>
-            </div>
-            <div class="field-group">
-              <label class="t-micro" for="ws-goal-target">Target ${esc(cfg.scaleName)} (${esc(cfg.scaleRangeLabel)})</label>
-              <select id="ws-goal-target" class="text-input t-small tnum">
-                ${cfg.targetOptions
-                  .map(
-                    (opt) =>
-                      `<option value="${opt}" ${Math.abs(fc.target - opt) < 0.01 ? 'selected' : ''}>${esc(cfg.formatScore(opt))}</option>`
-                  )
-                  .join('')}
-              </select>
-            </div>
-            <div class="field-group">
-              <label class="t-micro" for="ws-goal-date">${esc(cfg.short)} Exam Date (YYYY-MM-DD)</label>
-              <input id="ws-goal-date" class="text-input t-small tnum" type="date" required value="${esc(fc.examDate)}"/>
-            </div>
-          </div>
-          <div style="margin-top:14px;">
-            <button type="submit" class="btn-primary btn-sm t-small" ${savingGoals ? 'disabled' : ''}><span>${savingGoals ? 'Saving…' : `Save ${esc(cfg.short)} Target`}</span></button>
-          </div>
-        </form>
-      </div>
-
-      <div class="ws-pane" style="margin-top:20px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <p class="t-micro fw-600">${progressShowAllExams ? `All Standardized Exam Attempts (${allClassified.length})` : `${esc(cfg.short)} Attempt History (${fc.examAttempts.length})`}</p>
-          <button type="button" class="chip-toggle t-micro" id="ws-progress-toggle-all" aria-pressed="${progressShowAllExams ? 'true' : 'false'}">
-            (${progressShowAllExams ? `Filter to ${esc(cfg.short)} Only` : `Show All Exams (${allClassified.length})`})
-          </button>
-        </div>
-        ${
-          displayedAttempts.length === 0
-            ? `<p class="t-small" style="margin-top:12px;">No ${progressShowAllExams ? '' : `${esc(cfg.short)} `}attempts logged yet. Select any ${esc(cfg.short)} section above and click Practice to record your first native ${esc(cfg.scaleName)} result.</p>`
-            : `
-          <table class="data-table responsive-table" style="margin-top:12px;">
-            <thead>
-              <tr>
-                <th class="t-micro">Date</th>
-                <th class="t-micro">Exam &amp; Section</th>
-                <th class="t-micro">Practice Set</th>
-                <th class="t-micro">Section Score</th>
-                <th class="t-micro">Exam Scale</th>
-                <th class="t-micro">Summary</th>
-                <th class="t-micro">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${displayedAttempts
-                .map((c) => {
-                  const a = c.attempt;
-                  const exCfg = EXAM_CONFIGS[c.examId];
-                  return `
-                <tr>
-                  <td data-label="Date" class="t-micro tnum">${esc(fmtDateShort(a.createdAtMs))}</td>
-                  <td data-label="Exam & Section" class="t-small"><span class="track-chip track-chip-${esc(a.skill)}">${esc(exCfg.short)} · ${esc(c.sectionLabel)}</span></td>
-                  <td data-label="Practice Set" class="t-small fw-600">${esc(a.testTitle)}</td>
-                  <td data-label="Section Score" class="t-small fw-600 tnum">${esc(c.nativeSectionLabel)}</td>
-                  <td data-label="Exam Scale" class="t-micro tnum">${esc(c.nativeScoreLabel)}</td>
-                  <td data-label="Summary" class="t-micro">${esc(a.summary)}</td>
-                  <td data-label="Action" class="t-micro">
-                    <button type="button" class="btn-text t-micro u-anim" data-del-attempt="${esc(a.id)}">(Delete)</button>
-                  </td>
-                </tr>
-              `;
-                })
-                .join('')}
-            </tbody>
-          </table>
-        `
-        }
-      </div>
-    `;
+    return renderProgressTabView({ snap, progressFocusExam, progressVariant, progressShowAllExams });
   }
 
-  // --- TAB 6: TEST BANK ADMIN STUDIO ---
-  function renderAdminTab(snap: CloudSnapshot): string {
-    if (!snap.user) {
-      return `
-        <div class="ws-gate-card">
-          <p class="t-micro">(app/admin · Verified Google Sign-In Required)</p>
-          <h2 class="t-h2" style="margin-top:8px;">Sign in with Google to access the Test Bank Studio.</h2>
-          <p class="t-body" style="margin-top:10px;">Verified learners can browse published custom Cambridge-style drills; verified administrators can ingest, publish, and manage bank items directly in Firestore.</p>
-          <div style="margin-top:20px;">
-            <button type="button" class="ws-google-btn t-small" id="ws-gate-google-btn" ${authBusy ? 'disabled' : ''}>
-              ${googleMarkSvg()}
-              <span>${authBusy ? 'Opening Google…' : 'Sign in with Google'}</span>
-            </button>
-          </div>
-        </div>
-      `;
+  function openCatalogModal(id: string, trigger: HTMLElement): void {
+    if (closingModalTimerId !== null) {
+      window.clearTimeout(closingModalTimerId);
+      closingModalTimerId = null;
     }
-
-    return `
-      <div class="ws-reading-split">
-        <div class="ws-pane">
-          <p class="t-micro fw-600">Ingest New Cambridge-Style Test Item</p>
-          ${
-            snap.isAdmin
-              ? `
-            <form id="ws-admin-form" style="margin-top:12px;display:flex;flex-direction:column;gap:12px;">
-              <div class="field-group">
-                <label class="t-micro" for="adm-skill">Skill</label>
-                <select id="adm-skill" class="text-input t-small">
-                  <option value="writing">Writing (appears live in Writing Studio)</option>
-                  <option value="reading">Reading</option>
-                  <option value="listening">Listening</option>
-                  <option value="speaking">Speaking</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label class="t-micro" for="adm-source">Source Bank</label>
-                <input id="adm-source" class="text-input t-small" type="text" maxlength="80" required placeholder="e.g. Cambridge IELTS 20 · Test 3"/>
-              </div>
-              <div class="field-group">
-                <label class="t-micro" for="adm-title">Title</label>
-                <input id="adm-title" class="text-input t-small" type="text" maxlength="160" required placeholder="e.g. Urban Transit vs. Green Spaces"/>
-              </div>
-              <div class="field-group">
-                <div class="ws-q-head">
-                  <label class="t-micro" for="adm-prompt">Prompt / Passage / Transformation Content</label>
-                  <button type="button" class="chip-toggle t-micro" id="adm-insert-tf-btn">(Insert Transformation Template)</button>
-                </div>
-                <textarea id="adm-prompt" class="ws-textarea t-small" rows="5" maxlength="4000" required placeholder="Paste the full IELTS prompt, passage, or numbered Sentence Transformation lines using ____ for inline textboxes..."></textarea>
-              </div>
-              <label class="ws-opt-label t-small">
-                <input id="adm-pub" type="checkbox" checked/>
-                <span>Publish immediately to signed-in learners</span>
-              </label>
-              <div>
-                <button type="submit" class="btn-primary btn-sm t-small" ${adminBusy ? 'disabled' : ''}><span>${adminBusy ? 'Publishing…' : 'Add to Firestore Test Bank'}</span></button>
-              </div>
-            </form>
-          `
-              : `
-            <p class="t-small" style="margin-top:10px;">You are signed in as a verified learner (${esc(snap.user.email || '')}). Only verified platform administrators can create or modify Test Bank records in Firestore; published items remain visible on the right.</p>
-          `
-          }
-        </div>
-
-        <div class="ws-pane">
-          <p class="t-micro fw-600">Firestore Test Bank (${snap.testBank.length} item${snap.testBank.length === 1 ? '' : 's'})</p>
-          ${
-            snap.testBank.length === 0
-              ? `<p class="t-small" style="margin-top:12px;">No custom test bank items stored yet.${snap.isAdmin ? ' Use the form on the left to publish a custom Cambridge prompt.' : ''}</p>`
-              : `
-            <div class="ws-questions-list" style="margin-top:12px;">
-              ${snap.testBank
-                .map(
-                  (item) => `
-                <article class="ws-q-card">
-                  <div class="ws-q-top">
-                    <span class="t-micro fw-600">${esc(item.source)} · ${esc(SKILL_META[item.skill].label)}</span>
-                    <span class="t-micro">${item.published ? 'Published' : 'Draft'}</span>
-                  </div>
-                  <h3 class="t-small fw-600" style="margin-top:6px;">${esc(item.title)}</h3>
-                  <p class="t-micro" style="margin-top:6px;">${esc(item.prompt.slice(0, 220))}${item.prompt.length > 220 ? '…' : ''}</p>
-                  ${
-                    snap.isAdmin
-                      ? `<div class="ws-toolbar-group" style="margin-top:10px;">
-                          <button type="button" class="chip-toggle t-micro" data-adm-toggle="${esc(item.id)}" data-adm-next="${item.published ? 'false' : 'true'}">(${item.published ? 'Unpublish' : 'Publish'})</button>
-                          <button type="button" class="btn-text t-micro u-anim" data-adm-del="${esc(item.id)}">(Delete)</button>
-                        </div>`
-                      : ''
-                  }
-                </article>
-              `
-                )
-                .join('')}
-            </div>
-          `
-          }
-        </div>
-      </div>
-    `;
+    catalogModalTrigger = trigger;
+    selectedModalExamId = id;
+    render();
   }
 
-  function renderWorkspaceLoginGate(snap: CloudSnapshot): string {
-    if (!snap.authReady) {
-      return `
-        <div class="ws-gate-card">
-          <p class="t-micro">(Firebase Authentication Check)</p>
-          <h2 class="t-h2" style="margin-top:8px;">Verifying your Google session…</h2>
-          <p class="t-small" style="margin-top:8px;">Mock exams are unlocked automatically once your verified account is confirmed.</p>
-        </div>
-      `;
+  function closeCatalogModal(): void {
+    if (closingModalTimerId !== null) return;
+    const finishClose = () => {
+      closingModalTimerId = null;
+      const id = selectedModalExamId;
+      const trigger = catalogModalTrigger;
+      catalogModalTrigger = null;
+      selectedModalExamId = null;
+      render();
+      const replacement = trigger?.isConnected ? trigger : Array.from(
+        rootEl?.querySelectorAll<HTMLElement>('[data-cat-open-exam], [data-runner-open-modal]') ?? []
+      ).find((button) => button.dataset.catOpenExam === id || button.dataset.runnerOpenModal === id);
+      (replacement ?? rootEl?.querySelector<HTMLElement>('.ws-top-head h1'))?.focus({ preventScroll: true });
+    };
+    const backdrop = rootEl?.querySelector<HTMLElement>('#ws-exam-modal-backdrop');
+    const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!backdrop || reduced || !document.documentElement.classList.contains('motion-on')) {
+      finishClose();
+      return;
     }
-    return `
-      <div class="ws-gate-card">
-        <p class="t-micro">(Login-Only Mock Exam Sandbox · Firebase Google Auth)</p>
-        <h2 class="t-h2" style="margin-top:8px;">Sign in with Google to unlock all 4 Mock Exams.</h2>
-        <p class="t-body" style="margin-top:10px;max-width:64ch;">Mock exams for Reading, Listening, Writing, and the 3D Live Speaking Examiner are private to signed-in accounts so you can test timers, rubrics, audio, and live voice before uploading your official exam bank.</p>
-        <div class="ws-lock-grid">
-          <div class="ws-lock-tile">
-            <span class="ws-mock-badge t-micro">LOCKED</span><span class="t-micro fw-600">Reading Mocks (2 Sets)</span>
-            <p class="t-micro" style="margin-top:6px;">IELTS Academic + NEC/SAT mixed drill with highlighter, timers &amp; evidence keys.</p>
-          </div>
-          <div class="ws-lock-tile">
-            <span class="ws-mock-badge t-micro">LOCKED</span><span class="t-micro fw-600">Listening Mocks (2 Sets)</span>
-            <p class="t-micro" style="margin-top:6px;">Part 2/3 distractor dialogue &amp; Part 4 lecture with exam lock &amp; unlocked transcript.</p>
-          </div>
-          <div class="ws-lock-tile">
-            <span class="ws-mock-badge t-micro">LOCKED</span><span class="t-micro fw-600">Writing Mocks (2 Sets)</span>
-            <p class="t-micro" style="margin-top:6px;">Task 1 interactive chart + Task 2 essay with live word floor &amp; rubric scorer.</p>
-          </div>
-          <div class="ws-lock-tile">
-            <span class="ws-mock-badge t-micro">LOCKED</span><span class="t-micro fw-600">3D Speaking Mocks (2 Sets)</span>
-            <p class="t-micro" style="margin-top:6px;">IELTS Parts 1–3 &amp; NEC Day 2 C1–C2 debate with 3D examiner &amp; Gemini 3.8 Live voice.</p>
-          </div>
-        </div>
-        <div style="margin-top:20px;">
-          <button type="button" class="ws-google-btn t-small" id="ws-gate-google-btn" ${authBusy ? 'disabled' : ''}>
-            ${googleMarkSvg()}
-            <span>${authBusy ? 'Opening Google…' : 'Sign in with Google to Test Mock Exams'}</span>
-          </button>
-        </div>
-      </div>
-    `;
+    backdrop.classList.add('is-closing');
+    closingModalTimerId = window.setTimeout(finishClose, 115);
+  }
+
+  function updateLoginButton(): void {
+    const button = document.querySelector<HTMLButtonElement>('#ws-gate-google-btn');
+    if (!button) return;
+    const snap = getCloud();
+    button.disabled = authBusy || !snap.authReady;
+    button.querySelector('span')!.textContent = !snap.authReady
+      ? 'Checking your session…' : authBusy ? 'Opening Google…' : 'Sign in with Google';
+    const error = document.getElementById('login-error')!;
+    error.textContent = authBusy ? '' : loginError || snap.authError || '';
+    error.hidden = !error.textContent;
+  }
+
+  function renderLoginScreen(container: HTMLElement): void {
+    renderLoginScreenView({
+      container,
+      onUpdateLoginButton: updateLoginButton,
+      onGoogleLogin: handleGoogleLogin,
+    });
   }
 
   function render(): void {
     if (!rootEl) return;
     const snap = getCloud();
-    const isAuthenticated = Boolean(snap.authReady && snap.user);
+    if (writingGradingSession && (writingPhase === 'idle' || writingGradingSession.uid !== snap.user?.uid)) {
+      writingGradingSession = null;
+      writingAiGrading = false;
+    }
+    if (!snap.authReady || !snap.user) {
+      loadedDraftUid = null;
+      selectedModalExamId = null;
+      document.documentElement.classList.remove('ws-modal-open', 'ws-practice-hide-agent');
+      cancelSpeakingPreload();
+      abortActiveSpeakingRun(true);
+      examiner3d?.unmount();
+      renderLoginScreen(rootEl);
+      return;
+    }
     const catalogExams = getCatalogExams(snap.testBank);
     const allCompletions = catalogExams.map((ex) => computeExamCompletion(ex, snap.attempts));
     const uid = snap.user?.uid || 'guest';
@@ -3674,54 +3618,108 @@ export function createWorkspaceController(
       activeTab === 'writing' ||
       activeTab === 'speaking';
 
-    if (!isAuthenticated) {
-      selectedModalExamId = null;
-      bodyHtml = renderWorkspaceLoginGate(snap);
-    } else if (activeTab === 'catalog') {
+    const isDistractionFree = isRunnerTab && !(runnerMode === 'full' && showFullSummary) && (
+      (activeTab === 'reading' && (readingPhase === 'active' || readingPhase === 'paused')) ||
+      (activeTab === 'listening' && (listeningPhase === 'active' || listeningPhase === 'paused')) ||
+      (activeTab === 'writing' && (writingPhase === 'active' || writingPhase === 'paused')) ||
+      (activeTab === 'speaking' && speakingPhase !== 'idle' && speakingPhase !== 'complete')
+    );
+    const isPracticeUnsubmitted = isRunnerTab && !(runnerMode === 'full' && showFullSummary) && (
+      (activeTab === 'reading' && readingPhase !== 'submitted') ||
+      (activeTab === 'listening' && listeningPhase !== 'submitted') ||
+      (activeTab === 'writing' && writingPhase !== 'submitted') ||
+      (activeTab === 'speaking' && speakingPhase !== 'complete')
+    );
+    document.documentElement.classList.toggle('ws-practice-hide-agent', isPracticeUnsubmitted);
+    if (isPracticeUnsubmitted) {
+      const openDrawer = document.getElementById('ieafl-agent-drawer');
+      if (openDrawer?.classList.contains('is-open')) {
+        document.getElementById('agent-close-btn')?.click();
+      }
+    }
+
+    // Keep the fullscreen element connected across every exam phase.
+    if (activeTab === 'speaking' && getActiveSpeakingTest().examMode === 'nec' &&
+        necScreen !== 'submitted' && !(runnerMode === 'full' && showFullSummary)) {
+      let frame = rootEl.querySelector<HTMLElement>('#nec-exam');
+      if (!frame) {
+        cancelSpeakingPreload();
+        examiner3d?.unmount();
+        document.documentElement.classList.remove('ws-modal-open');
+        restoreHeaderNav();
+        rootEl.innerHTML = '<section id="nec-exam" lang="vi" aria-label="Thi nói HSGQG" data-surface="paper"><div></div></section>';
+        frame = rootEl.querySelector<HTMLElement>('#nec-exam')!;
+      }
+      mountNecExam(frame, {
+        test: getActiveSpeakingTest(), index: speakingTurnIdx, screen: necScreen,
+        name: snap.profile?.displayName || snap.user.displayName || 'Thí sinh',
+        username: necUsername, seconds: speakingTimeLeft, clipUrl: necUrl,
+        error: necError, peaks: necPeaks, act: handleNecAction,
+      });
+      return;
+    }
+    if (loadedDraftUid !== snap.user.uid) {
+      restoreIdleDrafts();
+      loadedDraftUid = snap.user.uid;
+    }
+
+    if (activeTab === 'catalog') {
       const filtered = filterCatalogExams(allCompletions, catalogFilter);
       const activeSittings: Record<string, FullExamSitting | null> = {};
       for (const ex of catalogExams) {
         activeSittings[ex.id] = loadFullExamSitting(uid, ex.id);
       }
+      const animateCascade = catalogCascadeNextRender;
+      catalogCascadeNextRender = false;
       bodyHtml = renderCatalogView({
         allItems: allCompletions,
         filteredItems: filtered,
         filter: catalogFilter,
+        filtersOpen: catalogFiltersOpen,
+        visibleLimit: catalogVisibleLimit,
         activeSittings,
+        hideContinueBanner: dismissedContinueUsers.has(uid) || readPreference(`ieafl_hide_continue_banner_${uid}`) === '1',
+        animateCascade,
       });
     } else if (activeTab === 'progress') {
       bodyHtml = renderProgressTab(snap);
-    } else if (activeTab === 'admin') {
-      bodyHtml = renderAdminTab(snap);
     } else {
       const activeExam = getActiveCatalogExam(snap);
       const activePart = activeExam ? activeExam.parts[activeCatalogPartIndex] || null : null;
+      const activeMode = activeExam ? runnerMode : 'standalone';
+      const hasStickyToolbar =
+        !(runnerMode === 'full' && showFullSummary) &&
+        ((activeTab === 'reading' && readingPhase !== 'idle') ||
+          (activeTab === 'listening' && listeningPhase !== 'idle') ||
+          (activeTab === 'writing' && writingPhase !== 'idle'));
+      const toolbarCrumbHtml = '';
       const runnerHeader = renderRunnerContextBar({
-        mode: activeExam ? runnerMode : 'standalone',
+        mode: activeMode,
         exam: activeExam,
         activePart,
         partIndex: activeCatalogPartIndex,
         sitting: activeFullSitting,
         showFullSummary,
         currentPartSubmitted: isCurrentRunnerSubmitted(),
-        currentTabLabel: SKILL_META[activeTab as SkillId]?.label || activeTab,
+        stepperOpen: rootEl.querySelector<HTMLDetailsElement>('.ws-stepper-disclosure')?.open ??
+          window.matchMedia('(min-width: 768px)').matches,
       });
 
       if (runnerMode === 'full' && showFullSummary && activeExam && activeFullSitting) {
         const composite = computeFullExamComposite(activeExam, activeFullSitting, snap.attempts);
         bodyHtml = runnerHeader + renderFullExamSummaryView({ exam: activeExam, summary: composite });
       } else if (activeTab === 'reading') {
-        bodyHtml = runnerHeader + renderReadingTab(snap);
+        bodyHtml = runnerHeader + renderReadingTab(snap, true, toolbarCrumbHtml);
       } else if (activeTab === 'listening') {
-        bodyHtml = runnerHeader + renderListeningTab(snap);
+        bodyHtml = runnerHeader + renderListeningTab(snap, toolbarCrumbHtml);
       } else if (activeTab === 'writing') {
-        bodyHtml = runnerHeader + renderWritingTab(snap);
+        bodyHtml = runnerHeader + renderWritingTab(snap, toolbarCrumbHtml);
       } else {
         bodyHtml = runnerHeader + renderSpeakingTab(snap);
       }
     }
 
-    if (isAuthenticated && selectedModalExamId && (activeTab === 'catalog' || isRunnerTab)) {
+    if (selectedModalExamId && (activeTab === 'catalog' || isRunnerTab)) {
       const modalItem = allCompletions.find((c) => c.exam.id === selectedModalExamId);
       if (modalItem) {
         modalHtml = renderExamDetailModal({
@@ -3732,7 +3730,6 @@ export function createWorkspaceController(
         selectedModalExamId = null;
       }
     } else if (
-      isAuthenticated &&
       satRefSheetOpen &&
       activeTab === 'reading' &&
       readingPhase !== 'idle' &&
@@ -3743,25 +3740,55 @@ export function createWorkspaceController(
 
     document.documentElement.classList.toggle('ws-modal-open', Boolean(modalHtml));
 
+    const scrollSelector = '.ws-passage-pane, .ws-questions-pane, .ws-pane, .ws-bottom-dock-nums, .ws-nec-guided-layout .ws-guided-grid';
+    const mobileScrollContext = activeTab === 'reading' && window.innerWidth < 1024 ? readingMobilePane : '';
+    const nextScrollContext = `${activeTab}:${readingTestIdx}:${readingSectionIdx}:${listeningTestIdx}:${writingPromptId}:${writingSectionIdx}:${mobileScrollContext}`;
+    const preserveInnerScroll = nextScrollContext === lastRenderedScrollContext;
+    const scrollPositions = preserveInnerScroll
+      ? Array.from(rootEl.querySelectorAll<HTMLElement>(scrollSelector),
+        (pane) => ({ top: pane.scrollTop, left: pane.scrollLeft }))
+      : [];
+    const viewportTop = window.scrollY;
+    const pickerScroll = rootEl.querySelector('.ws-exam-picker .ws-modal-dialog')?.scrollTop ?? 0;
+    lastRenderedScrollContext = nextScrollContext;
+    const isOverviewTab = !isDistractionFree && (activeTab === 'catalog' || activeTab === 'progress');
     rootEl.innerHTML = `
-      <section class="sub-sec ws-shell" data-surface="paper" data-pager="Workspace">
+      <section class="sub-sec ws-shell${isDistractionFree ? ' is-distraction-free' : ''}${isOverviewTab ? ' is-workspace-overview' : ''}" data-surface="paper" data-pager="Workspace">
         <div class="grid">
           <div class="col-full">
-            <div class="ws-top-head">
-              <div>
-                <h1 class="t-h1" tabindex="-1" style="margin-top:6px;">Practice Studio</h1>
-              </div>
-            </div>
-            ${renderAuthBar(snap)}
-            ${
-              statusNotice || snap.authError
-                ? `<div class="ws-notice ${statusKind === 'err' || snap.authError ? 'is-err' : 'is-ok'} t-small" role="status" aria-live="polite">
-                    <span>${esc(statusNotice || snap.authError || '')}</span>
-                    <button type="button" class="btn-text t-micro" id="ws-notice-dismiss">(Dismiss)</button>
-                  </div>`
-                : ''
-            }
-            ${isAuthenticated ? renderTabStrip(snap) : ''}
+            ${renderTabStrip()}
+            ${(() => {
+              if (runnerMode === 'full' && showFullSummary) return '';
+              if (activeTab === 'reading' && readingPhase !== 'idle') {
+                const paused = readingPhase === 'paused';
+                return `<div class="ws-top-timer-bar">
+                  ${renderClockButton('ws-reading-clock', readingTimeLeft, getActiveClockTotalSec(), paused)}
+                  ${readingPhase === 'submitted' ? '' : renderGlobalPauseBtn('ws-reading-pause-btn', paused, 'Reading')}
+                  <button type="button" class="chip-toggle ws-icon-btn t-micro" id="ws-reading-reset-btn" aria-label="Reset Reading section" title="Reset Reading section">${iconRetrySvg()}</button>
+                  ${renderExamToolsMenu(true)}
+                </div>`;
+              }
+              if (activeTab === 'listening' && listeningPhase !== 'idle') {
+                const paused = listeningPhase === 'paused';
+                return `<div class="ws-top-timer-bar">
+                  ${renderClockButton('ws-listening-clock', listeningTimeLeft, getActiveClockTotalSec(), paused)}
+                  ${listeningPhase === 'submitted' ? '' : renderGlobalPauseBtn('ws-listening-pause-btn', paused, 'Listening')}
+                  <button type="button" class="chip-toggle ws-icon-btn t-micro" id="ws-listen-reset-btn" aria-label="Reset Listening section" title="Reset Listening section">${iconRetrySvg()}</button>
+                  ${renderExamToolsMenu(false)}
+                </div>`;
+              }
+              if (activeTab === 'writing' && writingPhase !== 'idle') {
+                const paused = writingPhase === 'paused';
+                return `<div class="ws-top-timer-bar">
+                  ${renderClockButton('ws-writing-clock', writingTimeLeft, getActiveClockTotalSec(), paused)}
+                  ${writingPhase === 'submitted' ? '' : renderGlobalPauseBtn('ws-writing-pause-btn', paused, 'Writing')}
+                  <button type="button" class="chip-toggle ws-icon-btn t-micro" id="ws-writing-reset-btn" aria-label="Reset Writing section" title="Reset Writing section">${iconRetrySvg()}</button>
+                  ${renderExamToolsMenu(false)}
+                </div>`;
+              }
+              return '';
+            })()}
+
             <div class="ws-body" id="ws-active-body">${bodyHtml}</div>
           </div>
         </div>
@@ -3770,102 +3797,490 @@ export function createWorkspaceController(
     `;
 
     const speakingStageVisible =
-      isAuthenticated && activeTab === 'speaking' && !(runnerMode === 'full' && showFullSummary);
-    if (speakingStageVisible) {
+      activeTab === 'speaking' && !(runnerMode === 'full' && showFullSummary);
+    if (speakingStageVisible && getActiveSpeakingTest().examMode !== 'nec') {
       const slot = rootEl.querySelector('#ws-3d-stage-slot');
       if (slot) {
-        slot.appendChild(examiner3dHost);
-        examiner3d.mount(examiner3dHost);
+        mountSpeakingExaminer(slot);
       }
       if (speakingPhase === 'idle') {
         ensureSpeakingPreload(false);
       }
     } else {
-      if (!isAuthenticated) {
-        cancelSpeakingPreload();
-        abortActiveSpeakingRun(true);
-      }
-      examiner3d.unmount();
+      examiner3d?.unmount();
     }
 
+    if (snap.authError && !statusNotice) {
+      syncNoticeToast(snap.authError, 'err');
+    }
+    syncHeaderTabs();
+    if (activeTab === 'reading') prepareReadingDom(rootEl);
     bindEvents();
     enhanceIeaflSelects(rootEl);
+    if (activeTab === 'reading') paintReadingHighlights();
+    rootEl.querySelectorAll<HTMLElement>(scrollSelector).forEach((pane, index) => {
+      const position = scrollPositions[index];
+      if (position) {
+        pane.scrollTop = position.top;
+        pane.scrollLeft = position.left;
+      }
+    });
+    if (scrollPositions.length && window.scrollY !== viewportTop) window.scrollTo({ top: viewportTop, behavior: 'instant' });
+    const examPicker = rootEl.querySelector<HTMLDialogElement>('#ws-exam-modal-backdrop');
+    if (examPicker) {
+      examPicker.showModal();
+      const panel = examPicker.querySelector<HTMLElement>('.ws-modal-dialog');
+      if (panel) panel.scrollTop = pickerScroll;
+    }
   }
 
-  function applyReadingHighlight(): void {
-    const bodies = Array.from((rootEl || document).querySelectorAll<HTMLElement>('#ws-passage-body'));
-    const sel = window.getSelection();
-    if (bodies.length === 0 || !sel || sel.rangeCount === 0 || sel.isCollapsed) {
-      setNotice('Select text inside the Reading passage first, then right-click or press Alt+H to highlight.', 'ok');
-      render();
-      return;
+  function prepareReadingDom(root: HTMLElement): void {
+    const test = READING_TESTS[readingTestIdx];
+    const key = `ieafl_hl_${getCloud().user?.uid ?? 'guest'}_${test.id}`;
+    if (highlightStorageKey !== key) {
+      highlightStorageKey = key;
+      readingHighlights = [];
+      try {
+        const saved: unknown = JSON.parse(readPreference(key) ?? '[]');
+        if (Array.isArray(saved)) {
+          readingHighlights = saved.filter((item) => item && typeof item.paraKey === 'string' &&
+            Number.isInteger(item.start) && Number.isInteger(item.end) && item.start >= 0 &&
+            item.end > item.start && (item.color === 'pink' || highlightColors.some((color) => color === item.color)));
+        }
+      } catch { /* ignore invalid saved data */ }
     }
-    const range = sel.getRangeAt(0);
-    if (!bodies.some((b) => b.contains(range.commonAncestorContainer))) {
-      setNotice('Selection must be inside the Reading passage text.', 'ok');
-      render();
-      return;
-    }
-    const mark = document.createElement('mark');
-    mark.className = `ws-hl-${readingHighlightColor}`;
-    try {
-      range.surroundContents(mark);
-      sel.removeAllRanges();
-    } catch {
-      const text = range.toString();
-      if (text) {
-        range.deleteContents();
-        mark.textContent = text;
-        range.insertNode(mark);
-        sel.removeAllRanges();
+
+    const host = root.querySelector<HTMLElement>('.ws-pause-host');
+    if (!host) return;
+    // Keep the compact matching selects native and keyboard-operable.
+    host.querySelectorAll<HTMLSelectElement>('select[data-rq-select]').forEach((select) => {
+      select.dataset.ieaflEnhanced = '1';
+    });
+    host.classList.add(`ws-text-${readingTextSize}`);
+    host.querySelectorAll<HTMLElement>('.ws-passage-body .t-body, .ws-questions-list .ws-opt-label, .ws-questions-list p.t-small')
+      .forEach((text) => { text.style.fontSize = 'inherit'; });
+    const splitPanes = Array.from(host.querySelectorAll<HTMLElement>('.ws-reading-split, .ws-gapped-split'))
+      .filter((split) =>
+        Boolean(
+          split.querySelector(':scope > .ws-passage-pane + .ws-questions-pane') ||
+          split.querySelector(':scope > .ws-gapped-article + .ws-gap-bank')
+        )
+      );
+    for (const split of splitPanes) {
+      split.classList.add('ws-split-resizable');
+      split.style.setProperty('--ws-split-left', `${readingSplitPct}%`);
+      const rightPane =
+        split.querySelector(':scope > .ws-questions-pane') ||
+        split.querySelector(':scope > .ws-gap-bank');
+      if (rightPane && !split.querySelector(':scope > .ws-split-resizer')) {
+        rightPane.insertAdjacentHTML('beforebegin',
+          '<div class="ws-split-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize panes" title="Drag to resize (double-click to reset)" aria-valuemin="32" aria-valuemax="68"></div>');
       }
     }
+
+    const bodies = host.querySelectorAll<HTMLElement>('.ws-passage-body, #ws-passage-body');
+    const passageBodies = Array.from(bodies).filter((body) => !body.querySelector('.ws-passage-body'));
+    if (!passageBodies.length) return;
+    for (const [bodyIndex, body] of passageBodies.entries()) {
+      const section = body.closest('[data-reading-split]')?.getAttribute('aria-label');
+      const sectionIndex = section ? test.sections?.findIndex((item) => item.title === section) : undefined;
+      const scope = sectionIndex !== undefined && sectionIndex >= 0 ? sectionIndex
+        : test.sections?.length ? `${readingSectionIdx}:${bodyIndex}${isSatPerQuestionExam(test) ? `:${satQuestionIdx}` : ''}` : bodyIndex;
+      const paragraphs = Array.from(body.querySelectorAll<HTMLElement>('[data-para-letter]'));
+      if (paragraphs.length) {
+        paragraphs.forEach((paragraph, index) => {
+          const text = paragraph.querySelector<HTMLElement>('p') ?? paragraph;
+          text.dataset.highlightPara = `${scope}:${paragraph.dataset.paraLetter || index}`;
+        });
+      } else {
+        body.dataset.highlightPara = `${scope}:body`;
+      }
+    }
+
+    host.insertAdjacentHTML('afterbegin', `<div class="ws-hl-popover" role="group" aria-label="Highlight selection" hidden>${renderHighlightSwatches(true)}</div>`);
   }
 
-  function startListeningPlayback(startIdx = 0, skipBeep = false): void {
+  function paintReadingHighlights(): void {
+    rootEl?.querySelectorAll<HTMLElement>('[data-reading-highlight]').forEach((mark) => {
+      const parent = mark.parentNode;
+      mark.replaceWith(...mark.childNodes);
+      parent?.normalize();
+    });
+    rootEl?.querySelectorAll<HTMLElement>('[data-highlight-para]').forEach((paragraph) => {
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      const ranges = readingHighlights.map((range, index) => ({ range, index }))
+        .filter(({ range }) => range.paraKey === paragraph.dataset.highlightPara);
+      const textNodes: Text[] = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
+      let start = 0;
+      for (const node of textNodes) {
+        const end = start + node.length;
+        const overlaps = ranges.filter(({ range }) => range.start < end && range.end > start)
+          .sort((a, b) => b.range.start - a.range.start);
+        for (const { range, index } of overlaps) {
+          const from = Math.max(start, range.start) - start;
+          const to = Math.min(end, range.end) - start;
+          const mark = document.createElement('mark');
+          mark.className = `ws-hl-${range.color}`;
+          mark.dataset.readingHighlight = String(index);
+          mark.title = 'Click to remove highlight';
+          if (range.color === 'blue') mark.style.backgroundColor = '#b9ddff';
+          node.splitText(to);
+          const selected = node.splitText(from);
+          selected.replaceWith(mark);
+          mark.append(selected);
+        }
+        start = end;
+      }
+    });
+    const clear = rootEl?.querySelector<HTMLButtonElement>('[data-hl-clear]');
+    if (clear) {
+      clear.textContent = `Clear Highlights${readingHighlights.length ? ` (${readingHighlights.length})` : ''}`;
+      clear.disabled = readingHighlights.length === 0;
+    }
+  }
+
+  function getReadingSelection(): Range | undefined {
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || selection.isCollapsed || !selection.toString().trim()) return;
+    const range = selection.getRangeAt(0);
+    const bodies = rootEl?.querySelectorAll('.ws-passage-body, #ws-passage-body');
+    if (Array.from(bodies ?? []).some((body) => body.contains(range.startContainer) && body.contains(range.endContainer))) {
+      return range;
+    }
+  }
+
+  function saveReadingHighlights(): void {
+    writePreference(highlightStorageKey, JSON.stringify(readingHighlights));
+    paintReadingHighlights();
+  }
+
+  let lastRenderedScrollContext = '';
+  const dismissedContinueUsers = new Set<string>();
+
+  function applyReadingHighlight(customRange?: Range, customColor?: 'yellow' | 'pink' | 'mint' | 'blue'): boolean {
+    const selection = customRange ?? getReadingSelection();
+    if (!selection) return false;
+    const bodies = rootEl?.querySelectorAll('.ws-passage-body, #ws-passage-body');
+    const inPassage = Array.from(bodies ?? []).some(
+      (body) => body.contains(selection.startContainer) && body.contains(selection.endContainer)
+    );
+    if (!inPassage) return false;
+    const color = customColor ?? readingHighlightColor;
+    let added = false;
+    rootEl?.querySelectorAll<HTMLElement>('[data-highlight-para]').forEach((paragraph) => {
+      if (!selection.intersectsNode(paragraph)) return;
+      const bounds = document.createRange();
+      bounds.selectNodeContents(paragraph);
+      const length = bounds.toString().length;
+      const offset = (node: Node, position: number, outside: number) => {
+        if (!paragraph.contains(node)) return outside;
+        bounds.setEnd(node, position);
+        return bounds.toString().length;
+      };
+      const start = offset(selection.startContainer, selection.startOffset, 0);
+      const end = offset(selection.endContainer, selection.endOffset, length);
+      const paraKey = paragraph.dataset.highlightPara;
+      if (!paraKey || start >= end || !paragraph.textContent?.slice(start, end).trim()) return;
+      readingHighlights = readingHighlights.flatMap((range) => {
+        if (range.paraKey !== paraKey || range.end <= start || range.start >= end) return [range];
+        const remaining: ReadingHighlight[] = [];
+        if (range.start < start) remaining.push({ ...range, end: start });
+        if (range.end > end) remaining.push({ ...range, start: end });
+        return remaining;
+      });
+      readingHighlights.push({ paraKey, start, end, color });
+      added = true;
+    });
+    if (!added) return false;
+    window.getSelection()?.removeAllRanges();
+    const popover = rootEl?.querySelector<HTMLElement>('.ws-hl-popover');
+    if (popover) popover.hidden = true;
+    saveReadingHighlights();
+    return true;
+  }
+
+  function setReadingAnswer(id: string, value: string, num: number): void {
+    if (readingPhase !== 'active') return;
+    readingAnswers[id] = value;
+    if (num) readingActiveQ = num;
+    saveReadingDraft();
+    render();
+  }
+
+  function setReadingMobilePane(pane: ReadingMobilePane): void {
+    if (pane === readingMobilePane) return;
+    mobilePaneScroll[readingMobilePane] = window.scrollY;
+    readingMobilePane = pane;
+  }
+
+  function canNavigateSatModule(modIdx: number): boolean {
+    return readingPhase === 'submitted' || (satModule2Unlocked ? modIdx > 0 : modIdx === 0);
+  }
+
+  function bindReadingSplitControls(root: HTMLElement, test: RenderStructuredExamArgs['test']): void {
+    const questions = isStructuredExam(test)
+      ? test.sections!.flatMap((section) => section.template === 'reading-split' ? section.questions : [])
+      : test.questions;
+    root.querySelectorAll<HTMLButtonElement>('[data-rq-tile]').forEach((tile) => {
+      const question = questions.find((q) => q.id === tile.dataset.rqTile);
+      const value = tile.dataset.val;
+      if (!question || value === undefined) return;
+      tile.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (tile.disabled) return;
+        const restoreFocus = document.activeElement === tile;
+        setReadingAnswer(question.id, value, question.num);
+        if (restoreFocus) rootEl?.querySelector<HTMLButtonElement>(
+          `[data-rq-tile="${CSS.escape(question.id)}"][data-val="${CSS.escape(value)}"]`
+        )?.focus({ preventScroll: true });
+      });
+      tile.addEventListener('contextmenu', (event) => {
+        if (tile.disabled || readingPhase !== 'active') return;
+        const index = question.options?.indexOf(value) ?? -1;
+        if (index < 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const key = `${question.id}:${index}`;
+        readingCrossed[key] = !readingCrossed[key];
+        saveReadingDraft();
+        render();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-jump-para], [data-locate-evidence]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const label = button.dataset.jumpPara ?? button.dataset.locateEvidence ?? '';
+        const splits = Array.from(root.querySelectorAll('[data-reading-split]'));
+        const splitIndex = splits.findIndex((split) => split.contains(button));
+        if (window.innerWidth < 1024 && readingMobilePane !== 'passage') {
+          setReadingMobilePane('passage');
+          render();
+        }
+        const scope = root.querySelectorAll('[data-reading-split]')[splitIndex] ?? root;
+        const paragraph = Array.from(scope.querySelectorAll<HTMLElement>('[data-para-letter]'))
+          .find((item) => paragraphLabel(item.dataset.paraLetter ?? '') === paragraphLabel(label));
+        if (!paragraph) return;
+        paragraph.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const pulse = String(performance.now());
+        paragraph.dataset.evidencePulse = pulse;
+        paragraph.classList.add('is-evidence-pulse');
+        window.setTimeout(() => {
+          if (paragraph.dataset.evidencePulse === pulse) paragraph.classList.remove('is-evidence-pulse');
+        }, 2200);
+      });
+    });
+
+    const dragType = 'application/x-ws-reading-bank';
+    let dragged: HTMLElement | null = null;
+    root.querySelectorAll<HTMLElement>('.ws-bank-item[draggable="true"]').forEach((item) => {
+      item.addEventListener('dragstart', (event) => {
+        if (!event.dataTransfer) return;
+        dragged = item;
+        event.dataTransfer.effectAllowed = 'copy';
+        event.dataTransfer.setData(dragType, JSON.stringify([item.dataset.bankGroup, item.dataset.bankValue]));
+      });
+      item.addEventListener('dragend', () => {
+        dragged = null;
+        root.querySelectorAll('.is-dragover').forEach((zone) => zone.classList.remove('is-dragover'));
+      });
+    });
+    root.querySelectorAll<HTMLElement>('[data-drop-qid]').forEach((zone) => {
+      const isValidDrop = (event: DragEvent) => readingPhase === 'active' && dragged &&
+        dragged.dataset.bankGroup === zone.dataset.bankGroup && event.dataTransfer?.types.includes(dragType);
+      zone.addEventListener('dragover', (event) => {
+        if (!isValidDrop(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.dataTransfer!.dropEffect = 'copy';
+        zone.classList.add('is-dragover');
+      });
+      zone.addEventListener('dragleave', (event) => {
+        if (!(event.relatedTarget instanceof Node) || !zone.contains(event.relatedTarget)) {
+          zone.classList.remove('is-dragover');
+        }
+      });
+      zone.addEventListener('drop', (event) => {
+        zone.classList.remove('is-dragover');
+        if (!isValidDrop(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const question = questions.find((q) => q.id === zone.dataset.dropQid);
+        const value = dragged?.dataset.bankValue;
+        dragged = null;
+        if (question && value !== undefined) setReadingAnswer(question.id, value, question.num);
+      });
+    });
+  }
+
+  function bindReadingComfort(root: HTMLElement): void {
+    const host = root.querySelector<HTMLElement>('.ws-pause-host');
+    const popover = root.querySelector<HTMLElement>('.ws-hl-popover');
+    host?.addEventListener('mouseup', (event) => {
+      if (!popover || (event.target as Element).closest('.ws-hl-popover')) return;
+      const selection = getReadingSelection();
+      popover.hidden = !selection;
+      if (!selection) return;
+      const bounds = selection.getBoundingClientRect();
+      popover.style.left = `${Math.max(8, Math.min(window.innerWidth - popover.offsetWidth - 8, bounds.left))}px`;
+      popover.style.top = `${Math.max(8, bounds.top - popover.offsetHeight - 8)}px`;
+    });
+    const swatches = root.querySelectorAll<HTMLButtonElement>('[data-hl-swatch]');
+    swatches.forEach((button) => {
+      button.addEventListener('mousedown', (event) => event.preventDefault());
+      button.addEventListener('click', () => {
+        const color = highlightColors.find((item) => item === button.dataset.hlSwatch);
+        if (!color) return;
+        readingHighlightColor = color;
+        swatches.forEach((swatch) => {
+          if (popover?.contains(swatch)) return;
+          const active = swatch.dataset.hlSwatch === color;
+          swatch.classList.toggle('is-active', active);
+          swatch.setAttribute('aria-pressed', String(active));
+        });
+        applyReadingHighlight();
+      });
+    });
+    root.querySelector('[data-hl-clear]')?.addEventListener('click', () => {
+      readingHighlights = [];
+      saveReadingHighlights();
+    });
+    host?.addEventListener('click', (event) => {
+      const mark = (event.target as Element).closest<HTMLElement>('[data-reading-highlight]');
+      if (!mark || getReadingSelection()) return;
+      readingHighlights.splice(Number(mark.dataset.readingHighlight), 1);
+      saveReadingHighlights();
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-reading-text-size]').forEach((button, _, buttons) => {
+      button.addEventListener('click', () => {
+        const size = sizes.find((item) => item === button.dataset.readingTextSize);
+        if (!size) return;
+        host?.classList.replace(`ws-text-${readingTextSize}`, `ws-text-${size}`);
+        readingTextSize = size;
+        writePreference('ieafl_text_size', size);
+        buttons.forEach((item) => {
+          item.classList.toggle('is-active', item === button);
+          item.setAttribute('aria-pressed', String(item === button));
+        });
+      });
+    });
+    const handles = root.querySelectorAll<HTMLElement>('.ws-split-resizer');
+    const resize = (value: number) => {
+      readingSplitPct = Math.round(Math.max(32, Math.min(68, value)));
+      handles.forEach((handle) => {
+        handle.parentElement?.style.setProperty('--ws-split-left', `${readingSplitPct}%`);
+        handle.setAttribute('aria-valuenow', String(readingSplitPct));
+      });
+    };
+    const saveSplit = () => writePreference('ieafl_split_pct', String(readingSplitPct));
+    resize(readingSplitPct);
+    handles.forEach((handle) => {
+      const split = handle.parentElement;
+      handle.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        handle.setPointerCapture(event.pointerId);
+        handle.classList.add('is-dragging');
+      });
+      handle.addEventListener('pointermove', (event) => {
+        if (!split || !handle.hasPointerCapture(event.pointerId)) return;
+        const bounds = split.getBoundingClientRect();
+        if (bounds.width) resize(100 * (event.clientX - bounds.left) / bounds.width);
+      });
+      handle.addEventListener('lostpointercapture', () => {
+        handle.classList.remove('is-dragging');
+        saveSplit();
+      });
+      handle.addEventListener('dblclick', () => { resize(52); saveSplit(); });
+      handle.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Enter'].includes(event.key)) return;
+        event.preventDefault();
+        resize(event.key === 'Enter' ? 52 : readingSplitPct + (event.key === 'ArrowLeft' ? -2 : 2));
+        saveSplit();
+      });
+    });
+  }
+
+  function startListeningPlayback(skipBeep = false, resumeSec = 0): void {
     const test = LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0];
     const listeningSubmitted = listeningPhase === 'submitted';
-    if (!skipBeep && listeningExamLock && !listeningSubmitted && listeningPlayCount >= 1) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setNotice('Browser speech synthesis is unavailable here. Submit to view the full Listening transcript.', 'err');
-      render();
+    if (!skipBeep && listeningMode === 'exam' && !listeningSubmitted && listeningPlayCount >= 1) return;
+
+    const audioUrl = resolveListeningAudioUrl(test);
+    if (!audioUrl) {
+      listeningAudioError = 'No recording is available for this test.';
+      syncListeningControls();
       return;
     }
+
+    listeningAudioError = '';
     stopListeningPlayback();
     if (!skipBeep) playBeep();
     listeningPlaying = true;
-    const safeStart = Math.max(0, Math.min(test.cues.length - 1, startIdx));
-    listeningCueIdx = safeStart;
     listeningInactivitySec = 0;
 
-    const speakNext = (idx: number) => {
-      if (!listeningPlaying || listeningPhase === 'paused') return;
-      if (idx >= test.cues.length) {
-        listeningPlaying = false;
-        listeningPlayCount++;
-        listeningInactivitySec = 0;
-        render();
-        return;
-      }
-      listeningCueIdx = idx;
-      render();
-      const cue = test.cues[idx];
-      const u = new SpeechSynthesisUtterance(cue.text);
-      u.lang = 'en-GB';
-      u.rate = listeningRate;
-      u.pitch = cue.voiceRole === 'guest' ? 1.12 : cue.voiceRole === 'lecturer' ? 0.92 : 1.0;
-      u.onend = () => {
-        if (listeningPlaying && listeningPhase !== 'paused') speakNext(idx + 1);
-      };
-      u.onerror = () => {
-        if (listeningPhase === 'paused') return;
-        listeningPlaying = false;
-        render();
-      };
-      window.speechSynthesis.speak(u);
+    const audio = new Audio(audioUrl);
+    audio.preload = 'metadata';
+    audio.playbackRate = listeningRate;
+    listeningAudioEl = audio;
+
+    const handleAudioError = () => {
+      if (listeningAudioEl !== audio) return;
+      listeningAudioResumeSec = listeningAudioCurrentSec;
+      stopListeningPlayback();
+      listeningAudioError = 'The recording could not load. Check your connection and press Play to retry.';
+      syncListeningControls();
     };
 
-    speakNext(safeStart);
+    audio.onloadedmetadata = () => {
+      if (listeningAudioEl !== audio) return;
+      listeningAudioDurationSec = Number.isFinite(audio.duration) ? audio.duration : 0;
+      if (resumeSec > 0 && (listeningAudioDurationSec === 0 || resumeSec < listeningAudioDurationSec)) {
+        try {
+          audio.currentTime = resumeSec;
+          listeningAudioCurrentSec = resumeSec;
+        } catch {
+          // ignore seek errors before buffered
+        }
+      }
+      syncListeningAudioDom();
+    };
+
+    audio.ontimeupdate = () => {
+      if (listeningAudioEl !== audio) return;
+      listeningAudioCurrentSec = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        listeningAudioDurationSec = audio.duration;
+      }
+      listeningInactivitySec = 0;
+      syncListeningAudioDom();
+    };
+
+    audio.onended = () => {
+      if (listeningAudioEl !== audio) return;
+      listeningPlaying = false;
+      listeningAudioCurrentSec = listeningAudioDurationSec;
+      listeningAudioResumeSec = 0;
+      listeningPlayCount++;
+      listeningInactivitySec = 0;
+      syncListeningControls();
+    };
+
+    audio.onerror = () => {
+      handleAudioError();
+    };
+
+    syncListeningControls();
+    void audio.play().catch((err: unknown) => {
+      if (listeningAudioEl !== audio) return;
+      const name = err && typeof err === 'object' && 'name' in err ? String((err as { name?: unknown }).name) : '';
+      if (name === 'NotAllowedError') {
+        listeningPlaying = false;
+        syncListeningControls();
+        return;
+      }
+      handleAudioError();
+    });
   }
 
   // --- Game-Level Speaking Stage Runner (Pre-Generated TTS + Uninterrupted Recording + Time-Freeze Pause) ---
@@ -3880,13 +4295,15 @@ export function createWorkspaceController(
     if (speakingPaused) return;
 
     speakingTimerId = window.setInterval(() => {
-      if (token !== speakingSessionToken) {
+      if (token !== speakingRunToken) {
         stopSpeakingClock(true);
         return;
       }
       if (speakingPaused) return;
       if (speakingTimeLeft > 0) {
         speakingTimeLeft--;
+        const kiosk = necRoot();
+        if (kiosk) updateNecClock(kiosk, necScreen, speakingTimeLeft);
         const el = document.getElementById('ws-speaking-clock');
         if (el) el.textContent = fmtClock(speakingTimeLeft);
         if (speakingTimeLeft === 0) {
@@ -3915,7 +4332,7 @@ export function createWorkspaceController(
       speakingTransitionTimerId = null;
       speakingTransitionCallback = null;
       speakingTransitionRemainingMs = 0;
-      if (token !== speakingSessionToken || speakingPaused) return;
+      if (token !== speakingRunToken || speakingPaused) return;
       onDone();
     }, speakingTransitionRemainingMs);
   }
@@ -3939,8 +4356,8 @@ export function createWorkspaceController(
       if (speakingCheckInBusy) {
         speakingCheckInBusy = false;
         speakingEngine.stopExaminerPlayback();
-        examiner3d.setAudioLevels(0, 0);
-        examiner3d.setMood('listening');
+        examiner3d?.setAudioLevels(0, 0);
+        examiner3d?.setMood('listening');
       }
       // Freeze countdown clock without losing remaining seconds or callback
       if (speakingTimerId !== null) {
@@ -3956,15 +4373,15 @@ export function createWorkspaceController(
       }
       liveReactionMonitor.setActive(false);
       liveReactionMonitor.resetWindow();
-      examiner3d.clearConfusion();
+      examiner3d?.clearConfusion();
       speakingEngine.setExaminerPaused(true);
       activeStageRecorder?.setPaused(true);
-      examiner3d.setPaused(true);
+      examiner3d?.setPaused(true);
     } else {
       speakingPauseReason = '';
       speakingCheckInCount = 0;
-      examiner3d.clearConfusion();
-      examiner3d.setPaused(false);
+      examiner3d?.clearConfusion();
+      examiner3d?.setPaused(false);
       speakingEngine.setExaminerPaused(false);
       activeStageRecorder?.resetNoSpeechTimer();
       activeStageRecorder?.setPaused(false);
@@ -3982,7 +4399,7 @@ export function createWorkspaceController(
             startLiveReactionStreamForStage(
               turn,
               activeTest.examMode || 'ielts',
-              speakingSessionToken
+              speakingRunToken
             );
           }
         }
@@ -3990,14 +4407,14 @@ export function createWorkspaceController(
       if (
         (speakingPhase === 'prep' || speakingPhase === 'candidate_speaking') &&
         speakingClockOnZero &&
-        speakingClockToken === speakingSessionToken
+        speakingClockToken === speakingRunToken
       ) {
         startCountdownClock(speakingTimeLeft, speakingClockToken, speakingClockOnZero);
       }
       if (speakingPhase === 'stage_clear' && speakingTransitionCallback) {
         scheduleStageTransition(
           speakingTransitionRemainingMs || 800,
-          speakingSessionToken,
+          speakingRunToken,
           speakingTransitionCallback
         );
       }
@@ -4007,7 +4424,7 @@ export function createWorkspaceController(
 
   async function handleNoSpeechCheckIn(token: number): Promise<void> {
     if (
-      token !== speakingSessionToken ||
+      token !== speakingRunToken ||
       speakingPhase !== 'candidate_speaking' ||
       speakingPaused ||
       speakingSpeechHeard ||
@@ -4038,33 +4455,35 @@ export function createWorkspaceController(
     liveReactionMonitor.resetWindow();
     activeStageRecorder?.setPaused(true);
     if (prefs.liveReactionCues) {
-      examiner3d.setConfusion(0.52, { source: 'absence' });
+      examiner3d?.setConfusion(0.52, { source: 'absence' });
     }
-    examiner3d.setMood('speaking');
-    examiner3d.setAudioLevels(0, 0);
+    examiner3d?.setMood('speaking');
+    examiner3d?.setAudioLevels(0, 0);
     render();
 
     const line = pickExaminerCheckInLine();
+    examiner3d?.setSpeechToneFromText(line);
+    examiner3d?.triggerReaction('encouraging', { durationSec: 2.8 });
     await speakingEngine.speakExaminerPrompt(
       line,
       prefs.voiceName,
       examMode,
       (rms) => {
-        if (token === speakingSessionToken && !speakingPaused) {
-          examiner3d.setAudioLevels(rms, 0);
+        if (token === speakingRunToken && !speakingPaused) {
+          examiner3d?.setAudioLevels(rms, 0);
         }
       },
       prefs.audioDeliveryMode
     );
 
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     speakingCheckInBusy = false;
 
     if (!speakingPaused && speakingPhase === 'candidate_speaking') {
-      examiner3d.setAudioLevels(0, 0);
-      examiner3d.setMood('listening');
+      examiner3d?.setAudioLevels(0, 0);
+      examiner3d?.setMood('listening');
       if (getExaminerSettings().liveReactionCues) {
-        examiner3d.setConfusion(0.18, { source: 'absence' });
+        examiner3d?.setConfusion(0.18, { source: 'absence' });
       }
       activeStageRecorder?.resetNoSpeechTimer();
       activeStageRecorder?.setPaused(false);
@@ -4090,13 +4509,12 @@ export function createWorkspaceController(
   }
 
   async function finalizeSpeakingExam(token: number): Promise<void> {
-    if (token !== speakingSessionToken) return;
-    const activeTest = getActiveSpeakingTest();
+    if (token !== speakingRunToken || speakingPhase === 'scoring' || speakingPhase === 'complete') return;
     speakingPaused = false;
-    examiner3d.setPaused(false);
+    examiner3d?.setPaused(false);
     speakingPhase = 'scoring';
-    examiner3d.setMood('thinking');
-    examiner3d.setAudioLevels(0, 0);
+    examiner3d?.setMood('thinking');
+    examiner3d?.setAudioLevels(0, 0);
     render();
 
     // Wait for every background per-stage transcription so Parts 1, 2, 3, 4, 5 are all included
@@ -4104,13 +4522,62 @@ export function createWorkspaceController(
     if (pending.length > 0) {
       await Promise.allSettled(pending);
     }
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
 
     speakingEngine.releaseMicrophone();
-    speakingResult = evaluateSpeakingRubric(speakingResponses, activeTest.turns.length);
+    await finishSpeakingTranscription(token);
+  }
+
+  async function finishSpeakingTranscription(token: number) {
+    if (token !== speakingRunToken) return;
+    if (failedSpeakingClips.size) {
+      speakingPhase = 'complete';
+      examiner3d?.setMood('idle');
+      render();
+      return;
+    }
+    await scoreSpeakingExam(token);
+  }
+
+  async function retrySpeakingTranscription() {
+    if (speakingPhase !== 'complete' || !failedSpeakingClips.size) return;
+    const token = speakingRunToken;
+    speakingPhase = 'scoring';
+    render();
+    await Promise.all(Array.from(failedSpeakingClips, ([idx, clip]) =>
+      transcribeSpeakingClip(token, idx, clip.blob)));
+    await finishSpeakingTranscription(token);
+  }
+
+  async function scoreSpeakingExam(token: number, retry = false): Promise<void> {
+    if (token !== speakingRunToken || speakingAiGrading || (retry && savingAttempt)) return;
+    const activeTest = getActiveSpeakingTest();
+    const attempts = speakingAttemptIds;
+    const uid = getCloud().user?.uid;
+    const local = evaluateSpeakingRubric(speakingResponses, activeTest.turns);
+    let result = local;
+    if (local.totalWords >= 10) {
+      speakingAiGrading = true;
+      render();
+      if (activeTab === 'speaking') {
+        rootEl?.querySelector('.ws-grade-pending')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+      result = await gradeSpeakingWithAi(activeTest, speakingResponses);
+      if (token !== speakingRunToken) return;
+      speakingAiGrading = false;
+      if (getCloud().user?.uid !== uid) return;
+    } else if (local.hasSpeech) {
+      result.aiError = 'Gemini requires at least 10 transcribed words.';
+    }
+    speakingResult = result;
     speakingPhase = 'complete';
-    examiner3d.setMood('idle');
-    playStageClearChime();
+    examiner3d?.setMood('idle');
+    examiner3d?.triggerReaction('closing', { durationSec: 3.6 });
+    if (!retry) playStageClearChime();
+    if (retry && result.gradedBy !== 'ai') {
+      render();
+      return;
+    }
 
     if (
       !speakingResult.hasSpeech ||
@@ -4122,10 +4589,7 @@ export function createWorkspaceController(
       speakingResult.pron === null
     ) {
       speakingSavedCloud = false;
-      const firstErr = Object.values(speakingStageErrors).find((e) => e.trim());
-      if (firstErr) {
-        setNotice(`No speech was registered (${firstErr}). Score left as N/A and not saved.`, 'err');
-      } else if (speakingMicUnavailableReason) {
+      if (speakingMicUnavailableReason) {
         setNotice(`No speech was captured (${speakingMicUnavailableReason}). Score left as N/A and not saved.`, 'err');
       } else {
         setNotice('No speech was captured in this session. Score left as N/A and not saved to history.', 'err');
@@ -4134,8 +4598,7 @@ export function createWorkspaceController(
       return;
     }
 
-    render();
-
+    speakingSavedCloud = false;
     const totalSec = activeTest.turns.reduce((acc, t) => acc + t.speakSec, 0);
     const nativeSpeak = buildNativeRubricScore(
       activeTest.examId,
@@ -4155,7 +4618,7 @@ export function createWorkspaceController(
       activeTest.examId === 'ielts'
         ? `FC ${speakingResult.fc.toFixed(1)} · LR ${speakingResult.lr.toFixed(1)} · GRA ${speakingResult.gra.toFixed(1)} · Pron ${speakingResult.pron.toFixed(1)}.`
         : `${nativeSpeak.sectionBadge}: ${speakingResult.turnsAnswered}/${activeTest.turns.length} stages (${speakingResult.totalWords} words captured).`;
-    speakingSavedCloud = await persistAttemptToCloud({
+    const saved = await persistAttemptToCloud({
       skill: 'speaking',
       testId: activeTest.id,
       testTitle: activeTest.title,
@@ -4163,17 +4626,135 @@ export function createWorkspaceController(
       scoreText: nativeSpeak.scoreText,
       durationSec: totalSec,
       summary: summaryDetail,
+    }, attempts);
+    if (token !== speakingRunToken) return;
+    speakingSavedCloud = saved;
+    render();
+  }
+
+  async function startNecRecording(testing: boolean) {
+    const token = speakingRunToken;
+    necPeaks = [];
+    stopSpeakingClock();
+    setNecClip(null);
+    necError = '';
+    necScreen = testing ? 'opening' : 'starting';
+    speakingPhase = 'candidate_speaking';
+    render();
+    try {
+      const recorder = await speakingEngine.startStageRecording({
+        autoAdvance: false, silenceDelaySec: 0, minSpeakGraceSec: 0,
+        onSilenceCountdown() {}, onAutoSilenceComplete() {},
+        onLevel(value) {
+          if (token !== speakingRunToken) return;
+          if (!testing || necScreen !== 'testing') return;
+          necPeaks.push(value);
+          if (necPeaks.length > 360) necPeaks.shift();
+          const kiosk = necRoot();
+          if (kiosk) drawMicWave(kiosk, necPeaks);
+        },
+      });
+      if (token !== speakingRunToken) {
+        void recorder.stop();
+        if (!activeStageRecorder && !['starting', 'opening'].includes(necScreen)) speakingEngine.releaseMicrophone();
+        return;
+      }
+      activeStageRecorder = recorder;
+      necScreen = testing ? 'testing' : 'recording';
+      speakingTimeLeft = testing ? 10 : getActiveSpeakingTest().turns[speakingTurnIdx].speakSec;
+      render();
+      startCountdownClock(speakingTimeLeft, token, () => void stopNecRecording());
+    } catch {
+      if (token !== speakingRunToken) return;
+      speakingEngine.releaseMicrophone();
+      necError = 'Không thể ghi âm. Kiểm tra microphone và cho phép trình duyệt truy cập rồi thử lại.';
+      necScreen = testing ? 'mic' : 'error';
+      if (testing) speakingPhase = 'idle';
+      render();
+    }
+  }
+
+  async function stopNecRecording() {
+    const recorder = activeStageRecorder;
+    if (!recorder) return;
+    const token = speakingRunToken;
+    const testing = necScreen === 'testing';
+    activeStageRecorder = null;
+    stopSpeakingClock();
+    necScreen = testing ? 'saving-test' : 'stopping';
+    render();
+    const blob = await recorder.stop().catch(() => null);
+    if (token !== speakingRunToken) return;
+    speakingEngine.releaseMicrophone();
+    if (blob && blob.size >= 400) {
+      setNecClip(blob);
+      necScreen = testing ? 'mic' : 'review';
+    } else {
+      necError = 'Không có bản ghi. Vui lòng thử lại.';
+      necScreen = testing ? 'mic' : 'error';
+    }
+    if (testing) speakingPhase = 'idle';
+    render();
+  }
+
+  function enterNecTurn() {
+    stopSpeakingClock();
+    const turn = getActiveSpeakingTest().turns[speakingTurnIdx];
+    speakingNotes = '';
+    if (!turn.prepSec) {
+      void startNecRecording(false);
+      return;
+    }
+    necScreen = 'prep';
+    speakingPhase = 'prep';
+    speakingTimeLeft = turn.prepSec;
+    render();
+    startCountdownClock(turn.prepSec, speakingRunToken, () => {
+      playBeep();
+      void startNecRecording(false);
     });
-    if (token === speakingSessionToken) render();
+  }
+
+  function handleNecAction(action: string, value = '') {
+    switch (action) {
+      case 'login':
+        necUsername = value;
+        necScreen = 'mic';
+        break;
+      case 'logout':
+        resetSpeakingExamState(true);
+        break;
+      case 'exit':
+        resetSpeakingExamState(true);
+        return returnToCatalog();
+      case 'test': return void startNecRecording(true);
+      case 'stop': return void stopNecRecording();
+      case 'checked':
+        setNecClip(null);
+        speakingPhase = 'prep';
+        necScreen = 'draw';
+        break;
+      case 'draw':
+        necTest = drawNecTest(getActiveSpeakingTest());
+        necScreen = 'ready';
+        startCountdownClock(55, speakingRunToken, enterNecTurn);
+        break;
+      case 'enter': return enterNecTurn();
+      case 'record': return void startNecRecording(false);
+      case 'submit': {
+        if (!necClip) return;
+        const clip = necClip;
+        setNecClip(null);
+        necScreen = 'submitted';
+        return void processSpeakingClip(speakingRunToken, clip);
+      }
+    }
+    render();
   }
 
   async function completeActiveStageAndTransition(token: number): Promise<void> {
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     stopSpeakingClock(true);
-    const activeTest = getActiveSpeakingTest();
-    const capturedIdx = speakingTurnIdx;
-    const capturedTurn = activeTest.turns[capturedIdx];
-
     // Stop active stage recorder & hidden live-STT reaction monitor cleanly
     liveReactionMonitor.stop();
     let recordedBlob: Blob | null = null;
@@ -4182,39 +4763,49 @@ export function createWorkspaceController(
       activeStageRecorder = null;
       recordedBlob = await rec.stop();
     }
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
 
-    examiner3d.clearConfusion();
-    examiner3d.setAudioLevels(0, 0);
-    examiner3d.setMood('idle');
+    examiner3d?.clearConfusion();
+    examiner3d?.setAudioLevels(0, 0);
+    examiner3d?.setMood('idle');
     speakingMicMuted = false;
 
-    // Kick off reliable background Gemini 3.5 Transcribe bound strictly to capturedIdx
+    await processSpeakingClip(token, recordedBlob);
+  }
+
+  async function transcribeSpeakingClip(token: number, idx: number, blob: Blob) {
+    const test = getActiveSpeakingTest();
+    const retained = failedSpeakingClips.get(idx);
+    speakingStageStates[idx] = 'transcribing';
+    try {
+      const text = await speakingEngine.transcribeStageBlob(blob, test.turns[idx].label);
+      if (token !== speakingRunToken) return;
+      if (text.trim()) {
+        const previous = (speakingResponses[idx] || '').trim();
+        speakingResponses[idx] = previous ? `${previous} ${text.trim()}` : text.trim();
+      }
+      if (retained) URL.revokeObjectURL(retained.url);
+      failedSpeakingClips.delete(idx);
+    } catch (err) {
+      if (token !== speakingRunToken) return;
+      failedSpeakingClips.set(idx, {
+        blob,
+        url: retained?.url ?? URL.createObjectURL(blob),
+        error: err instanceof Error ? err.message : 'Transcription request failed.',
+      });
+    }
+    speakingStageStates[idx] = 'cleared';
+    if (activeTab === 'speaking' && speakingPhase !== 'candidate_speaking' &&
+        speakingPhase !== 'scoring' && test.examMode !== 'nec') {
+      render();
+    }
+  }
+
+  async function processSpeakingClip(token: number, recordedBlob: Blob | null) {
+    const activeTest = getActiveSpeakingTest();
+    const capturedIdx = speakingTurnIdx;
     if (recordedBlob && recordedBlob.size >= 400) {
-      speakingStageStates[capturedIdx] = 'transcribing';
-      delete speakingStageErrors[capturedIdx];
-      const transcribeTask = speakingEngine
-        .transcribeStageBlob(recordedBlob, capturedTurn?.label || `Stage ${capturedIdx + 1}`)
-        .then((text) => {
-          const clean = text.trim();
-          if (clean) {
-            const prev = (speakingResponses[capturedIdx] || '').trim();
-            speakingResponses[capturedIdx] = prev ? `${prev} ${clean}` : clean;
-          }
-          speakingStageStates[capturedIdx] = 'cleared';
-          if (activeTab === 'speaking' && speakingPhase !== 'candidate_speaking') {
-            render();
-          }
-        })
-        .catch((err: unknown) => {
-          const errMsg = err instanceof Error ? err.message : 'Transcription request failed.';
-          speakingStageErrors[capturedIdx] = errMsg;
-          speakingStageStates[capturedIdx] = 'cleared';
-          if (activeTab === 'speaking' && speakingPhase !== 'candidate_speaking') {
-            render();
-          }
-        });
-      speakingStagePromises[capturedIdx] = transcribeTask;
+      speakingStagePromises[capturedIdx] = transcribeSpeakingClip(token, capturedIdx, recordedBlob);
     } else {
       speakingStageStates[capturedIdx] = 'cleared';
     }
@@ -4225,20 +4816,27 @@ export function createWorkspaceController(
       return;
     }
 
+    if (activeTest.examMode === 'nec') {
+      speakingTurnIdx++;
+      enterNecTurn();
+      return;
+    }
+
     // Show game-level STAGE CLEARED transition overlay, then auto-launch next stage prompt out loud
     speakingPhase = 'stage_clear';
+    examiner3d?.triggerReaction('stage_reset', { durationSec: 1.6 });
     playStageClearChime();
     render();
 
     scheduleStageTransition(1850, token, () => {
-      if (token !== speakingSessionToken) return;
+      if (token !== speakingRunToken) return;
       speakingTurnIdx = capturedIdx + 1;
       void runSpeakingStage(speakingTurnIdx, token);
     });
   }
 
   async function beginCandidateRecordingPhase(stageIdx: number, token: number): Promise<void> {
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     const activeTest = getActiveSpeakingTest();
     const turn = activeTest.turns[stageIdx];
     if (!turn) return;
@@ -4257,40 +4855,45 @@ export function createWorkspaceController(
     speakingPauseOfferVisible = false;
     speakingCheckInBusy = false;
     speakingCheckInCount = 0;
+    speakingEncouragingFired = false;
+    speakingCoherentStreak = 0;
+    speakingLastImpressedAt = 0;
     speakingMicMuted = false;
     speakingStageStates[stageIdx] = 'active';
-    examiner3d.clearConfusion();
-    examiner3d.setMood('listening');
-    examiner3d.setAudioLevels(0, 0);
+    examiner3d?.clearConfusion();
+    examiner3d?.setMood('listening');
+    examiner3d?.setAudioLevels(0, 0);
     render();
 
     // Start the stage countdown clock immediately so it always ticks reliably to 00:00
     startCountdownClock(turn.speakSec, token, () => {
-      if (token !== speakingSessionToken) return;
+      if (token !== speakingRunToken) return;
       playBeep();
+      examiner3d?.triggerReaction('wrap_up', { durationSec: 2.2 });
       void completeActiveStageAndTransition(token);
     });
 
     if (!speakingMicUnavailableReason) {
       try {
-        activeStageRecorder = await speakingEngine.startStageRecording({
+        const recorder = await speakingEngine.startStageRecording({
           silenceDelaySec: silenceDelay,
           autoAdvance: prefs.autoAdvance,
           minSpeakGraceSec: minGraceSec,
           noSpeechCheckInSec,
           onLevel(rms) {
-            if (token !== speakingSessionToken || speakingPaused || speakingCheckInBusy) return;
-            examiner3d.setAudioLevels(0, rms);
+            if (token !== speakingRunToken || speakingPaused || speakingCheckInBusy) return;
+            examiner3d?.setAudioLevels(0, rms);
             const fill = document.getElementById('ws-mic-meter-fill');
             if (fill) {
               fill.style.width = `${Math.min(100, Math.round(rms * 140))}%`;
             }
           },
           onSpeechDetected() {
-            if (token !== speakingSessionToken) return;
+            if (token !== speakingRunToken) return;
             speakingSpeechHeard = true;
             speakingCheckInCount = 0;
-            examiner3d.setConfusion(0, { source: 'absence' });
+            speakingEncouragingFired = false;
+            examiner3d?.setConfusion(0, { source: 'absence' });
             if (speakingPauseOfferVisible) {
               speakingPauseOfferVisible = false;
               const offerEl = document.getElementById('ws-pause-offer-card');
@@ -4301,24 +4904,29 @@ export function createWorkspaceController(
             applyNoSpeechConfusionProgress(elapsedSec, checkInTotalSec, token);
           },
           onNoSpeechCheckIn() {
-            if (token !== speakingSessionToken || speakingPaused) return;
+            if (token !== speakingRunToken || speakingPaused) return;
             void handleNoSpeechCheckIn(token);
           },
           onSilenceCountdown(remainingSec, totalSec) {
-            if (token !== speakingSessionToken) return;
+            if (token !== speakingRunToken) return;
             updateSilenceHud(remainingSec, totalSec);
           },
           onAutoSilenceComplete() {
-            if (token !== speakingSessionToken || speakingPaused) return;
+            if (token !== speakingRunToken || speakingPaused) return;
             void completeActiveStageAndTransition(token);
           },
         });
+        if (token !== speakingRunToken || speakingPhase !== 'candidate_speaking') {
+          void recorder.stop();
+          return;
+        }
+        activeStageRecorder = recorder;
         if (speakingPaused && activeStageRecorder) {
           activeStageRecorder.setPaused(true);
         }
         startLiveReactionStreamForStage(turn, activeTest.examMode || 'ielts', token);
       } catch (err) {
-        if (token !== speakingSessionToken) return;
+        if (token !== speakingRunToken) return;
         speakingMicUnavailableReason =
           err instanceof Error ? err.message : 'Microphone access was blocked by the browser.';
         setNotice(
@@ -4331,7 +4939,7 @@ export function createWorkspaceController(
   }
 
   async function beginPart2PrepPhase(stageIdx: number, token: number): Promise<void> {
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     const activeTest = getActiveSpeakingTest();
     const turn = activeTest.turns[stageIdx];
     if (!turn || !turn.prepSec) {
@@ -4341,18 +4949,18 @@ export function createWorkspaceController(
 
     speakingPhase = 'prep';
     speakingTimeLeft = turn.prepSec;
-    examiner3d.setMood('idle');
-    examiner3d.setAudioLevels(0, 0);
+    examiner3d?.setMood('prep');
+    examiner3d?.setAudioLevels(0, 0);
     render();
 
     startCountdownClock(turn.prepSec, token, () => {
-      if (token !== speakingSessionToken) return;
+      if (token !== speakingRunToken) return;
       void launchPart2SpeechAfterPrep(stageIdx, token);
     });
   }
 
   async function launchPart2SpeechAfterPrep(stageIdx: number, token: number): Promise<void> {
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     stopSpeakingClock(true);
     playBeep();
     const activeTest = getActiveSpeakingTest();
@@ -4360,7 +4968,9 @@ export function createWorkspaceController(
     const examMode = activeTest.examMode || 'ielts';
 
     speakingPhase = 'examiner_speaking';
-    examiner3d.setMood('speaking');
+    examiner3d?.setMood('speaking');
+    examiner3d?.setSpeechToneFromText(PART2_START_CUE);
+    examiner3d?.triggerReaction('encouraging', { intensity: 0.75, durationSec: 2.0 });
     render();
 
     await speakingEngine.speakExaminerPrompt(
@@ -4368,16 +4978,16 @@ export function createWorkspaceController(
       prefs.voiceName,
       examMode,
       (rms) => {
-        if (token === speakingSessionToken && !speakingPaused) examiner3d.setAudioLevels(rms, 0);
+        if (token === speakingRunToken && !speakingPaused) examiner3d?.setAudioLevels(rms, 0);
       },
       prefs.audioDeliveryMode
     );
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     await beginCandidateRecordingPhase(stageIdx, token);
   }
 
   async function runSpeakingStage(stageIdx: number, token: number): Promise<void> {
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     const activeTest = getActiveSpeakingTest();
     const turn = activeTest.turns[stageIdx];
     if (!turn) return;
@@ -4389,8 +4999,12 @@ export function createWorkspaceController(
     speakingPhase = 'examiner_speaking';
     speakingTimeLeft = turn.prepSec || turn.speakSec;
     speakingStageStates[stageIdx] = 'active';
-    examiner3d.setMood('speaking');
-    examiner3d.setAudioLevels(0, 0);
+    examiner3d?.setMood('speaking');
+    if (stageIdx === 0) {
+      examiner3d?.triggerReaction('greeting');
+    }
+    examiner3d?.setSpeechToneFromText(turn.prompt, { isPart3: /part\s*3/i.test(turn.label) });
+    examiner3d?.setAudioLevels(0, 0);
     render();
 
     // Play pre-generated server audio or on-demand Gemini 3.8 TTS audio
@@ -4399,11 +5013,11 @@ export function createWorkspaceController(
       prefs.voiceName,
       examMode,
       (rms) => {
-        if (token === speakingSessionToken && !speakingPaused) examiner3d.setAudioLevels(rms, 0);
+        if (token === speakingRunToken && !speakingPaused) examiner3d?.setAudioLevels(rms, 0);
       },
       prefs.audioDeliveryMode
     );
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
     if (ttsRes.usedFallback && ttsRes.error) {
       setNotice(`Gemini TTS fallback active (${ttsRes.error}). Stage flow continues normally.`, 'err');
     }
@@ -4421,28 +5035,23 @@ export function createWorkspaceController(
     }
 
     abortActiveSpeakingRun(false);
-    const token = speakingSessionToken;
+    const token = speakingRunToken;
 
     if (startIdx === 0) {
-      speakingResponses = {};
-      speakingStageErrors = {};
-      speakingStageStates = {};
-      speakingStagePromises = {};
-      speakingNotes = '';
-      speakingResult = null;
-      speakingSavedCloud = false;
-      speakingTranscriptOpen = false;
+      clearSpeakingResponses();
     }
 
     // Request mic permission ONCE up front; if blocked by browser/iframe, proceed gracefully in 3D Timer Mode
     try {
       await speakingEngine.ensureMicrophone();
+      if (token !== speakingRunToken) return;
       speakingMicUnavailableReason = '';
       if (/microphone|permission denied/i.test(statusNotice)) {
         statusNotice = '';
         statusKind = '';
       }
     } catch (err) {
+      if (token !== speakingRunToken) return;
       speakingMicUnavailableReason =
         err instanceof Error ? err.message : 'Microphone permission was denied.';
       setNotice(
@@ -4450,15 +5059,16 @@ export function createWorkspaceController(
         'err'
       );
     }
-    if (token !== speakingSessionToken) return;
+    if (token !== speakingRunToken) return;
 
     await runSpeakingStage(startIdx, token);
   }
 
   async function retryAttachMicrophoneDuringStage(): Promise<void> {
-    const token = speakingSessionToken;
+    const token = speakingRunToken;
     try {
       await speakingEngine.ensureMicrophone();
+      if (token !== speakingRunToken) return;
       speakingMicUnavailableReason = '';
       setNotice('Microphone connected — voice recording and auto-advance active.', 'ok');
       if (speakingPhase === 'candidate_speaking' && !activeStageRecorder) {
@@ -4466,45 +5076,52 @@ export function createWorkspaceController(
         const turn = activeTest.turns[speakingTurnIdx];
         const prefs = getExaminerSettings();
         const isLongTurn = Boolean(turn?.prepSec);
-        activeStageRecorder = await speakingEngine.startStageRecording({
+        const recorder = await speakingEngine.startStageRecording({
           silenceDelaySec: prefs.silenceDelaySec,
           autoAdvance: prefs.autoAdvance,
           minSpeakGraceSec: isLongTurn ? 8.0 : 2.4,
           noSpeechCheckInSec: isLongTurn ? 11.0 : 9.0,
           onLevel(rms) {
-            if (token !== speakingSessionToken || speakingPaused || speakingCheckInBusy) return;
-            examiner3d.setAudioLevels(0, rms);
+            if (token !== speakingRunToken || speakingPaused || speakingCheckInBusy) return;
+            examiner3d?.setAudioLevels(0, rms);
             const fill = document.getElementById('ws-mic-meter-fill');
             if (fill) fill.style.width = `${Math.min(100, Math.round(rms * 140))}%`;
           },
           onSpeechDetected() {
-            if (token !== speakingSessionToken) return;
+            if (token !== speakingRunToken) return;
             speakingSpeechHeard = true;
             speakingCheckInCount = 0;
-            examiner3d.setConfusion(0, { source: 'absence' });
+            speakingEncouragingFired = false;
+            examiner3d?.setConfusion(0, { source: 'absence' });
           },
           onNoSpeechProgress(elapsedSec, checkInTotalSec) {
             applyNoSpeechConfusionProgress(elapsedSec, checkInTotalSec, token);
           },
           onNoSpeechCheckIn() {
-            if (token !== speakingSessionToken || speakingPaused) return;
+            if (token !== speakingRunToken || speakingPaused) return;
             void handleNoSpeechCheckIn(token);
           },
           onSilenceCountdown(remainingSec, totalSec) {
-            if (token !== speakingSessionToken) return;
+            if (token !== speakingRunToken) return;
             updateSilenceHud(remainingSec, totalSec);
           },
           onAutoSilenceComplete() {
-            if (token !== speakingSessionToken || speakingPaused) return;
+            if (token !== speakingRunToken || speakingPaused) return;
             void completeActiveStageAndTransition(token);
           },
         });
+        if (token !== speakingRunToken || speakingPhase !== 'candidate_speaking') {
+          void recorder.stop();
+          return;
+        }
+        activeStageRecorder = recorder;
         if (turn) {
           startLiveReactionStreamForStage(turn, activeTest.examMode || 'ielts', token);
         }
       }
       render();
     } catch (err) {
+      if (token !== speakingRunToken) return;
       speakingMicUnavailableReason =
         err instanceof Error ? err.message : 'Microphone access is still blocked by the browser.';
       setNotice(
@@ -4518,39 +5135,152 @@ export function createWorkspaceController(
   function bindEvents(): void {
     if (!rootEl) return;
 
-    rootEl.querySelector('#ws-google-login-btn')?.addEventListener('click', () => void handleGoogleLogin());
-    rootEl.querySelector('#ws-gate-google-btn')?.addEventListener('click', () => void handleGoogleLogin());
-    rootEl.querySelector('#ws-reading-save-google')?.addEventListener('click', () => void handleGoogleLogin());
-    rootEl.querySelector('#ws-signout-btn')?.addEventListener('click', () => void handleSignOut());
-    rootEl.querySelector('#ws-notice-dismiss')?.addEventListener('click', () => {
-      statusNotice = '';
-      statusKind = '';
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-cycle-clock]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextIdx = (CLOCK_STYLES.indexOf(clockStyle) + 1) % CLOCK_STYLES.length;
+        clockStyle = CLOCK_STYLES[nextIdx];
+        try {
+          localStorage.setItem(CLOCK_STYLE_STORAGE_KEY, clockStyle);
+        } catch {
+          /* ignore storage errors */
+        }
+        const sec =
+          activeTab === 'reading'
+            ? readingTimeLeft
+            : activeTab === 'listening'
+              ? listeningTimeLeft
+              : writingTimeLeft;
+        const totalSec = Number(btn.dataset.clockTotal) || getActiveClockTotalSec();
+        btn.dataset.clockStyle = clockStyle;
+        btn.title = `${fmtClock(sec)} · Click to switch clock form (${clockStyle})`;
+        btn.innerHTML = renderClockMarkup(sec, totalSec);
+      });
+    });
+
+    rootEl.querySelector('[data-exam-tools-toggle]')?.addEventListener('click', () => {
+      setExamToolsOpen(!examToolsOpen);
+    });
+    rootEl.querySelector('[data-toggle-idle-autopause]')?.addEventListener('click', () => {
+      inactivityAutoPauseEnabled = !inactivityAutoPauseEnabled;
+      writePreference('ieafl_idle_autopause', String(inactivityAutoPauseEnabled));
+      if (!inactivityAutoPauseEnabled) {
+        readingInactivitySec = listeningInactivitySec = writingInactivitySec = 0;
+        readingPauseOfferVisible = listeningPauseOfferVisible = writingPauseOfferVisible = false;
+      }
       render();
+      rootEl?.querySelector<HTMLButtonElement>('[data-toggle-idle-autopause]')?.focus({ preventScroll: true });
+    });
+
+    rootEl.querySelector('[data-retry-ai-speaking]')?.addEventListener('click', () => {
+      if (speakingPhase === 'complete') void scoreSpeakingExam(speakingRunToken, true);
+    });
+    rootEl.querySelector('[data-retry-transcription]')?.addEventListener('click', () => {
+      void retrySpeakingTranscription();
     });
 
     rootEl.querySelectorAll<HTMLButtonElement>('[data-ws-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const next = btn.dataset.wsTab as WorkspaceTab;
-        if (!next || next === activeTab) return;
-        pauseActiveRunnerIfNeeded();
-        selectedModalExamId = null;
-        showFullSummary = false;
-        activeTab = next;
-        window.history.replaceState(null, '', next === 'catalog' ? '#/workspace' : `#/workspace/${next}`);
-        render();
+        switchWorkspaceTab(btn.dataset.wsTab as WorkspaceTab);
       });
     });
 
     // --- Catalog Filter & Card Events ---
     if (activeTab === 'catalog') {
-      const examSel = rootEl.querySelector<HTMLSelectElement>('#ws-cat-exam-select');
-      examSel?.addEventListener('change', () => {
-        const val = examSel.value;
-        catalogFilter = {
-          ...catalogFilter,
-          examId: val === 'all' ? 'all' : (val as ExamId),
-        };
+      rootEl.querySelector('[data-cat-filters-toggle]')?.addEventListener('click', () => {
+        catalogFiltersOpen = !catalogFiltersOpen;
         render();
+        rootEl?.querySelector<HTMLButtonElement>('[data-cat-filters-toggle]')?.focus({ preventScroll: true });
+      });
+      rootEl.querySelector('[data-cat-show-more]')?.addEventListener('click', () => {
+        catalogVisibleLimit += 12;
+        render();
+      });
+      rootEl.querySelector('[data-cat-show-all]')?.addEventListener('click', () => {
+        catalogVisibleLimit = Number.POSITIVE_INFINITY;
+        render();
+      });
+      const search = rootEl.querySelector<HTMLInputElement>('[data-cat-search]');
+      if (search) search.value = catalogFilter.searchQuery ?? '';
+      const updateSearch = (value: string, start: number | null, end: number | null, direction?: 'forward' | 'backward' | 'none') => {
+        catalogFilter = { ...catalogFilter, searchQuery: value };
+        render();
+        const next = rootEl?.querySelector<HTMLInputElement>('[data-cat-search]');
+        next?.focus({ preventScroll: true });
+        if (start !== null && end !== null) next?.setSelectionRange(start, end, direction);
+      };
+      search?.addEventListener('input', (event) => {
+        if ((event as InputEvent).isComposing) return;
+        updateSearch(search.value, search.selectionStart, search.selectionEnd, search.selectionDirection ?? undefined);
+      });
+      search?.addEventListener('compositionend', () => {
+        updateSearch(search.value, search.selectionStart, search.selectionEnd, search.selectionDirection ?? undefined);
+      });
+      rootEl.querySelector('[data-cat-search-clear]')?.addEventListener('click', () => updateSearch('', 0, 0));
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-exam]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.catExam;
+          if (id !== 'all' && (!id || !isValidExamId(id))) return;
+          catalogFilter = {
+            ...catalogFilter,
+            examId: id,
+            branch: id === catalogFilter.examId ? catalogFilter.branch ?? 'all' : 'all',
+            tier: id === catalogFilter.examId ? catalogFilter.tier ?? 'all' : 'all',
+          };
+          catalogVisibleLimit = 12;
+          catalogCascadeNextRender = true;
+          render();
+          rootEl?.querySelector<HTMLButtonElement>(`[data-cat-exam="${id}"]`)?.focus();
+        });
+      });
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-branch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const branch = btn.dataset.catBranch as ExamBranchFilter | undefined;
+          if (!branch || (branch !== 'all' && branch !== 'thpt' && branch !== 'thcs')) return;
+          catalogFilter = { ...catalogFilter, branch, tier: 'all' };
+          catalogVisibleLimit = 12;
+          catalogCascadeNextRender = true;
+          render();
+          rootEl?.querySelector<HTMLButtonElement>(`[data-cat-branch="${branch}"]`)?.focus();
+        });
+      });
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-tier]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tier = btn.dataset.catTier as ExamTierFilter | undefined;
+          const validTiers: ExamTierFilter[] = [
+            'all',
+            'nec',
+            'dtqg',
+            'dhbb',
+            'tinh_tp',
+            'thcs_provincial',
+            'thcs_district',
+          ];
+          if (!tier || !validTiers.includes(tier)) return;
+          const nextBranch: ExamBranchFilter =
+            tier === 'thcs_provincial' || tier === 'thcs_district'
+              ? 'thcs'
+              : tier !== 'all'
+                ? 'thpt'
+                : catalogFilter.branch ?? 'all';
+          catalogFilter = { ...catalogFilter, branch: nextBranch, tier };
+          catalogVisibleLimit = 12;
+          catalogCascadeNextRender = true;
+          render();
+          rootEl?.querySelector<HTMLButtonElement>(`[data-cat-tier="${tier}"]`)?.focus();
+        });
+      });
+      rootEl.querySelector<HTMLButtonElement>('[data-cat-resume-sitting]')?.addEventListener('click', (event) => {
+        const snap = getCloud();
+        const id = (event.currentTarget as HTMLButtonElement).dataset.catResumeSitting;
+        const exam = getCatalogExams(snap.testBank).find((item) => item.id === id);
+        if (exam) launchFullLengthExam(exam, true);
+      });
+      rootEl.querySelector<HTMLButtonElement>('[data-cat-dismiss-sitting]')?.addEventListener('click', () => {
+        const uid = getCloud().user?.uid || 'guest';
+        dismissedContinueUsers.add(uid);
+        writePreference(`ieafl_hide_continue_banner_${uid}`, '1');
+        render();
+        rootEl?.querySelector<HTMLInputElement>('[data-cat-search]')?.focus();
       });
 
       rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-section]').forEach((btn) => {
@@ -4564,6 +5294,7 @@ export function createWorkspaceController(
               ? catalogFilter.sectionCodes.filter((c) => c !== code)
               : [...catalogFilter.sectionCodes, code],
           };
+          catalogCascadeNextRender = true;
           render();
         });
       });
@@ -4573,23 +5304,25 @@ export function createWorkspaceController(
           const st = btn.dataset.catStatus as CompletionStatusFilter;
           if (!st) return;
           catalogFilter = { ...catalogFilter, status: st };
+          catalogCascadeNextRender = true;
           render();
         });
       });
 
       const resetFilters = () => {
-        catalogFilter = { examId: 'all', sectionCodes: [], status: 'all' };
+        catalogFilter = { examId: 'all', branch: 'all', tier: 'all', sectionCodes: [], status: 'all', searchQuery: '' };
+        catalogVisibleLimit = 12;
+        catalogFiltersOpen = false;
+        catalogCascadeNextRender = true;
         render();
       };
-      rootEl.querySelector('#ws-cat-reset-btn')?.addEventListener('click', resetFilters);
       rootEl.querySelector('#ws-cat-empty-reset')?.addEventListener('click', resetFilters);
 
       rootEl.querySelectorAll<HTMLButtonElement>('[data-cat-open-exam]').forEach((card) => {
         card.addEventListener('click', () => {
           const id = card.dataset.catOpenExam || null;
           if (!id) return;
-          selectedModalExamId = id;
-          render();
+          openCatalogModal(id, card);
         });
       });
     }
@@ -4597,16 +5330,14 @@ export function createWorkspaceController(
     // --- Exam Detail Modal Events ---
     const modalBackdrop = rootEl.querySelector('#ws-exam-modal-backdrop');
     if (modalBackdrop) {
+      modalBackdrop.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeCatalogModal();
+      });
       modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) {
-          selectedModalExamId = null;
-          render();
-        }
+        if (e.target === modalBackdrop) closeCatalogModal();
       });
-      rootEl.querySelector('#ws-exam-modal-close')?.addEventListener('click', () => {
-        selectedModalExamId = null;
-        render();
-      });
+      rootEl.querySelector('#ws-exam-modal-close')?.addEventListener('click', closeCatalogModal);
 
       const snap = getCloud();
       const exams = getCatalogExams(snap.testBank);
@@ -4643,14 +5374,12 @@ export function createWorkspaceController(
     }
 
     // --- Runner Context Bar, Guided Stepper & Composite Summary Events ---
-    rootEl.querySelector('#ws-back-to-catalog')?.addEventListener('click', () => returnToCatalog(null));
     rootEl.querySelector('#ws-single-done-catalog')?.addEventListener('click', () => returnToCatalog(null));
     rootEl.querySelectorAll<HTMLButtonElement>('[data-runner-open-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.runnerOpenModal || null;
         if (!id) return;
-        selectedModalExamId = id;
-        render();
+        openCatalogModal(id, btn);
       });
     });
 
@@ -4679,7 +5408,6 @@ export function createWorkspaceController(
         render();
       };
       rootEl.querySelector('#ws-full-finish-summary')?.addEventListener('click', openSummary);
-      rootEl.querySelector('#ws-open-full-summary')?.addEventListener('click', openSummary);
 
       rootEl.querySelectorAll<HTMLButtonElement>('[data-summary-open-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -4694,6 +5422,7 @@ export function createWorkspaceController(
         showFullSummary = false;
         progressFocusExam = activeExam.examId;
         setStoredFocusExam(activeExam.examId);
+        examToolsOpen = false;
         activeTab = 'progress';
         window.history.replaceState(null, '', '#/workspace/progress');
         render();
@@ -4706,10 +5435,44 @@ export function createWorkspaceController(
     // --- Reading events ---
     if (activeTab === 'reading') {
       const currentTest = READING_TESTS[readingTestIdx] || READING_TESTS[0];
+      bindReadingComfort(rootEl);
+      bindReadingSplitControls(rootEl, currentTest);
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-mobile-pane]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const pane = button.dataset.mobilePane;
+          if ((pane !== 'passage' && pane !== 'questions') || pane === readingMobilePane) return;
+          setReadingMobilePane(pane);
+          render();
+          rootEl?.querySelector<HTMLButtonElement>(`[data-mobile-pane="${pane}"]`)?.focus({ preventScroll: true });
+          window.scrollTo({ top: mobilePaneScroll[pane], behavior: 'instant' });
+        });
+      });
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-dock-step], [data-review-next-wrong]:not([data-jump-q]):not([data-review-sat-num])').forEach((button) => {
+        button.addEventListener('click', () => {
+          const dock = rootEl?.querySelector('.ws-bottom-dock');
+          const tiles = Array.from(dock?.querySelectorAll<HTMLButtonElement>('[data-pal-id]') ?? []);
+          if (!tiles.length) return;
+          const current = tiles.findIndex((tile) => Number(tile.dataset.jumpQ) === readingActiveQ);
+          if (button.hasAttribute('data-review-next-wrong')) {
+            if (readingReviewFilter === 'flagged') {
+              readingReviewFilter = 'wrong';
+              render();
+              rootEl?.querySelector<HTMLButtonElement>('.ws-bottom-dock [data-review-next-wrong]')?.click();
+              return;
+            }
+            const missed = tiles.filter((tile) => tile.classList.contains('is-wrong'));
+            const next = missed.find((tile) => Number(tile.dataset.jumpQ) > readingActiveQ) ?? missed[0];
+            next?.click();
+          } else {
+            const next = current < 0 ? 0 : Math.max(0, Math.min(tiles.length - 1, current + Number(button.dataset.dockStep)));
+            tiles[next]?.click();
+          }
+        });
+      });
+      rootEl.querySelector('[data-dock-submit]')?.addEventListener('click', () => void submitReadingExam(false));
       const offerSlot = rootEl.querySelector('#ws-reading-offer-slot');
       if (offerSlot) bindSectionOfferBannerEvents(offerSlot, 'reading');
 
-      rootEl.querySelector('#ws-reading-start-btn')?.addEventListener('click', () => startSectionExam('reading'));
       rootEl.querySelector('#ws-reading-start-btn-gate')?.addEventListener('click', () => startSectionExam('reading'));
       rootEl.querySelector('#ws-reading-pause-btn')?.addEventListener('click', () => {
         if (readingPhase === 'active') pauseSectionExam('reading');
@@ -4717,10 +5480,26 @@ export function createWorkspaceController(
       });
       rootEl.querySelector('#ws-reading-resume-btn')?.addEventListener('click', () => resumeSectionExam('reading'));
 
+      rootEl.querySelector('[data-reading-back]')?.addEventListener('click', () => returnToCatalog());
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-review-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.reviewFilter;
+          if (filter !== 'all' && filter !== 'wrong' && filter !== 'flagged') return;
+          readingReviewFilter = filter;
+          render();
+          rootEl?.querySelector<HTMLButtonElement>(`[data-review-filter="${filter}"]`)?.focus();
+        });
+      });
+
       const resetReading = () => {
+        clearDraft('r', currentTest.id);
+        readingReviewFilter = 'all';
         stopSectionTimer('reading');
         readingSectionIdx = 0;
         satQuestionIdx = 0;
+        satModule2Unlocked = false;
+        readingMobilePane = 'passage';
+        mobilePaneScroll = { passage: 0, questions: 0 };
         satNavOpen = false;
         satRefSheetOpen = false;
         readingAnswers = {};
@@ -4741,7 +5520,7 @@ export function createWorkspaceController(
       rootEl.querySelectorAll<HTMLButtonElement>('[data-reading-sec]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const nextIdx = Number(btn.dataset.readingSec);
-          if (Number.isNaN(nextIdx)) return;
+          if (Number.isNaN(nextIdx) || (isSatPerQuestionExam(currentTest) && !canNavigateSatModule(nextIdx))) return;
           readingSectionIdx = nextIdx;
           if (nextIdx >= 0) {
             const firstInSec = getTestPaletteItems(currentTest, readingAnswers, readingFlags).find(
@@ -4755,10 +5534,26 @@ export function createWorkspaceController(
       });
 
       // Digital SAT per-question navigation, module tabs, navigator popover & reference sheet modal
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-sat-complete-mod1]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [first, second] = currentTest.sections ?? [];
+          if (readingPhase !== 'active' || satModule2Unlocked || first?.template !== 'sat-module' || second?.template !== 'sat-module') return;
+          const unanswered = first.items.filter((item) => !readingAnswers[item.id]?.trim()).length;
+          if (unanswered > 0 && !window.confirm(`You still have ${unanswered} unanswered question(s) in Module 1. Once you move to Module 2, Module 1 will be locked. Continue?`)) return;
+          satModule2Unlocked = true;
+          readingSectionIdx = 1;
+          satQuestionIdx = 0;
+          satNavOpen = false;
+          readingActiveQ = second.items[0]?.num ?? 1;
+          setNotice('Module 1 submitted & locked · Module 2 unlocked.', 'ok');
+          render();
+        });
+      });
+
       rootEl.querySelectorAll<HTMLButtonElement>('[data-sat-mod]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const modIdx = Number(btn.dataset.satMod);
-          if (Number.isNaN(modIdx)) return;
+          if (!Number.isInteger(modIdx) || modIdx < 0 || !canNavigateSatModule(modIdx)) return;
           readingSectionIdx = Math.max(0, modIdx);
           satQuestionIdx = 0;
           satNavOpen = false;
@@ -4822,13 +5617,28 @@ export function createWorkspaceController(
         }
       });
 
-      rootEl.querySelectorAll<HTMLInputElement>('[data-rq]').forEach((inp) => {
-        inp.addEventListener('change', () => {
-          const qid = inp.dataset.rq;
-          if (qid) readingAnswers[qid] = inp.value;
-          const card = inp.closest<HTMLElement>('[data-q-num]');
-          if (card) readingActiveQ = Number(card.dataset.qNum) || readingActiveQ;
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-tn-rq]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (readingPhase !== 'active') return;
+          const qid = btn.dataset.tnRq;
+          const val = btn.dataset.tnVal || '';
+          if (!qid) return;
+          const card = btn.closest<HTMLElement>('[data-q-num]');
+          if (card?.dataset.qNum) readingActiveQ = Number(card.dataset.qNum);
+          readingAnswers[qid] = readingAnswers[qid] === val ? '' : val;
+          saveReadingDraft();
           render();
+        });
+      });
+
+      rootEl.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-rq], [data-rq-select]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const qid = inp.dataset.rqSelect || inp.dataset.rq;
+          const card = inp.closest<HTMLElement>('[data-q-num]');
+          if (!qid) return;
+          const restoreFocus = inp instanceof HTMLSelectElement && document.activeElement === inp;
+          setReadingAnswer(qid, inp.value, Number(card?.dataset.qNum));
+          if (restoreFocus) rootEl?.querySelector<HTMLSelectElement>(`[data-rq-select="${CSS.escape(qid)}"]`)?.focus({ preventScroll: true });
         });
       });
 
@@ -4836,6 +5646,7 @@ export function createWorkspaceController(
         inp.addEventListener('input', () => {
           const qid = inp.dataset.rqText;
           if (qid) readingAnswers[qid] = inp.value;
+          saveReadingDraft();
         });
         inp.addEventListener('blur', () => render());
       });
@@ -4854,8 +5665,21 @@ export function createWorkspaceController(
         });
         inp.addEventListener('input', () => {
           const qid = inp.dataset.rqInline;
-          if (qid) readingAnswers[qid] = inp.value;
-          if (rootEl) syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
+          if (qid) {
+            readingAnswers[qid] = inp.value;
+            if (qid.endsWith(':inline')) {
+              const questionId = qid.slice(0, -':inline'.length);
+              readingAnswers[`${questionId}:inline`] = inp.value;
+            }
+          }
+          saveReadingDraft();
+          if (rootEl) {
+            syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
+            const palette = getTestPaletteItems(currentTest, readingAnswers, readingFlags);
+            const count = rootEl.querySelector('[data-reading-dock-count]');
+            if (count) count.textContent = `${palette.filter((item) => item.answered).length}/${palette.length} answered`;
+            if (qid) rootEl.querySelector(`[data-pal-id="${CSS.escape(qid)}"]`)?.classList.toggle('is-answered', Boolean(inp.value.trim()));
+          }
         });
       });
 
@@ -4885,6 +5709,51 @@ export function createWorkspaceController(
       });
 
       // Error correction line-click helper -> drops line number into next empty row and focuses mistake field
+      rootEl.querySelectorAll<HTMLElement>('[data-err-select-line]:not([data-err-locked])').forEach((line) => {
+        const recordSelection = () => {
+          if (readingPhase !== 'active' || !rootEl) return;
+          const selection = window.getSelection();
+          if (!selection || selection.isCollapsed || !selection.rangeCount) return;
+          const range = selection.getRangeAt(0);
+          if (!line.contains(range.startContainer) || !line.contains(range.endContainer)) return;
+          const mistake = selection.toString().trim();
+          if (!mistake) return;
+          const inputs = Array.from(rootEl.querySelectorAll<HTMLInputElement>('[data-err-field="mistake"]'));
+          const target = inputs.find((input) => !input.value.trim());
+          const rowId = target?.dataset.errRow;
+          if (!target || !rowId) return;
+          readingAnswers[`${rowId}:line`] = line.dataset.errSelectLine || '';
+          readingAnswers[`${rowId}:mistake`] = mistake;
+          readingActiveQ = Number(target.dataset.qNum) || readingActiveQ;
+          saveReadingDraft();
+          selection.removeAllRanges();
+          render();
+          rootEl?.querySelector<HTMLInputElement>(`[data-err-row="${CSS.escape(rowId)}"][data-err-field="correction"]`)?.focus({ preventScroll: true });
+        };
+        line.addEventListener('mouseup', recordSelection);
+        line.addEventListener('touchend', () => window.setTimeout(recordSelection, 0));
+        line.addEventListener('click', (event) => {
+          const target = event.target as HTMLElement;
+          const marker = target.closest<HTMLButtonElement>('[data-err-marker]');
+          if (marker) {
+            const remove = marker.parentElement?.querySelector<HTMLButtonElement>('[data-err-remove]');
+            if (!remove) return;
+            remove.hidden = !remove.hidden;
+            marker.setAttribute('aria-expanded', String(!remove.hidden));
+            if (!remove.hidden) remove.focus({ preventScroll: true });
+            return;
+          }
+          const remove = target.closest<HTMLButtonElement>('[data-err-remove]');
+          const rowId = remove?.dataset.errRemove;
+          if (!rowId || readingPhase !== 'active') return;
+          readingAnswers[`${rowId}:line`] = '';
+          readingAnswers[`${rowId}:mistake`] = '';
+          readingAnswers[`${rowId}:correction`] = '';
+          saveReadingDraft();
+          render();
+        });
+      });
+
       rootEl.querySelectorAll<HTMLButtonElement>('[data-err-line-pick]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const lineNum = btn.dataset.errLinePick;
@@ -4899,6 +5768,7 @@ export function createWorkspaceController(
           if (!rowId) return;
           targetInput.value = lineNum;
           readingAnswers[`${rowId}:line`] = lineNum;
+          saveReadingDraft();
           readingActiveQ = Number(targetInput.dataset.qNum) || readingActiveQ;
           syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
           const mistakeInp = rootEl.querySelector<HTMLInputElement>(
@@ -4919,10 +5789,50 @@ export function createWorkspaceController(
           const field = inp.dataset.errField;
           if (rowId && field) {
             readingAnswers[`${rowId}:${field}`] = inp.value;
-            if (rootEl) syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
+            saveReadingDraft();
+            if (rootEl) {
+              syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
+              rootEl.querySelectorAll<HTMLElement>('[data-err-select-line]').forEach((line) => {
+                const text = line.dataset.errOriginal || '';
+                const ranges = Array.from(rootEl!.querySelectorAll<HTMLInputElement>('[data-err-field="mistake"]'))
+                  .map((input, index) => {
+                    const id = input.dataset.errRow || '';
+                    const mistake = (readingAnswers[`${id}:mistake`] || '').trim();
+                    const start = readingAnswers[`${id}:line`] === line.dataset.errSelectLine && mistake ? text.indexOf(mistake) : -1;
+                    return { start, end: start + mistake.length, rowId: id, number: index + 1 };
+                  })
+                  .filter((range) => range.start >= 0)
+                  .sort((a, b) => a.start - b.start);
+                const fragment = document.createDocumentFragment();
+                let cursor = 0;
+                ranges.forEach((range) => {
+                  if (range.start < cursor) return;
+                  fragment.append(text.slice(cursor, range.start));
+                  const template = document.createElement('template');
+                  template.innerHTML = renderErrorSelection(text.slice(range.start, range.end), range.rowId, range.number, false);
+                  fragment.append(template.content);
+                  cursor = range.end;
+                });
+                fragment.append(text.slice(cursor));
+                line.replaceChildren(fragment);
+              });
+            }
           }
         });
       });
+
+      // Helper: preserve scroll positions across full render() calls in Gapped Text handlers
+      const renderPreservingScroll = (): void => {
+        const winY = window.scrollY;
+        const selectors = ['.ws-gapped-article', '.ws-gap-bank', '.ws-passage-pane', '.ws-questions-pane'];
+        const saved = selectors.map((sel) => [sel, rootEl?.querySelector<HTMLElement>(sel)?.scrollTop ?? 0] as const);
+        render();
+        saved.forEach(([sel, top]) => {
+          const el = rootEl?.querySelector<HTMLElement>(sel);
+          if (el) el.scrollTop = top;
+        });
+        window.scrollTo({ top: winY, left: window.scrollX, behavior: 'instant' as ScrollBehavior });
+      };
 
       // Gapped Text: select active target gap slot
       rootEl.querySelectorAll<HTMLElement>('[data-gap-select-slot]').forEach((card) => {
@@ -4931,7 +5841,7 @@ export function createWorkspaceController(
           const qn = Number(card.dataset.gapSelectSlot);
           if (qn && qn !== readingActiveQ) {
             readingActiveQ = qn;
-            render();
+            renderPreservingScroll();
           }
         });
       });
@@ -4962,7 +5872,8 @@ export function createWorkspaceController(
           } else {
             readingAnswers[slotId] = letter;
           }
-          render();
+          saveReadingDraft();
+          renderPreservingScroll();
         });
       });
 
@@ -4970,7 +5881,8 @@ export function createWorkspaceController(
         btn.addEventListener('click', () => {
           const slotId = btn.dataset.gapClear;
           if (slotId) readingAnswers[slotId] = '';
-          render();
+          saveReadingDraft();
+          renderPreservingScroll();
         });
       });
 
@@ -4981,6 +5893,7 @@ export function createWorkspaceController(
           const [stmtId, letter] = raw.split(':');
           if (!stmtId || !letter) return;
           readingAnswers[stmtId] = readingAnswers[stmtId] === letter ? '' : letter;
+          saveReadingDraft();
           const qn = Number(btn.dataset.qNum);
           if (qn) readingActiveQ = qn;
           render();
@@ -4991,6 +5904,7 @@ export function createWorkspaceController(
         btn.addEventListener('click', () => {
           const qid = btn.dataset.flagQ;
           if (qid) readingFlags[qid] = !readingFlags[qid];
+          saveReadingDraft();
           render();
         });
       });
@@ -4999,6 +5913,7 @@ export function createWorkspaceController(
         btn.addEventListener('click', () => {
           const key = btn.dataset.cross;
           if (key) readingCrossed[key] = !readingCrossed[key];
+          saveReadingDraft();
           render();
         });
       });
@@ -5006,19 +5921,30 @@ export function createWorkspaceController(
       rootEl.querySelectorAll<HTMLButtonElement>('[data-jump-q]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const qn = Number(btn.dataset.jumpQ) || 1;
-          readingActiveQ = qn;
+          const palId = btn.dataset.palId;
           const secAttr = btn.dataset.jumpSec;
           if (secAttr !== undefined && readingSectionIdx >= 0) {
             const targetSec = Number(secAttr);
+            if (isSatPerQuestionExam(currentTest) && !canNavigateSatModule(targetSec)) return;
             if (!Number.isNaN(targetSec) && targetSec !== readingSectionIdx) {
               readingSectionIdx = targetSec;
             }
           }
+          if (window.innerWidth < 1024) setReadingMobilePane('questions');
+          readingActiveQ = qn;
           render();
-          const targetEl = document.getElementById(`ws-q-${qn}`);
+          const findTarget = () =>
+            (palId ? rootEl?.querySelector<HTMLElement>(`[data-qid="${palId.replace(/"/g, '\\"')}"]`) : null) ||
+            document.getElementById(`ws-q-${qn}`);
+          let targetEl = findTarget();
+          if (!targetEl && readingPhase === 'submitted' && readingReviewFilter !== 'all') {
+            readingReviewFilter = 'all';
+            render();
+            targetEl = findTarget();
+          }
           targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           const inlineInp = targetEl?.querySelector<HTMLInputElement>('input:not([type="radio"]):not(:disabled)');
-          if (inlineInp) inlineInp.focus();
+          if (inlineInp?.type !== 'hidden') inlineInp?.focus({ preventScroll: true });
         });
       });
 
@@ -5042,21 +5968,16 @@ export function createWorkspaceController(
         stopListeningPlayback();
         listeningTestIdx = Number(selEl.value) || 0;
         listeningSectionIdx = 0;
-        listeningAnswers = {};
+        restoreListeningDraft(LISTENING_TESTS[listeningTestIdx].id);
         listeningPhase = 'idle';
         listeningPauseReason = '';
         listeningPauseOfferVisible = false;
-        listeningInactivitySec = 0;
-        listeningWasPlayingOnPause = false;
-        listeningResumeCueIdx = 0;
-        listeningCueIdx = -1;
-        listeningPlayCount = 0;
+        resetListeningPlaybackState();
         listeningSavedCloud = false;
         listeningTimeLeft = LISTENING_TESTS[listeningTestIdx].durationSec;
         render();
       });
 
-      rootEl.querySelector('#ws-listening-start-btn')?.addEventListener('click', () => startSectionExam('listening'));
       rootEl.querySelector('#ws-listening-start-btn-gate')?.addEventListener('click', () => startSectionExam('listening'));
       rootEl.querySelector('#ws-listening-pause-btn')?.addEventListener('click', () => {
         if (listeningPhase === 'active') pauseSectionExam('listening');
@@ -5077,6 +5998,10 @@ export function createWorkspaceController(
       rootEl.querySelectorAll<HTMLButtonElement>('[data-listen-jump-q]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const qn = Number(btn.dataset.listenJumpQ) || 1;
+          listeningActiveQ = qn;
+          rootEl?.querySelectorAll<HTMLElement>('[data-listen-jump-q]').forEach((tile) => {
+            tile.classList.toggle('is-current', Number(tile.dataset.listenJumpQ) === qn);
+          });
           const secAttr = btn.dataset.listenJumpSec;
           if (secAttr !== undefined && listeningSectionIdx >= 0) {
             const targetSec = Number(secAttr);
@@ -5088,45 +6013,170 @@ export function createWorkspaceController(
           const targetEl = document.getElementById(`ws-lq-${qn}`);
           targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           const inp = targetEl?.querySelector<HTMLInputElement>('input:not([type="radio"]):not(:disabled)');
-          if (inp) inp.focus();
+          inp?.focus({ preventScroll: true });
         });
       });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-listen-flag], [data-listen-cross]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const flag = button.dataset.listenFlag;
+          const cross = button.dataset.listenCross;
+          if (flag) {
+            const value = listeningFlags[flag] = !listeningFlags[flag];
+            if (!button.classList.contains('tn-q-badge')) {
+              button.textContent = value ? 'Flagged' : 'Flag';
+            } else {
+              button.classList.toggle('is-flagged', value);
+            }
+            button.setAttribute('aria-pressed', String(value));
+            rootEl?.querySelector(`[data-listen-pal-id="${CSS.escape(flag)}"]`)?.classList.toggle('is-flagged', value);
+          }
+          if (cross && listeningPhase === 'active') {
+            const value = listeningCrossed[cross] = !listeningCrossed[cross];
+            button.setAttribute('aria-pressed', String(value));
+            button.closest('.ws-opt-row, .tn-opt-row')?.classList.toggle('is-crossed', value);
+          }
+          saveListeningDraft(currentListenTest.id);
+        });
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-tn-mcq]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (listeningPhase !== 'active') return;
+          const qid = btn.dataset.tnMcq;
+          const val = btn.dataset.tnVal || '';
+          if (!qid) return;
+          listeningAnswers[qid] = listeningAnswers[qid] === val ? '' : val;
+          saveListeningDraft(currentListenTest.id);
+          render();
+        });
+      });
+
+      bindListeningMatchControls(rootEl, () => listeningPhase === 'active', (qid, value, questionNum, restoreFocus) => {
+        listeningAnswers[qid] = value;
+        listeningActiveQ = questionNum || listeningActiveQ;
+        saveListeningDraft(currentListenTest.id);
+        render();
+        if (restoreFocus) rootEl?.querySelector<HTMLSelectElement>(`[data-listen-match="${CSS.escape(qid)}"]`)?.focus({ preventScroll: true });
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-tn-two]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (listeningPhase !== 'active') return;
+          const ids = (btn.dataset.tnTwo || '').split(',').filter(Boolean);
+          const val = btn.dataset.tnVal || '';
+          if (ids.length !== 2 || !val) return;
+          const [id1, id2] = ids;
+          let pair = [listeningAnswers[id1] || '', listeningAnswers[id2] || ''].filter(Boolean);
+          if (pair.includes(val)) pair = pair.filter((x) => x !== val);
+          else if (pair.length < 2) pair.push(val);
+          else pair = [pair[1], val];
+          listeningAnswers[id1] = pair[0] || '';
+          listeningAnswers[id2] = pair[1] || '';
+          saveListeningDraft(currentListenTest.id);
+          render();
+        });
+      });
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-listen-locate]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const row = rootEl?.querySelector(`[data-listen-cue="${Number(button.dataset.listenLocate)}"]`);
+          row?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-dock-step], [data-listen-next-wrong]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const tiles = Array.from(rootEl?.querySelectorAll<HTMLButtonElement>('[data-listen-jump-q]') ?? []);
+          const current = tiles.findIndex((tile) => Number(tile.dataset.listenJumpQ) === listeningActiveQ);
+          if (button.hasAttribute('data-listen-next-wrong')) {
+            [...tiles.slice(current + 1), ...tiles.slice(0, current + 1)].find((tile) => tile.classList.contains('is-wrong'))?.click();
+          } else {
+            const next = current < 0 ? 0 : Math.max(0, Math.min(tiles.length - 1, current + Number(button.dataset.dockStep)));
+            tiles[next]?.click();
+          }
+        });
+      });
+      rootEl.querySelector('[data-dock-submit]')?.addEventListener('click', () => void submitListeningExam(false));
 
       rootEl.querySelectorAll<HTMLInputElement>('[data-lq]').forEach((inp) => {
         inp.addEventListener('change', () => {
           const qid = inp.dataset.lq;
-          if (qid) listeningAnswers[qid] = inp.value;
-          if (rootEl) syncListeningCountsDom(rootEl, currentListenTest, listeningAnswers);
+          if (qid && listeningPhase !== 'submitted') {
+            listeningAnswers[qid] = inp.value;
+            saveListeningDraft(currentListenTest.id);
+          }
+          const hadDupWarn = Boolean(rootEl?.querySelector('.ws-dup-warn'));
+          const nextGrade = gradeListening(currentListenTest);
+          if (hadDupWarn || nextGrade.duplicates.size > 0) {
+            render();
+          } else if (rootEl) {
+            syncListeningCountsDom(rootEl, currentListenTest, listeningAnswers);
+          }
         });
       });
 
       rootEl.querySelectorAll<HTMLInputElement>('[data-lq-text]').forEach((inp) => {
         inp.addEventListener('input', () => {
           const qid = inp.dataset.lqText;
-          if (qid) listeningAnswers[qid] = inp.value;
+          if (qid && listeningPhase !== 'submitted') {
+            listeningAnswers[qid] = inp.value;
+            saveListeningDraft(currentListenTest.id);
+          }
           if (rootEl) syncListeningCountsDom(rootEl, currentListenTest, listeningAnswers);
         });
       });
 
       const resetListening = () => {
+        clearDraft('l', currentListenTest.id);
         stopSectionTimer('listening');
         stopListeningPlayback();
         listeningSectionIdx = 0;
-        listeningAnswers = {};
+        restoreListeningDraft(LISTENING_TESTS[listeningTestIdx].id);
         listeningPhase = 'idle';
         listeningPauseReason = '';
         listeningPauseOfferVisible = false;
-        listeningInactivitySec = 0;
-        listeningWasPlayingOnPause = false;
-        listeningResumeCueIdx = 0;
-        listeningCueIdx = -1;
-        listeningPlayCount = 0;
+        resetListeningPlaybackState();
         listeningSavedCloud = false;
         listeningTimeLeft = LISTENING_TESTS[listeningTestIdx].durationSec;
         render();
       };
       rootEl.querySelector('#ws-listen-reset-btn')?.addEventListener('click', resetListening);
       rootEl.querySelector('#ws-listen-retry-btn')?.addEventListener('click', resetListening);
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-listen-rate]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          listeningRate = Number(btn.dataset.listenRate);
+          if (listeningAudioEl) listeningAudioEl.playbackRate = listeningRate;
+          rootEl?.querySelectorAll<HTMLButtonElement>('[data-listen-rate]').forEach((speedBtn) => {
+            const active = speedBtn === btn;
+            speedBtn.classList.toggle('is-active', active);
+            speedBtn.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
+      rootEl.querySelector('[data-listen-mode-toggle]')?.addEventListener('click', () => {
+        listeningMode = listeningMode === 'exam' ? 'practice' : 'exam';
+        render();
+        rootEl?.querySelector<HTMLButtonElement>('[data-listen-mode-toggle]')?.focus();
+      });
+      const seekBar = rootEl.querySelector<HTMLElement>('.ws-audio-bar.is-seekable');
+      seekBar?.addEventListener('click', (event) => {
+        const bounds = seekBar.getBoundingClientRect();
+        if (bounds.width > 0) seekListening((event.clientX - bounds.left) / bounds.width, false);
+      });
+      seekBar?.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        seekListening(event.key === 'ArrowLeft' ? -5 : 5, true);
+      });
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-listen-skip]').forEach((button) => {
+        button.addEventListener('click', () => seekListening(Number(button.dataset.listenSkip), true));
+      });
+      rootEl.querySelector('#ws-listen-toggle')?.addEventListener('click', toggleListeningPlayback);
+      rootEl.querySelector('#ws-listen-play-btn')?.addEventListener('click', () => {
+        const resumeSec = listeningMode === 'practice' || listeningPhase === 'submitted' ? listeningAudioResumeSec : 0;
+        listeningAudioCurrentSec = resumeSec;
+        listeningAudioResumeSec = 0;
+        startListeningPlayback(false, resumeSec);
+      });
 
       rootEl.querySelector('#ws-listen-submit-btn')?.addEventListener('click', () => {
         void submitListeningExam(false);
@@ -5155,6 +6205,7 @@ export function createWorkspaceController(
         writingSectionIdx = 0;
         const nextP = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
         writingTimeLeft = nextP.durationSec;
+        restoreWritingDrafts(nextP, allPrompts);
         writingPhase = 'idle';
         writingPauseReason = '';
         writingPauseOfferVisible = false;
@@ -5165,7 +6216,6 @@ export function createWorkspaceController(
         render();
       });
 
-      rootEl.querySelector('#ws-writing-start-btn')?.addEventListener('click', () => startSectionExam('writing'));
       rootEl.querySelector('#ws-writing-start-btn-gate')?.addEventListener('click', () => startSectionExam('writing'));
       rootEl.querySelector('#ws-writing-pause-btn')?.addEventListener('click', () => {
         if (writingPhase === 'active') pauseSectionExam('writing');
@@ -5187,7 +6237,15 @@ export function createWorkspaceController(
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.writingGroupId;
           if (!targetId) return;
-          writingPromptId = targetId;
+          if (targetId !== writingPromptId) {
+            const target = allPrompts.find((prompt) => prompt.id === targetId);
+            if (!target) return;
+            writingPromptId = target.id;
+            if (writingPhase === 'idle' || writingPhase === 'submitted') {
+              writingTimeLeft = target.durationSec;
+            }
+            if (writingPhase === 'paused') writingPauseReason = '';
+          }
           writingSectionIdx = 0;
           writingResult = writingResultsById[targetId] || null;
           transformEval = transformEvalsById[targetId] || null;
@@ -5206,7 +6264,8 @@ export function createWorkspaceController(
 
       const resetWriting = () => {
         stopSectionTimer('writing');
-        const { units } = buildWritingUnitDescriptors(current, allPrompts);
+        const { units, packPrompts } = buildWritingUnitDescriptors(current, allPrompts);
+        packPrompts.forEach((prompt) => clearDraft('w', prompt.id));
         units.forEach((u) => {
           writingDrafts[u.storageKey] = '';
           transformAnswers[u.storageKey] = {};
@@ -5236,6 +6295,7 @@ export function createWorkspaceController(
           if (!itemId) return;
           if (!transformAnswers[groupKey]) transformAnswers[groupKey] = {};
           transformAnswers[groupKey][itemId] = inp.value;
+          saveWritingDraft(groupKey);
 
           const { units } = buildWritingUnitDescriptors(current, allPrompts);
           const matchingUnit = units.find((u) => u.storageKey === groupKey);
@@ -5270,6 +6330,8 @@ export function createWorkspaceController(
         if (!current.isCustomLocal) return;
         stopSectionTimer('writing');
         customTransformSets = deleteCustomTransformSet(current.id);
+        clearDraft('w', current.id);
+        restoreWritingDrafts(WRITING_PROMPTS[0], allPrompts);
         delete transformAnswers[current.id];
         delete transformEvalsById[current.id];
         writingPromptId = WRITING_PROMPTS[0].id;
@@ -5294,11 +6356,19 @@ export function createWorkspaceController(
           const storageKey = editor.dataset.writingEditorKey || current.id;
           const minW = Number(editor.dataset.minWords) || current.minWords;
           writingDrafts[storageKey] = editor.value;
+          saveWritingDraft(storageKey);
           const w = editor.value.trim() ? editor.value.trim().split(/\s+/).filter(Boolean).length : 0;
           const p = editor.value.trim() ? editor.value.trim().split(/\n\s*\n/).filter((x) => x.trim()).length : 0;
+          const meter = editor.parentElement?.querySelector('.ws-word-meter');
+          const fill = meter?.querySelector<HTMLElement>('.ws-word-meter-fill');
+          meter?.setAttribute('aria-valuenow', String(Math.min(w, minW)));
+          if (fill) {
+            fill.classList.toggle('is-met', w >= minW);
+            fill.style.width = `${Math.min(100, 100 * w / minW)}%`;
+          }
           const statsEl = rootEl?.querySelector<HTMLElement>(`[data-writing-stats-key="${storageKey}"]`);
           if (statsEl) {
-            statsEl.innerHTML = `<strong style="color:${w >= minW ? '#1A7A54' : '#0A0A0A'}">${w} / ${minW}+ words</strong> · ${p} paragraph${p === 1 ? '' : 's'}`;
+            statsEl.innerHTML = `<strong style="color:${w >= minW ? 'var(--mint)' : 'var(--ink)'}">${w} / ${minW}+ words</strong> · ${p} paragraph${p === 1 ? '' : 's'}`;
           }
           const tabCount = rootEl?.querySelector<HTMLElement>(`[data-writing-tab-count="${storageKey}"]`);
           if (tabCount) {
@@ -5314,6 +6384,9 @@ export function createWorkspaceController(
         });
       });
 
+      rootEl.querySelectorAll('[data-retry-ai-writing]').forEach((button) => {
+        button.addEventListener('click', () => void submitWritingExam(false, true));
+      });
       rootEl.querySelector('#ws-writing-submit-btn')?.addEventListener('click', () => {
         void submitWritingExam(false);
       });
@@ -5327,12 +6400,6 @@ export function createWorkspaceController(
 
     // --- Speaking events (Game-Level Stage Controls + Time-Freeze Pause) ---
     if (activeTab === 'speaking') {
-      rootEl.querySelector<HTMLSelectElement>('#ws-speaking-select')?.addEventListener('change', (e) => {
-        speakingTestIdx = Number((e.target as HTMLSelectElement).value) || 0;
-        resetSpeakingExamState(false);
-        render();
-      });
-
       rootEl.querySelector('#ws-speak-start-exam-btn')?.addEventListener('click', () => {
         void startFullSpeakingExam(0);
       });
@@ -5367,12 +6434,12 @@ export function createWorkspaceController(
       rootEl.querySelector('#ws-pause-offer-dismiss-btn')?.addEventListener('click', () => {
         speakingPauseOfferVisible = false;
         speakingCheckInCount = 0;
-        examiner3d.setConfusion(0, { source: 'absence' });
+        examiner3d?.setConfusion(0, { source: 'absence' });
         if (speakingCheckInBusy) {
           speakingCheckInBusy = false;
           speakingEngine.stopExaminerPlayback();
-          examiner3d.setAudioLevels(0, 0);
-          examiner3d.setMood('listening');
+          examiner3d?.setAudioLevels(0, 0);
+          examiner3d?.setMood('listening');
         }
         activeStageRecorder?.resetNoSpeechTimer();
         activeStageRecorder?.setPaused(false);
@@ -5384,7 +6451,7 @@ export function createWorkspaceController(
 
       rootEl.querySelector('#ws-speak-skip-prep-btn')?.addEventListener('click', () => {
         if (speakingPaused) return;
-        const token = speakingSessionToken;
+        const token = speakingRunToken;
         void launchPart2SpeechAfterPrep(speakingTurnIdx, token);
       });
 
@@ -5395,7 +6462,7 @@ export function createWorkspaceController(
         if (speakingMicMuted) {
           liveReactionMonitor.setActive(false);
           liveReactionMonitor.resetWindow();
-          examiner3d.clearConfusion();
+          examiner3d?.clearConfusion();
         } else if (getExaminerSettings().liveReactionCues) {
           liveReactionMonitor.setActive(true);
         }
@@ -5409,14 +6476,14 @@ export function createWorkspaceController(
 
       rootEl.querySelector('#ws-speak-finish-stage-btn')?.addEventListener('click', () => {
         if (speakingPaused) return;
-        const token = speakingSessionToken;
+        const token = speakingRunToken;
         void completeActiveStageAndTransition(token);
       });
 
       rootEl.querySelector('#ws-speak-continue-now-btn')?.addEventListener('click', () => {
         if (speakingPhase !== 'stage_clear' || speakingPaused) return;
         stopSpeakingClock(true);
-        const token = speakingSessionToken;
+        const token = speakingRunToken;
         const nextIdx = speakingTurnIdx + 1;
         if (nextIdx < getActiveSpeakingTest().turns.length) {
           speakingTurnIdx = nextIdx;
@@ -5439,11 +6506,22 @@ export function createWorkspaceController(
     // --- Progress events ---
     if (activeTab === 'progress') {
       const snap = getCloud();
+      rootEl.querySelector<HTMLSelectElement>('#ws-progress-hsg')?.addEventListener('change', (event) => {
+        const value = (event.currentTarget as HTMLSelectElement).value;
+        progressFocusExam = 'hsg';
+        progressVariant = value;
+        progressShowAllExams = false;
+        setStoredFocusExam('hsg');
+        render();
+        rootEl?.querySelector<HTMLButtonElement>('#ws-progress-hsg + .ieafl-dd button')?.focus({ preventScroll: true });
+      });
       rootEl.querySelectorAll<HTMLButtonElement>('[data-progress-exam]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const eid = btn.dataset.progressExam;
           if (isValidExamId(eid)) {
             progressFocusExam = eid;
+            progressVariant = 'all';
+            progressShowAllExams = false;
             setStoredFocusExam(eid);
             render();
           }
@@ -5455,20 +6533,17 @@ export function createWorkspaceController(
         render();
       });
 
-      rootEl.querySelector<HTMLFormElement>('#ws-goals-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      const currentFc = progressTrack(
+        progressFocusExam,
+        progressVariant,
+        snap,
+        snap.profile?.completedRoadmapSteps.length ?? 0
+      ).fc;
+      const persistExamGoal = async (nextTarget: number, nextDate: string, noticeMsg: string) => {
         if (!snap.user) return;
-        const cfg = EXAM_CONFIGS[progressFocusExam];
-        const nameEl = rootEl?.querySelector<HTMLInputElement>('#ws-goal-name');
-        const targetEl = rootEl?.querySelector<HTMLSelectElement>('#ws-goal-target');
-        const dateEl = rootEl?.querySelector<HTMLInputElement>('#ws-goal-date');
-        const displayName = nameEl?.value.trim() || snap.user.displayName || 'Learner';
-        const targetVal = Number(targetEl?.value || cfg.defaultTarget);
-        const examDate = dateEl?.value || '2026-12-20';
-        savingGoals = true;
-        render();
+        const displayName = snap.profile?.displayName || snap.user.displayName || 'Learner';
         try {
-          const savedGoal = saveExamGoalLocal(progressFocusExam, targetVal, examDate);
+          const savedGoal = saveExamGoalLocal(progressFocusExam, nextTarget, nextDate);
           const ieltsBandForCloud =
             progressFocusExam === 'ielts'
               ? savedGoal.target
@@ -5490,17 +6565,110 @@ export function createWorkspaceController(
               examDate: cloudExamDate,
             });
           }
-          setNotice(
-            `Saved ${cfg.short} target ${cfg.formatScore(savedGoal.target)} (exam date ${savedGoal.examDate}).`,
-            'ok'
-          );
+          setNotice(noticeMsg, 'ok');
         } catch (err) {
-          setNotice(err instanceof Error ? err.message : 'Failed to update goals.', 'err');
+          setNotice(err instanceof Error ? err.message : 'Failed to update goal.', 'err');
         } finally {
-          savingGoals = false;
           render();
         }
+      };
+
+      bindExamCalendar(rootEl, {
+        initialDate: currentFc.examDate,
+        onApply: (examDate) => {
+          const cfg = EXAM_CONFIGS[progressFocusExam];
+          return persistExamGoal(currentFc.target, examDate, `Saved ${cfg.short} exam date ${examDate}.`);
+        },
       });
+
+      const carousel = rootEl.querySelector<HTMLElement>('[data-goal-carousel]');
+      if (carousel) {
+        const opts = currentFc.config.targetOptions;
+        const prevBtn = carousel.querySelector<HTMLButtonElement>('[data-goal-step="-1"]');
+        const nextBtn = carousel.querySelector<HTMLButtonElement>('[data-goal-step="1"]');
+        const currEl = carousel.querySelector<HTMLElement>('[data-goal-current]');
+        let idx = opts.findIndex((opt) => Math.abs(opt - currentFc.target) < 0.01);
+        if (idx === -1) {
+          idx = opts.reduce((best, opt, i) =>
+            Math.abs(opt - currentFc.target) < Math.abs(opts[best] - currentFc.target) ? i : best, 0);
+        }
+        let saveTimer: number | null = null;
+        let wheelCooldown = 0;
+        let pointerStartY: number | null = null;
+
+        const paintCarousel = (nextIdx: number) => {
+          idx = Math.max(0, Math.min(opts.length - 1, nextIdx));
+          const prev = idx > 0 ? opts[idx - 1] : null;
+          const curr = opts[idx];
+          const next = idx < opts.length - 1 ? opts[idx + 1] : null;
+          if (prevBtn) {
+            prevBtn.textContent = prev !== null ? formatGoalCarouselValue(prev) : '';
+            prevBtn.disabled = prev === null;
+          }
+          if (currEl) currEl.textContent = formatGoalCarouselValue(curr);
+          if (nextBtn) {
+            nextBtn.textContent = next !== null ? formatGoalCarouselValue(next) : '';
+            nextBtn.disabled = next === null;
+          }
+          carousel.setAttribute('aria-valuenow', String(curr));
+          carousel.setAttribute('aria-valuetext', currentFc.config.formatScore(curr));
+          saveExamGoalLocal(progressFocusExam, curr, currentFc.examDate);
+          if (saveTimer !== null) window.clearTimeout(saveTimer);
+          saveTimer = window.setTimeout(() => {
+            saveTimer = null;
+            const cfg = EXAM_CONFIGS[progressFocusExam];
+            void persistExamGoal(curr, currentFc.examDate, `Saved ${cfg.short} goal ${cfg.formatScore(curr)}.`);
+          }, 320);
+        };
+
+        prevBtn?.addEventListener('click', () => {
+          if (idx > 0) paintCarousel(idx - 1);
+        });
+        nextBtn?.addEventListener('click', () => {
+          if (idx < opts.length - 1) paintCarousel(idx + 1);
+        });
+        carousel.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const now = Date.now();
+          if (now - wheelCooldown < 90 || Math.abs(e.deltaY) < 4) return;
+          wheelCooldown = now;
+          const delta = e.deltaY > 0 ? 1 : -1;
+          const targetIdx = idx + delta;
+          if (targetIdx >= 0 && targetIdx < opts.length) paintCarousel(targetIdx);
+        }, { passive: false });
+        carousel.addEventListener('pointerdown', (e) => {
+          pointerStartY = e.clientY;
+        });
+        carousel.addEventListener('pointermove', (e) => {
+          if (pointerStartY === null) return;
+          const dy = e.clientY - pointerStartY;
+          if (Math.abs(dy) >= 22) {
+            pointerStartY = e.clientY;
+            const delta = dy < 0 ? 1 : -1;
+            const targetIdx = idx + delta;
+            if (targetIdx >= 0 && targetIdx < opts.length) paintCarousel(targetIdx);
+          }
+        });
+        const clearPointer = () => { pointerStartY = null; };
+        carousel.addEventListener('pointerup', clearPointer);
+        carousel.addEventListener('pointercancel', clearPointer);
+        carousel.addEventListener('pointerleave', clearPointer);
+        carousel.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            if (idx > 0) paintCarousel(idx - 1);
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            if (idx < opts.length - 1) paintCarousel(idx + 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            paintCarousel(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            paintCarousel(opts.length - 1);
+          }
+        });
+      }
 
       rootEl.querySelectorAll<HTMLButtonElement>('[data-del-attempt]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -5518,71 +6686,86 @@ export function createWorkspaceController(
       });
     }
 
-    // --- Admin events ---
-    if (activeTab === 'admin') {
-      const snap = getCloud();
-      rootEl.querySelector('#adm-insert-tf-btn')?.addEventListener('click', () => {
-        const skillEl = rootEl?.querySelector<HTMLSelectElement>('#adm-skill');
-        const srcEl = rootEl?.querySelector<HTMLInputElement>('#adm-source');
-        const titleEl = rootEl?.querySelector<HTMLInputElement>('#adm-title');
-        const promptEl = rootEl?.querySelector<HTMLTextAreaElement>('#adm-prompt');
-        if (skillEl) skillEl.value = 'writing';
-        if (srcEl && !srcEl.value.trim()) srcEl.value = 'Olympic 30/4 · Key-Word Sentence Transformation';
-        if (titleEl && !titleEl.value.trim()) titleEl.value = 'Part IV Sentence Transformation Set';
-        if (promptEl) promptEl.value = SAMPLE_WORKSHEET_TEMPLATE;
-      });
-      rootEl.querySelector<HTMLFormElement>('#ws-admin-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!snap.user || !snap.isAdmin) return;
-        const skill = (rootEl?.querySelector<HTMLSelectElement>('#adm-skill')?.value || 'writing') as SkillId;
-        const source = rootEl?.querySelector<HTMLInputElement>('#adm-source')?.value || 'Cambridge IELTS 20';
-        const title = rootEl?.querySelector<HTMLInputElement>('#adm-title')?.value || '';
-        const prompt = rootEl?.querySelector<HTMLTextAreaElement>('#adm-prompt')?.value || '';
-        const published = Boolean(rootEl?.querySelector<HTMLInputElement>('#adm-pub')?.checked);
-        adminBusy = true;
-        render();
-        try {
-          await createCustomTest(snap.user.uid, { skill, source, title, prompt, published });
-          setNotice(`Published "${title}" into Firestore /testBank.`, 'ok');
-        } catch (err) {
-          setNotice(err instanceof Error ? err.message : 'Failed to create test item.', 'err');
-        } finally {
-          adminBusy = false;
-          render();
-        }
-      });
+  }
 
-      rootEl.querySelectorAll<HTMLButtonElement>('[data-adm-toggle]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const tid = btn.dataset.admToggle;
-          const nextPub = btn.dataset.admNext === 'true';
-          if (!tid || !snap.isAdmin) return;
-          try {
-            await toggleCustomTestPublish(tid, nextPub);
-            setNotice(`Updated publish visibility for ${tid}.`, 'ok');
-            render();
-          } catch (err) {
-            setNotice(err instanceof Error ? err.message : 'Failed to toggle visibility.', 'err');
-            render();
-          }
-        });
-      });
+  function onExplainWhyClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    const btn = target?.closest<HTMLButtonElement>('[data-explain-why]');
+    if (!btn || !rootEl) return;
+    const qid = btn.dataset.explainWhy || '';
+    const qNum = btn.dataset.explainNum || '';
+    const correctAnswer = btn.dataset.explainKey || '';
+    const userAnswer = btn.dataset.explainUser || '';
+    const prompt = btn.dataset.explainPrompt || '';
+    const rawOpts = btn.dataset.explainOpts || '';
+    const options = rawOpts ? rawOpts.split(' || ').filter(Boolean) : [];
+    const outEl =
+      (btn.nextElementSibling?.matches(`[data-explain-out="${CSS.escape(qid)}"]`)
+        ? (btn.nextElementSibling as HTMLElement)
+        : null) ||
+      rootEl.querySelector<HTMLElement>(`[data-explain-out="${CSS.escape(qid)}"]`);
+    if (!outEl) return;
 
-      rootEl.querySelectorAll<HTMLButtonElement>('[data-adm-del]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const tid = btn.dataset.admDel;
-          if (!tid || !snap.isAdmin) return;
-          try {
-            await deleteCustomTest(tid);
-            setNotice(`Removed ${tid} from Test Bank.`, 'ok');
-            render();
-          } catch (err) {
-            setNotice(err instanceof Error ? err.message : 'Failed to delete test item.', 'err');
-            render();
-          }
-        });
-      });
+    const isListening = activeTab === 'listening';
+    const activeTest = isListening
+      ? LISTENING_TESTS[listeningTestIdx] || LISTENING_TESTS[0]
+      : READING_TESTS[readingTestIdx] || READING_TESTS[0];
+    const testId = activeTest?.id || activeTab;
+    const cacheKey = `${testId}:${qid}:${userAnswer}`;
+    const cached = explainWhyCache.get(cacheKey);
+    if (cached) {
+      outEl.innerHTML = escHtml(cached).replace(/\r?\n/g, '<br>');
+      outEl.hidden = !outEl.hidden;
+      return;
     }
+
+    if (btn.dataset.explainBusy === '1') return;
+    btn.dataset.explainBusy = '1';
+    btn.disabled = true;
+    outEl.hidden = false;
+    outEl.textContent = 'Explaining…';
+
+    const passageEl = rootEl.querySelector<HTMLElement>('.ws-passage-body, .ws-prose-flow');
+    const passageExcerpt = (passageEl?.textContent || '').trim().slice(0, 2500);
+    const sectionTitle =
+      rootEl.querySelector<HTMLElement>('.ws-tpl-head h3')?.textContent?.trim() || '';
+
+    void fetch('/api/gemini/explain', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        examTitle: activeTest?.title || '',
+        sectionTitle,
+        qNum,
+        prompt,
+        userAnswer,
+        correctAnswer,
+        options,
+        passageExcerpt,
+      }),
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as {
+          explanation?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.explanation) {
+          throw new Error(data.error || 'Unable to generate explanation right now.');
+        }
+        explainWhyCache.set(cacheKey, data.explanation);
+        outEl.innerHTML = escHtml(data.explanation).replace(/\r?\n/g, '<br>');
+      })
+      .catch((err: unknown) => {
+        const msg =
+          err instanceof Error && err.message
+            ? err.message
+            : 'Explanation service is unavailable right now.';
+        outEl.innerHTML = escHtml(msg);
+      })
+      .finally(() => {
+        delete btn.dataset.explainBusy;
+        btn.disabled = false;
+      });
   }
 
   function onSectionUserActivity(e: Event): void {
@@ -5601,6 +6784,11 @@ export function createWorkspaceController(
     resetSectionInactivity(section, e.type !== 'scroll');
   }
 
+  function onExamToolsOutsideClick(event: MouseEvent): void {
+    if (!examToolsOpen || (event.target instanceof Element && event.target.closest('.ws-tools-anchor'))) return;
+    setExamToolsOpen(false);
+  }
+
   function onGlobalKeyDown(e: KeyboardEvent): void {
     if (!rootEl) return;
     if (e.key === 'Escape' && satRefSheetOpen) {
@@ -5617,8 +6805,20 @@ export function createWorkspaceController(
     }
     if (e.key === 'Escape' && selectedModalExamId) {
       e.preventDefault();
-      selectedModalExamId = null;
-      render();
+      closeCatalogModal();
+      return;
+    }
+    if (e.key === 'Escape' && examToolsOpen) {
+      e.preventDefault();
+      setExamToolsOpen(false);
+      rootEl.querySelector<HTMLButtonElement>('[data-exam-tools-toggle]')?.focus({ preventScroll: true });
+      return;
+    }
+    if (activeTab === 'listening' && e.code === 'Space' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey &&
+        !selectedModalExamId && canControlListening() &&
+        !(e.target instanceof Element && e.target.closest('input, textarea, select, button, a, [contenteditable]'))) {
+      e.preventDefault();
+      toggleListeningPlayback();
       return;
     }
     if (activeTab !== 'reading') return;
@@ -5634,7 +6834,7 @@ export function createWorkspaceController(
         resetSectionInactivity('reading', true);
         if (satQuestionIdx < curMod.items.length - 1) {
           satQuestionIdx++;
-        } else if (readingSectionIdx < modSecs.length - 1) {
+        } else if (readingSectionIdx < modSecs.length - 1 && canNavigateSatModule(readingSectionIdx + 1)) {
           readingSectionIdx++;
           satQuestionIdx = 0;
         }
@@ -5648,7 +6848,7 @@ export function createWorkspaceController(
         resetSectionInactivity('reading', true);
         if (satQuestionIdx > 0) {
           satQuestionIdx--;
-        } else if (readingSectionIdx > 0) {
+        } else if (readingSectionIdx > 0 && canNavigateSatModule(readingSectionIdx - 1)) {
           readingSectionIdx--;
           const prevMod = modSecs[readingSectionIdx];
           satQuestionIdx = Math.max(0, (prevMod?.items.length || 1) - 1);
@@ -5702,10 +6902,44 @@ export function createWorkspaceController(
     }
   }
 
+  function onExternalHighlightRange(e: Event): void {
+    if (activeTab !== 'reading') return;
+    const detail = (e as CustomEvent<{ range?: Range; color?: 'yellow' | 'pink' | 'mint' }>).detail;
+    if (!detail?.range) return;
+    const color = detail.color === 'mint' || detail.color === 'pink' ? detail.color : 'yellow';
+    if (applyReadingHighlight(detail.range, color)) {
+      e.preventDefault();
+    }
+  }
+
   return {
-    mount(container: HTMLElement, initialTab?: string, opts?: WorkspaceMountOptions) {
+    async mount(container: HTMLElement, initialTab?: string, opts?: WorkspaceMountOptions) {
+      const version = ++workspaceMountVersion;
+      const examSlug = opts?.exam?.trim().toLowerCase();
+      const rawRouteExam = examSlug === 'hsgqg' ? 'nec' : examSlug;
+      const normalizedRouteExam = normalizeExamId(rawRouteExam);
+      let readingIdx = -1;
+      let listeningIdx = -1;
+      let writingMatch: WritingPrompt | undefined;
+      if (opts && (opts.test || normalizedRouteExam || opts.section)) {
+        if (initialTab === 'reading') {
+          readingIdx = findRouteTestIndex(READING_TESTS, opts.test, (test) =>
+            Boolean(normalizedRouteExam && test.examId === normalizedRouteExam && (!opts.section || test.sectionKey === opts.section)));
+        } else if (initialTab === 'listening') {
+          listeningIdx = findRouteTestIndex(LISTENING_TESTS, opts.test, (test) => test.examId === normalizedRouteExam);
+        } else if (initialTab === 'writing') {
+          const prompts = getAllWritingPrompts(getCloud());
+          writingMatch = prompts.find(prompt => prompt.id === opts.test) ??
+            prompts.find(prompt => prompt.examId === normalizedRouteExam);
+        }
+      }
+      const testId = READING_TESTS[readingIdx]?.id || LISTENING_TESTS[listeningIdx]?.id || writingMatch?.id;
+      const pending = testId && loadPracticeTest(testId);
+      if (pending) await pending;
+      if (version !== workspaceMountVersion) return;
       rootEl = container;
-      const validTabs: WorkspaceTab[] = ['catalog', 'reading', 'listening', 'writing', 'speaking', 'progress', 'admin'];
+      examToolsOpen = false;
+      const validTabs: WorkspaceTab[] = ['catalog', 'reading', 'listening', 'writing', 'speaking', 'progress'];
       if (initialTab && validTabs.includes(initialTab as WorkspaceTab)) {
         activeTab = initialTab as WorkspaceTab;
       } else {
@@ -5713,6 +6947,7 @@ export function createWorkspaceController(
       }
       selectedModalExamId = null;
       showFullSummary = false;
+      if (activeTab === 'catalog') statusNotice = '';
       if (activeTab === 'reading' || activeTab === 'listening' || activeTab === 'writing' || activeTab === 'speaking') {
         if (runnerMode !== 'full') {
           runnerMode = 'standalone';
@@ -5721,32 +6956,57 @@ export function createWorkspaceController(
       }
 
       // Sync exam focus & auto-select matching exam/section test when deep-linked from Profile or Progress
-      if (opts?.exam && isValidExamId(opts.exam)) {
-        progressFocusExam = opts.exam;
-        setStoredFocusExam(opts.exam);
+      if (activeTab === 'progress') {
+        progressVariant = opts?.variant ?? rawRouteExam ?? 'all';
+        progressShowAllExams = false;
+      }
+      if (normalizedRouteExam) {
+        progressFocusExam = normalizedRouteExam;
+        setStoredFocusExam(normalizedRouteExam);
         if (activeTab === 'catalog') {
-          catalogFilter = { ...catalogFilter, examId: opts.exam };
+          if (catalogFilter.examId !== normalizedRouteExam) catalogVisibleLimit = 12;
+          const nextBranch: ExamBranchFilter =
+            rawRouteExam === 'thcs' || rawRouteExam === 'hsg_thcs' || rawRouteExam === 'hsg-thcs'
+              ? 'thcs'
+              : rawRouteExam === 'nec' || rawRouteExam === 'dhbb' || rawRouteExam === 'dtqg'
+                ? 'thpt'
+                : normalizedRouteExam === 'hsg'
+                  ? catalogFilter.branch ?? 'all'
+                  : 'all';
+          const nextTier: ExamTierFilter =
+            rawRouteExam === 'nec'
+              ? 'nec'
+              : rawRouteExam === 'dhbb'
+                ? 'dhbb'
+                : rawRouteExam === 'dtqg'
+                  ? 'dtqg'
+                  : normalizedRouteExam === 'hsg'
+                    ? catalogFilter.tier ?? 'all'
+                    : 'all';
+          catalogFilter = {
+            ...catalogFilter,
+            examId: normalizedRouteExam,
+            branch: nextBranch,
+            tier: nextTier,
+          };
         }
       } else {
         progressFocusExam = getStoredFocusExam();
       }
 
-      if (opts && (opts.test || opts.exam || opts.section)) {
+      if (opts && (opts.test || normalizedRouteExam || opts.section)) {
         if (activeTab === 'reading') {
-          const idx = READING_TESTS.findIndex(
-            (t) =>
-              (opts.test && t.id === opts.test) ||
-              (opts.exam && t.examId === opts.exam && (!opts.section || t.sectionKey === opts.section))
-          );
+          const idx = readingIdx;
           if (idx >= 0 && idx !== readingTestIdx) {
             stopSectionTimer('reading');
             readingTestIdx = idx;
             readingSectionIdx = 0;
             satQuestionIdx = 0;
+            satModule2Unlocked = false;
+            readingMobilePane = 'passage';
+            mobilePaneScroll = { passage: 0, questions: 0 };
             satNavOpen = false;
             satRefSheetOpen = false;
-            readingAnswers = {};
-            readingFlags = {};
             readingCrossed = {};
             const targetTest = READING_TESTS[idx];
             readingActiveQ = getTestPaletteItems(targetTest, {}, {})[0]?.num ?? 1;
@@ -5758,34 +7018,21 @@ export function createWorkspaceController(
             readingTimeLeft = targetTest.durationSec;
           }
         } else if (activeTab === 'listening') {
-          const idx = LISTENING_TESTS.findIndex(
-            (t) =>
-              (opts.test && t.id === opts.test) ||
-              (opts.exam && t.examId === opts.exam)
-          );
+          const idx = listeningIdx;
           if (idx >= 0 && idx !== listeningTestIdx) {
             stopSectionTimer('listening');
             stopListeningPlayback();
             listeningTestIdx = idx;
             listeningSectionIdx = 0;
-            listeningAnswers = {};
             listeningPhase = 'idle';
             listeningPauseReason = '';
             listeningPauseOfferVisible = false;
-            listeningInactivitySec = 0;
-            listeningWasPlayingOnPause = false;
-            listeningResumeCueIdx = 0;
-            listeningCueIdx = -1;
-            listeningPlayCount = 0;
+            resetListeningPlaybackState();
             listeningSavedCloud = false;
             listeningTimeLeft = LISTENING_TESTS[idx].durationSec;
           }
         } else if (activeTab === 'writing') {
-          const match = WRITING_PROMPTS.find(
-            (p) =>
-              (opts.test && p.id === opts.test) ||
-              (opts.exam && p.examId === opts.exam)
-          );
+          const match = writingMatch;
           if (match && match.id !== writingPromptId) {
             stopSectionTimer('writing');
             writingPromptId = match.id;
@@ -5800,11 +7047,9 @@ export function createWorkspaceController(
             writingSavedCloud = false;
           }
         } else if (activeTab === 'speaking') {
-          const idx = SPEAKING_TESTS.findIndex(
-            (s) =>
-              (opts.test && s.id === opts.test) ||
-              (opts.exam && s.examId === opts.exam)
-          );
+          // National and provincial papers share examId 'hsg' but use different speaking rooms.
+          const idx = findRouteTestIndex(SPEAKING_TESTS, opts.test, (test) =>
+            rawRouteExam === 'nec' ? test.examMode === 'nec' : test.examId === normalizedRouteExam);
           if (idx >= 0 && idx !== speakingTestIdx) {
             speakingTestIdx = idx;
             resetSpeakingExamState(false);
@@ -5812,33 +7057,51 @@ export function createWorkspaceController(
         }
       }
 
+      loadedDraftUid = null;
+
+      rootEl.addEventListener('click', onExplainWhyClick);
       rootEl.addEventListener('pointerdown', onSectionUserActivity);
       rootEl.addEventListener('keydown', onSectionUserActivity);
       rootEl.addEventListener('input', onSectionUserActivity);
       rootEl.addEventListener('change', onSectionUserActivity);
       rootEl.addEventListener('scroll', onSectionUserActivity, true);
+      document.addEventListener('click', onExamToolsOutsideClick, true);
       window.addEventListener('keydown', onGlobalKeyDown);
+      window.addEventListener('pagehide', flushPendingDrafts);
       window.addEventListener(EXAMINER_SETTINGS_EVENT, onExaminerSettingsUpdated);
       window.addEventListener('ieafl:hl-color', onHighlightColorChange);
+      window.addEventListener('ieafl:hl-range', onExternalHighlightRange);
       render();
     },
     unmount() {
+      workspaceMountVersion++;
+      catalogLaunchVersion++;
+      removeNoticeToast(true);
+      restoreHeaderNav();
       closeAllIeaflDropdowns(false);
       document.documentElement.classList.remove('ws-modal-open');
       if (rootEl) {
+        rootEl.removeEventListener('click', onExplainWhyClick);
         rootEl.removeEventListener('pointerdown', onSectionUserActivity);
         rootEl.removeEventListener('keydown', onSectionUserActivity);
         rootEl.removeEventListener('input', onSectionUserActivity);
         rootEl.removeEventListener('change', onSectionUserActivity);
         rootEl.removeEventListener('scroll', onSectionUserActivity, true);
       }
+      document.removeEventListener('click', onExamToolsOutsideClick, true);
       window.removeEventListener('keydown', onGlobalKeyDown);
+      window.removeEventListener('pagehide', flushPendingDrafts);
       window.removeEventListener(EXAMINER_SETTINGS_EVENT, onExaminerSettingsUpdated);
       window.removeEventListener('ieafl:hl-color', onHighlightColorChange);
+      window.removeEventListener('ieafl:hl-range', onExternalHighlightRange);
+      flushPendingDrafts();
       clearAllTimers();
       rootEl = null;
     },
+    renderLoginScreen,
+    themeSwitch,
     notifyCloudUpdate() {
+      if (getCloud().user) loginError = '';
       if (rootEl) render();
     },
     getTab() {

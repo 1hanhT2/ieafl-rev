@@ -31,9 +31,24 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform vec2 uRes;
   uniform sampler2D uMaskTex;
+  uniform float uDark;
 
-  vec3 sampleAuroraPalette(float t) {
-    // Cyclic 4-stop high-contrast palette tuned against #F3ACF0 (--sodium)
+  vec3 sampleAuroraPalette(float t, float darkMode) {
+    if (darkMode > 0.5) {
+      // Luminous high-contrast stops tuned against #131B26 dark navy surface
+      vec3 cSky     = vec3(0.576, 0.773, 0.992); // #93C5FD
+      vec3 cCobalt  = vec3(0.376, 0.647, 0.980); // #60A5FA
+      vec3 cEmerald = vec3(0.204, 0.827, 0.600); // #34D399
+      vec3 cRose    = vec3(0.957, 0.447, 0.714); // #F472B6
+
+      float x = fract(t) * 4.0;
+      if (x < 1.0) return mix(cSky, cCobalt, smoothstep(0.0, 1.0, x));
+      if (x < 2.0) return mix(cCobalt, cEmerald, smoothstep(0.0, 1.0, x - 1.0));
+      if (x < 3.0) return mix(cEmerald, cRose, smoothstep(0.0, 1.0, x - 2.0));
+      return mix(cRose, cSky, smoothstep(0.0, 1.0, x - 3.0));
+    }
+
+    // Cyclic 4-stop high-contrast palette tuned against #C5E2FA light sky surface
     vec3 cIndigo  = vec3(0.055, 0.067, 0.196); // #0E1132 deep ink-indigo
     vec3 cCobalt  = vec3(0.137, 0.439, 0.910); // #2370E8 electric cobalt (--blue)
     vec3 cEmerald = vec3(0.039, 0.569, 0.478); // #0A917A rich emerald-teal
@@ -64,7 +79,7 @@ const FRAGMENT_SHADER = /* glsl */ `
 
     // Continuous multi-band flowing gradient
     float bandPhase = q.x * 0.24 - q.y * 0.22 - t * 0.22;
-    vec3 baseGrad = sampleAuroraPalette(bandPhase);
+    vec3 baseGrad = sampleAuroraPalette(bandPhase, uDark);
 
     // Traveling diagonal iridescent sheen ribbon
     float ribbonWave = 0.5 + 0.5 * sin(q.x * 2.2 - q.y * 1.7 - t * 2.1);
@@ -194,6 +209,7 @@ function attachShaderToLearnSpan(el: HTMLElement): () => void {
     uTime: { value: 0 },
     uRes: { value: new THREE.Vector2(140, 36) },
     uMaskTex: { value: maskTex },
+    uDark: { value: document.documentElement.dataset.theme === 'dark' ? 1 : 0 },
   };
 
   const scene = new THREE.Scene();
@@ -310,6 +326,13 @@ function attachShaderToLearnSpan(el: HTMLElement): () => void {
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
+  const onThemeChange = () => {
+    if (disposed) return;
+    uniforms.uDark.value = document.documentElement.dataset.theme === 'dark' ? 1 : 0;
+    renderFrame();
+  };
+  window.addEventListener('ieafl:themechange', onThemeChange);
+
   let resizeRaf = 0;
   const resizeObserver = new ResizeObserver(() => {
     if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
@@ -359,6 +382,7 @@ function attachShaderToLearnSpan(el: HTMLElement): () => void {
     stopLoop();
     if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('ieafl:themechange', onThemeChange);
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
     el.classList.remove('is-shader-active', 'hero-learn-stage');

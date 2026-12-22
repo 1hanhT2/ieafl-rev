@@ -10,6 +10,23 @@ interface ActivePortal {
 }
 
 let activePortal: ActivePortal | null = null;
+let closingPortalEl: HTMLDivElement | null = null;
+let closingPortalTimer: number | null = null;
+
+function prefersReducedMotion(): boolean {
+  return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function flushClosingPortal(): void {
+  if (closingPortalTimer !== null) {
+    window.clearTimeout(closingPortalTimer);
+    closingPortalTimer = null;
+  }
+  if (closingPortalEl) {
+    closingPortalEl.remove();
+    closingPortalEl = null;
+  }
+}
 let uidCounter = 0;
 
 function escHtml(s: string): string {
@@ -32,34 +49,40 @@ function formatOptionLabelHtml(rawText: string, compact = false): string {
   return `<span class="ieafl-opt-txt">${escHtml(clean)}</span>`;
 }
 
-function pixelChevronSvg(): string {
-  return `<svg class="ieafl-dd-chev" width="11" height="7" viewBox="0 0 11 7" shape-rendering="crispEdges" aria-hidden="true">
-    <rect x="0" y="0" width="2" height="2" fill="currentColor"/>
-    <rect x="9" y="0" width="2" height="2" fill="currentColor"/>
-    <rect x="2" y="2" width="2" height="2" fill="currentColor"/>
-    <rect x="7" y="2" width="2" height="2" fill="currentColor"/>
-    <rect x="4" y="4" width="3" height="2" fill="currentColor"/>
+function chevronSvg(): string {
+  return `<svg class="ieafl-dd-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+    <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
   </svg>`;
 }
 
-function pixelCheckSvg(): string {
-  return `<svg width="10" height="8" viewBox="0 0 10 8" shape-rendering="crispEdges" aria-hidden="true">
-    <rect x="0" y="4" width="2" height="2" fill="currentColor"/>
-    <rect x="2" y="6" width="2" height="2" fill="currentColor"/>
-    <rect x="4" y="4" width="2" height="2" fill="currentColor"/>
-    <rect x="6" y="2" width="2" height="2" fill="currentColor"/>
-    <rect x="8" y="0" width="2" height="2" fill="currentColor"/>
+function checkSvg(): string {
+  return `<svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+    <path d="M2.5 6.8L5.2 9.4L10.5 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/>
   </svg>`;
 }
 
-export function closeAllIeaflDropdowns(restoreFocus = false): void {
-  if (!activePortal) return;
+export function closeAllIeaflDropdowns(restoreFocus = false, immediate = false): void {
+  if (!activePortal) {
+    if (immediate) flushClosingPortal();
+    return;
+  }
   const portal = activePortal;
   activePortal = null;
   portal.cleanup();
   portal.button.setAttribute('aria-expanded', 'false');
   portal.button.closest('.ieafl-dd')?.classList.remove('is-open');
-  portal.menu.remove();
+
+  flushClosingPortal();
+  if (immediate || prefersReducedMotion() || !document.documentElement.classList.contains('motion-on')) {
+    portal.menu.remove();
+  } else {
+    closingPortalEl = portal.menu;
+    portal.menu.classList.add('is-closing');
+    closingPortalTimer = window.setTimeout(() => {
+      flushClosingPortal();
+    }, 95);
+  }
+
   if (restoreFocus && portal.button.isConnected) {
     portal.button.focus();
   }
@@ -82,7 +105,7 @@ export function syncIeaflSelect(select: HTMLSelectElement): void {
 function openDropdown(select: HTMLSelectElement, button: HTMLButtonElement): void {
   if (select.disabled) return;
   const alreadyOpenForSame = activePortal && activePortal.select === select;
-  closeAllIeaflDropdowns(false);
+  closeAllIeaflDropdowns(false, !alreadyOpenForSame);
   if (alreadyOpenForSame) return;
 
   const isCompact = select.classList.contains('ws-3d-select');
@@ -96,30 +119,14 @@ function openDropdown(select: HTMLSelectElement, button: HTMLButtonElement): voi
   menu.id = listId;
   button.setAttribute('aria-controls', listId);
 
-  const labelEl =
-    (select.id ? document.querySelector<HTMLElement>(`label[for="${CSS.escape(select.id)}"]`) : null) ||
-    null;
-  const headerTitle =
-    labelEl?.textContent?.trim() ||
-    select.getAttribute('aria-label') ||
-    'Select Option';
-
   menu.innerHTML = `
-    <div class="ieafl-dd-menu-head t-micro">
-      <span>${escHtml(headerTitle)} · ${options.length}</span>
-      <span class="ieafl-dd-pixels" aria-hidden="true">
-        <i style="background:#D873B3"></i>
-        <i style="background:#2BA676"></i>
-        <i style="background:#2370E8"></i>
-      </span>
-    </div>
     <div class="ieafl-dd-list">
       ${options
         .map((opt, idx) => {
           const isSel = idx === select.selectedIndex;
           return `<button type="button" class="ieafl-dd-opt${isSel ? ' is-selected' : ''}" role="option" data-opt-idx="${idx}" aria-selected="${isSel ? 'true' : 'false'}" ${opt.disabled ? 'disabled' : ''}>
             <span class="ieafl-dd-opt-main">${formatOptionLabelHtml(opt.text, isCompact)}</span>
-            <span class="ieafl-dd-check">${isSel ? pixelCheckSvg() : ''}</span>
+            <span class="ieafl-dd-check">${isSel ? checkSvg() : ''}</span>
           </button>`;
         })
         .join('')}
@@ -148,6 +155,7 @@ function openDropdown(select: HTMLSelectElement, button: HTMLButtonElement): voi
   }
   left = Math.max(10, left);
 
+  menu.dataset.placement = openUpward ? 'up' : 'down';
   menu.style.left = `${Math.round(left)}px`;
   if (openUpward) {
     const availH = Math.max(140, Math.min(340, spaceAbove - 6));
@@ -293,7 +301,7 @@ export function enhanceIeaflSelects(root: ParentNode = document): void {
     const valSpan = document.createElement('span');
     valSpan.className = 'ieafl-dd-value';
     btn.appendChild(valSpan);
-    btn.insertAdjacentHTML('beforeend', pixelChevronSvg());
+    btn.insertAdjacentHTML('beforeend', chevronSvg());
 
     wrapper.appendChild(btn);
     select.insertAdjacentElement('afterend', wrapper);

@@ -12,14 +12,17 @@ import {
   subscribeTestBank,
   type UserProfile,
 } from './firebase';
-import { createWorkspaceController, type CloudSnapshot } from './workspace';
-import { initStudyAgent } from './studyAgent';
+import type { createWorkspaceController, CloudSnapshot } from './workspace';
+import type { progressTrack } from './progressTrack';
 import { initFooterLogoShader } from './footerLogoShader';
 import { initHeroLearnShader } from './heroLearnShader';
+import { initCanvasEffects } from './canvasEffects';
+import { initTelemetry, identifyLearner, resetLearner, captureAppError } from './telemetry';
 import { enhanceIeaflSelects, closeAllIeaflDropdowns } from './ieaflSelect';
-import { BUILTIN_AVATARS } from './examiner3d';
 import {
+  BUILTIN_AVATARS,
   EXAMINER_VOICES,
+  EXAMINER_DEMEANORS,
   getExaminerSettings,
   saveExaminerSettings,
   selectBuiltInAvatarFromSettings,
@@ -38,6 +41,7 @@ import {
   getExamGoal,
   saveExamGoalLocal,
   isValidExamId,
+  normalizeExamId,
 } from './examScoring';
 
 const cloudState: CloudSnapshot = {
@@ -110,7 +114,7 @@ function renderHeaderAuthControls(): void {
       setDesktopLabel('Google Sign-In');
       desktopBtn.disabled = false;
       desktopBtn.title = 'Sign in with Google';
-      desktopBtn.setAttribute('aria-label', 'Sign in exclusively with Google via Firebase');
+      desktopBtn.setAttribute('aria-label', 'Google Sign-In via Firebase');
     }
   }
 
@@ -129,24 +133,34 @@ function renderHeaderAuthControls(): void {
     } else {
       mobileBtn.textContent = '(Google Sign-In)';
       mobileBtn.disabled = false;
-      mobileBtn.setAttribute('aria-label', 'Sign in exclusively with Google via Firebase');
+      mobileBtn.setAttribute('aria-label', 'Google Sign-In via Firebase');
     }
   }
 }
 
-const workspaceCtrl = createWorkspaceController(
-  () => cloudState,
-  (updatedProfile: UserProfile) => {
-    cloudState.profile = updatedProfile;
-    renderHeaderAuthControls();
-    workspaceCtrl.notifyCloudUpdate(cloudState);
-    window.dispatchEvent(new CustomEvent('ieafl:cloud-update', { detail: cloudState }));
-  }
-);
+type WorkspaceController = ReturnType<typeof createWorkspaceController>;
+let workspaceLoad: Promise<WorkspaceController> | undefined;
+
+window.IEAFL_LOAD_WORKSPACE = () => {
+  workspaceLoad ??= Promise.all([import('./workspace'), import('./progressTrack')])
+    .then(([{ createWorkspaceController }, { progressTrack }]) => {
+      const controller = createWorkspaceController(() => cloudState, (updatedProfile) => {
+        cloudState.profile = updatedProfile;
+        dispatchCloudChanged();
+      });
+      window.IEAFL_EXAM_SCORING = { ...examScoring, progressTrack };
+      window.IEAFL_WORKSPACE = controller;
+      return controller;
+    }).catch((error) => {
+      workspaceLoad = undefined;
+      throw error;
+    });
+  return workspaceLoad;
+};
 
 function dispatchCloudChanged(): void {
   renderHeaderAuthControls();
-  workspaceCtrl.notifyCloudUpdate(cloudState);
+  window.IEAFL_WORKSPACE?.notifyCloudUpdate(cloudState);
   window.dispatchEvent(new CustomEvent('ieafl:cloud-update', { detail: cloudState }));
 }
 
@@ -161,9 +175,12 @@ listenAuth(async (user) => {
 
   if (!user) {
     cloudState.authReady = true;
+    resetLearner();
     dispatchCloudChanged();
     return;
   }
+
+  identifyLearner(user.uid, { email: user.email || undefined, display_name: user.displayName || undefined });
 
   try {
     const [adminFlag, profile] = await Promise.all([
@@ -208,10 +225,79 @@ listenAuth(async (user) => {
     );
   } catch (err) {
     cloudState.authReady = true;
+    captureAppError(err, { source: 'auth_sync' });
     cloudState.authError = err instanceof Error ? err.message : 'Firebase session sync failed.';
     dispatchCloudChanged();
   }
 });
+
+const AUTH_ERROR_TOAST_ID = 'auth-error-toast';
+let authErrorToastTimer: number | undefined;
+
+function getAuthErrorMessage(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code)
+      : '';
+
+  switch (code) {
+    case 'auth/popup-blocked':
+      return 'The Google sign-in popup was blocked. Allow popups for this site, then try again.';
+    case 'auth/popup-closed-by-user':
+      return 'Sign-in was cancelled before it finished. Try again whenever you are ready.';
+    case 'auth/unauthorized-domain':
+      return 'This site address is not authorized for Google Sign-In. Open the app from an approved domain or contact support.';
+    default:
+      return err instanceof Error ? err.message : 'Google Sign-In failed. Please try again.';
+  }
+}
+
+function showAuthErrorToast(message: string): void {
+  let toast = document.getElementById(AUTH_ERROR_TOAST_ID) as HTMLDivElement | null;
+
+  if (!toast) {
+    const created = document.createElement('div');
+    created.id = AUTH_ERROR_TOAST_ID;
+    created.className = 'auth-error-toast';
+    created.setAttribute('role', 'alert');
+    created.setAttribute('aria-live', 'assertive');
+
+    const msgEl = document.createElement('span');
+    msgEl.className = 'auth-error-toast-msg';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'auth-error-toast-close';
+    closeBtn.textContent = '×';
+    closeBtn.setAttribute('aria-label', 'Dismiss sign-in error');
+
+    closeBtn.addEventListener('click', () => {
+      if (authErrorToastTimer !== undefined) {
+        window.clearTimeout(authErrorToastTimer);
+        authErrorToastTimer = undefined;
+      }
+      created.remove();
+    });
+
+    created.append(msgEl, closeBtn);
+    document.body.appendChild(created);
+    toast = created;
+  }
+
+  const activeToast = toast;
+  const activeMsg = activeToast.querySelector<HTMLElement>('.auth-error-toast-msg');
+  if (activeMsg) {
+    activeMsg.textContent = message;
+  }
+
+  if (authErrorToastTimer !== undefined) {
+    window.clearTimeout(authErrorToastTimer);
+  }
+  authErrorToastTimer = window.setTimeout(() => {
+    activeToast.remove();
+    authErrorToastTimer = undefined;
+  }, 9000);
+}
 
 async function handleHeaderAuthClick(): Promise<void> {
   if (!cloudState.authReady) return;
@@ -219,12 +305,18 @@ async function handleHeaderAuthClick(): Promise<void> {
     if (cloudState.user) {
       window.location.hash = '#/profile';
     } else {
+      const loginButton = document.getElementById('ws-gate-google-btn');
+      if (loginButton) {
+        loginButton.click();
+        return;
+      }
       await signInWithGoogle();
       window.location.hash = '#/profile';
     }
   } catch (err) {
     cloudState.authError = err instanceof Error ? err.message : 'Google Sign-In error.';
     dispatchCloudChanged();
+    showAuthErrorToast(getAuthErrorMessage(err));
   }
 }
 
@@ -241,10 +333,12 @@ declare global {
       updateUserGoals: (targetBand: number, examDate: string, displayName?: string) => Promise<void>;
       deleteAttempt: (attemptId: string) => Promise<void>;
     };
-    IEAFL_WORKSPACE?: typeof workspaceCtrl;
+    IEAFL_WORKSPACE?: WorkspaceController;
+    IEAFL_LOAD_WORKSPACE?: () => Promise<WorkspaceController>;
     IEAFL_EXAMINER_SETTINGS?: {
       BUILTIN_AVATARS: typeof BUILTIN_AVATARS;
       EXAMINER_VOICES: typeof EXAMINER_VOICES;
+      EXAMINER_DEMEANORS: typeof EXAMINER_DEMEANORS;
       get: typeof getExaminerSettings;
       save: typeof saveExaminerSettings;
       selectBuiltInAvatar: typeof selectBuiltInAvatarFromSettings;
@@ -256,6 +350,7 @@ declare global {
       pregenerateAudioBank: typeof triggerServerAudioPregenerate;
     };
     IEAFL_EXAM_SCORING?: {
+      progressTrack: typeof progressTrack;
       EXAM_CONFIGS: typeof EXAM_CONFIGS;
       EXAM_ORDER: typeof EXAM_ORDER;
       classifyAttempt: typeof classifyAttempt;
@@ -263,11 +358,12 @@ declare global {
       getExamGoal: typeof getExamGoal;
       saveExamGoalLocal: typeof saveExamGoalLocal;
       isValidExamId: typeof isValidExamId;
+      normalizeExamId: typeof normalizeExamId;
     };
   }
 }
 
-window.IEAFL_EXAM_SCORING = {
+const examScoring = {
   EXAM_CONFIGS,
   EXAM_ORDER,
   classifyAttempt,
@@ -275,11 +371,13 @@ window.IEAFL_EXAM_SCORING = {
   getExamGoal,
   saveExamGoalLocal,
   isValidExamId,
+  normalizeExamId,
 };
 
 window.IEAFL_EXAMINER_SETTINGS = {
   BUILTIN_AVATARS,
   EXAMINER_VOICES,
+  EXAMINER_DEMEANORS,
   get: getExaminerSettings,
   save: saveExaminerSettings,
   selectBuiltInAvatar: selectBuiltInAvatarFromSettings,
@@ -331,19 +429,55 @@ window.IEAFL_CLOUD = {
   },
 };
 
-window.IEAFL_WORKSPACE = workspaceCtrl;
-
 // Notify inline SPA if workspace is already mounted on load
 dispatchCloudChanged();
 
-// Mount global IEAFL Gemini Study Agent (Google Search grounded + right-click selection help)
-initStudyAgent();
+// Load the Study Agent on the first deliberate action rather than on every page visit.
+const agentLauncher = document.getElementById('ieafl-agent-launcher') as HTMLButtonElement;
+let agentLoad: Promise<void> | undefined;
+function loadStudyAgent() {
+  agentLoad ??= import('./studyAgent').then(({ initStudyAgent }) => {
+    initStudyAgent();
+    agentLauncher.remove();
+  }).catch((err) => {
+    agentLoad = undefined;
+    agentLauncher.textContent = '↻';
+    agentLauncher.setAttribute('aria-label', 'Retry opening AIEFL');
+    agentLauncher.disabled = false;
+    throw err;
+  });
+  return agentLoad;
+}
+agentLauncher.addEventListener('click', () => {
+  agentLauncher.disabled = true;
+  agentLauncher.textContent = '…';
+  agentLauncher.setAttribute('aria-label', 'Loading AIEFL');
+  void loadStudyAgent().then(() => document.getElementById('ieafl-agent-fab')?.click(), () => {});
+});
+function activateAgentForSelection(event: MouseEvent) {
+  if (document.getElementById('ieafl-agent-root') || !(event.target instanceof Element)) return;
+  if (!window.getSelection()?.toString().trim() && !event.target.closest('mark')) return;
+  const target = event.target;
+  if (event.type === 'contextmenu') event.preventDefault();
+  void loadStudyAgent().then(() => {
+    if (target.isConnected) target.dispatchEvent(new MouseEvent(event.type, {
+      bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY,
+      button: event.button,
+    }));
+  }, () => {});
+}
+document.addEventListener('mouseup', activateAgentForSelection);
+document.addEventListener('contextmenu', activateAgentForSelection);
+
+// Optional PostHog analytics + Sentry error monitoring (inert without env keys)
+initTelemetry();
 
 // Mount WebGL GLSL Pac-Man chase hover shader on the footer IEAFL wordmark
 initFooterLogoShader();
 
 // Mount WebGL GLSL animated dithering-dot shader on "LEARN" in the hero tagline
 initHeroLearnShader();
+initCanvasEffects();
 
 // Stylize any native <select> elements on initial non-workspace views & route changes
 enhanceIeaflSelects(document);
