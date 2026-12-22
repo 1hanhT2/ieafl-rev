@@ -7,6 +7,8 @@ import { nec25ListeningParts, nec25ListeningPrompts } from '../data/nec25Listeni
 import { answerFields, ocrCuesForPages, pages, sliceRawLines, stripAnswerGridTail } from '../ocr/parseReadingOcr';
 import { TEXT_NATIVE_LISTENING } from './cambridge';
 import hsgqgSpeakingData from '../data/hsgqgSpeaking.json';
+import { HSGQG_WRITING_VISUALS } from '../data/hsgqgWritingVisuals';
+import { WRITING_VISUALS } from '../data/writingVisuals';
 
 export const hsgqgSpeakingTests: SpeakingTest[] = hsgqgSpeakingData as SpeakingTest[];
 
@@ -136,7 +138,7 @@ paperWriting.push(
         minWords: 100,
         prompt:
           'Compare the percentage of time Australian mothers and fathers spent helping their children with four activities in 2013. Summarise the main features and make comparisons where relevant.',
-        paperPages: ['/papers/binh-phuoc.jpg'],
+        charts: WRITING_VISUALS['hsg-bp24-w'].charts,
       },
       {
         id: 'bp24-essay',
@@ -339,8 +341,9 @@ paperWriting.push({
       shortLabel: 'Part 2',
       task: 'task1',
       minWords: 150,
-      prompt: 'Describe the information in the table and make comparisons where relevant. Write about 150 words.',
-      paperPages: pages('nec18', 11),
+      prompt:
+        'The table below gives information on sales of five car brands in part of world market from 2012 to 2016. Describe the information in the table and make comparisons where relevant. You should write about 150 words.',
+      tables: HSGQG_WRITING_VISUALS['hsgqg-2017-18:2'].tables,
     },
     {
       id: 'nec18-essay',

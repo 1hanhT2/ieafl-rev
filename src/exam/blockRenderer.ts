@@ -103,18 +103,6 @@ export function formatQuestionStem(stem: string): string {
   return esc(raw).replace(/_{3,}/g, '<span class="ws-mcq-blank" aria-hidden="true"></span>');
 }
 
-export function isBareLetterOptionSet(options: string[]): boolean {
-  if (!options || options.length < 2) return false;
-  return options.every((opt, i) => {
-    const expected = String.fromCharCode(65 + i);
-    const trimmed = opt.trim().replace(/^[A-J][.)]\s+/i, (prefix) =>
-      prefix[0].toUpperCase() === expected ? '' : prefix
-    );
-    const m = /^[\[(]?([A-J])[\]).]?$/i.exec(trimmed);
-    return Boolean(m && m[1].toUpperCase() === expected);
-  });
-}
-
 function parseRunOnWordBank(line: string): Array<{ letter: string; text: string }> | null {
   if (!/\bA\s+\S.{1,55}?\s+B\s+\S.{1,55}?\s+C\s+\S.{1,55}?\s+D\s+\S/.test(line)) {
     return null;
@@ -329,7 +317,6 @@ export function renderUnifiedReadingQuestion(spec: UnifiedReadingQuestionSpec): 
 
   // 1) Standard single-choice MCQ card
   if (!isBank && !letters && !completion && group.options.length > 0 && q.type === 'mc' && !multi) {
-    const bareLetters = isBareLetterOptionSet(group.options);
     return `${bannerHtml}${renderQuestionCard({
       id: `ws-q-${q.num}`,
       num: q.num,
@@ -339,35 +326,23 @@ export function renderUnifiedReadingQuestion(spec: UnifiedReadingQuestionSpec): 
       correct,
       badge: renderQuestionBadge({ qid: q.id, num: q.num, channel: 'reading', flagged, disabled: paused }),
       promptHtml: formatQuestionStem(promptText),
-      bodyHtml: bareLetters
-        ? renderLetterTileGroup({
-            variant: 'mm',
-            locked,
-            ariaLabel: `Question ${q.num} options`,
-            options: group.options.map((opt) => ({
-              letter: opt.trim(),
-              selected: value === opt,
-              isKey: isKey(opt),
-              btnAttrs: `data-tn-rq="${esc(q.id)}" data-tn-val="${esc(opt)}"`,
-            })),
-          })
-        : renderOptionList({
-            locked,
-            crossAttr: 'data-cross',
-            items: group.options.map((opt, index) => {
-              const letterMatch = /^([A-Z])[.)]\s+(.*)$/.exec(opt.trim());
-              return {
-                value: opt,
-                letter: letterMatch ? letterMatch[1] : String.fromCharCode(65 + index),
-                label: letterMatch ? letterMatch[2] : opt,
-                selected: value === opt,
-                isKey: isKey(opt),
-                crossed: Boolean(crossed[`${q.id}:${index}`]),
-                crossKey: `${q.id}:${index}`,
-                btnAttrs: `data-tn-rq="${esc(q.id)}" data-tn-val="${esc(opt)}"`,
-              };
-            }),
-          }),
+      bodyHtml: renderOptionList({
+        locked,
+        crossAttr: 'data-cross',
+        items: group.options.map((opt, index) => {
+          const letterMatch = /^([A-Z])[.)]\s*(.*)$/.exec(opt.trim());
+          return {
+            value: opt,
+            letter: letterMatch ? letterMatch[1] : String.fromCharCode(65 + index),
+            label: letterMatch ? (letterMatch[2] || letterMatch[1]) : opt,
+            selected: value === opt,
+            isKey: isKey(opt),
+            crossed: Boolean(crossed[`${q.id}:${index}`]),
+            crossKey: `${q.id}:${index}`,
+            btnAttrs: `data-tn-rq="${esc(q.id)}" data-tn-val="${esc(opt)}"`,
+          };
+        }),
+      }),
       feedbackHtml,
     })}`;
   }
@@ -408,36 +383,23 @@ export function renderUnifiedReadingQuestion(spec: UnifiedReadingQuestionSpec): 
       })),
     });
   } else if (group.options.length > 0) {
-    const bareLetters = isBareLetterOptionSet(group.options);
-    bodyHtml = bareLetters
-      ? renderLetterTileGroup({
-          variant: 'mm',
-          locked,
-          ariaLabel: `Question ${q.num} options`,
-          options: group.options.map((opt) => ({
-            letter: opt.trim(),
-            selected: value === opt,
-            isKey: isKey(opt),
-            btnAttrs: `data-tn-rq="${esc(q.id)}" data-tn-val="${esc(opt)}"`,
-          })),
-        })
-      : renderOptionList({
-          locked,
-          crossAttr: 'data-cross',
-          items: group.options.map((opt, index) => {
-            const letterMatch = /^([A-Z])[.)]\s+(.*)$/.exec(opt.trim());
-            return {
-              value: opt,
-              letter: letterMatch ? letterMatch[1] : String.fromCharCode(65 + index),
-              label: letterMatch ? letterMatch[2] : opt,
-              selected: value === opt,
-              isKey: isKey(opt),
-              crossed: Boolean(crossed[`${q.id}:${index}`]),
-              crossKey: `${q.id}:${index}`,
-              btnAttrs: `data-tn-rq="${esc(q.id)}" data-tn-val="${esc(opt)}" aria-pressed="${value === opt}"`,
-            };
-          }),
-        });
+    bodyHtml = renderOptionList({
+      locked,
+      crossAttr: 'data-cross',
+      items: group.options.map((opt, index) => {
+        const letterMatch = /^([A-Z])[.)]\s*(.*)$/.exec(opt.trim());
+        return {
+          value: opt,
+          letter: letterMatch ? letterMatch[1] : String.fromCharCode(65 + index),
+          label: letterMatch ? (letterMatch[2] || letterMatch[1]) : opt,
+          selected: value === opt,
+          isKey: isKey(opt),
+          crossed: Boolean(crossed[`${q.id}:${index}`]),
+          crossKey: `${q.id}:${index}`,
+          btnAttrs: `data-tn-rq="${esc(q.id)}" data-tn-val="${esc(opt)}" aria-pressed="${value === opt}"`,
+        };
+      }),
+    });
   } else if (!inlinePrompt?.hasInlineBlank) {
     bodyHtml = `<div style="margin-top:4px;">${inputHtml}</div>`;
   }

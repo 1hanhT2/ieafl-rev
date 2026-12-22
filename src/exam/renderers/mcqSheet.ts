@@ -1,6 +1,6 @@
-import { renderExplainWhyTrigger, renderLetterTileGroup, renderOptionList, renderQuestionBadge, renderQuestionCard } from '../../ui/questionPrimitives';
+import { renderExplainWhyTrigger, renderOptionList, renderQuestionBadge, renderQuestionCard } from '../../ui/questionPrimitives';
 import type { McqSheetSection, RenderStructuredExamArgs } from '../types';
-import { formatQuestionStem, isBareLetterOptionSet } from '../blockRenderer';
+import { formatQuestionStem } from '../blockRenderer';
 import { esc, normWord, optionLetter } from '../grading';
 import { getSectionAnsweredCount } from '../palette';
 import { emptyReviewItems, filterReviewItems, renderReviewExplanation, renderSectionHeader, renderYourAnswersStrip } from './shared';
@@ -40,7 +40,6 @@ export function renderMcqSheetSection(section: McqSheetSection, args: RenderStru
                   options: it.options,
                 })}</div>`
               : '';
-            const bareLetters = isBareLetterOptionSet(it.options);
             return renderQuestionCard({
               id: `ws-q-${it.num}`,
               num: it.num,
@@ -49,35 +48,23 @@ export function renderMcqSheetSection(section: McqSheetSection, args: RenderStru
               correct: isCorrect,
               badge: renderQuestionBadge({ qid: it.id, num: it.num, channel: 'reading', flagged, disabled: args.paused }),
               promptHtml: `${formatQuestionStem(it.stem)}${it.tag ? ` <span class="ws-mcq-tag t-micro">${esc(it.tag)}</span>` : ''}`,
-              bodyHtml: bareLetters
-                ? renderLetterTileGroup({
-                    variant: 'mm',
-                    locked,
-                    ariaLabel: `Question ${it.num} options`,
-                    options: it.options.map((opt) => ({
-                      letter: opt.trim(),
-                      selected: val === opt,
-                      isKey: args.submitted && normWord(opt) === normWord(it.answer),
-                      btnAttrs: `data-tn-rq="${esc(it.id)}" data-tn-val="${esc(opt)}"`,
-                    })),
-                  })
-                : renderOptionList({
-                    locked,
-                    crossAttr: 'data-cross',
-                    items: it.options.map((opt, oi) => {
-                      const letterMatch = /^([A-Z])[.)]\s+(.*)$/.exec(opt.trim());
-                      return {
-                        value: opt,
-                        letter: letterMatch ? letterMatch[1] : String.fromCharCode(65 + oi),
-                        label: letterMatch ? letterMatch[2] : opt,
-                        selected: val === opt,
-                        isKey: args.submitted && normWord(opt) === normWord(it.answer),
-                        crossed: Boolean(args.crossed[`${it.id}:${oi}`]),
-                        crossKey: `${it.id}:${oi}`,
-                        btnAttrs: `data-tn-rq="${esc(it.id)}" data-tn-val="${esc(opt)}"`,
-                      };
-                    }),
-                  }),
+              bodyHtml: renderOptionList({
+                locked,
+                crossAttr: 'data-cross',
+                items: it.options.map((opt, oi) => {
+                  const letterMatch = /^([A-Z])[.)]\s*(.*)$/.exec(opt.trim());
+                  return {
+                    value: opt,
+                    letter: letterMatch ? letterMatch[1] : String.fromCharCode(65 + oi),
+                    label: letterMatch ? (letterMatch[2] || letterMatch[1]) : opt,
+                    selected: val === opt,
+                    isKey: args.submitted && normWord(opt) === normWord(it.answer),
+                    crossed: Boolean(args.crossed[`${it.id}:${oi}`]),
+                    crossKey: `${it.id}:${oi}`,
+                    btnAttrs: `data-tn-rq="${esc(it.id)}" data-tn-val="${esc(opt)}"`,
+                  };
+                }),
+              }),
               feedbackHtml,
             });
           })

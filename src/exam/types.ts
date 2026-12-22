@@ -123,6 +123,8 @@ export interface WordFormPassageSection extends ExamSectionBlockBase {
 export interface ErrorCorrectionSection extends ExamSectionBlockBase {
   template: 'error-correction';
   passageTitle?: string;
+  /** Defaults to true when omitted; set false for unnumbered prose passages. */
+  lineNumbered?: boolean;
   lines: ErrorCorrectionLine[];
   keys: ErrorCorrectionKey[];
 }

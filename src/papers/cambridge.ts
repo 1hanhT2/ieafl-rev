@@ -8,6 +8,7 @@ import cam17T3Listening from '../data/cam17T3Listening.json';
 import cam17T4Listening from '../data/cam17T4Listening.json';
 import type { TextNativeListeningPaper } from '../textNativeListening';
 import { answerFields, ocrCuesForPages, ocrForPages, pages, readingBlock } from '../ocr/parseReadingOcr';
+import { WRITING_VISUALS } from '../data/writingVisuals';
 
 const transcribedListeningGlob = import.meta.glob('../data/transcribed/*-l.json', { eager: true }) as Record<
   string,
@@ -110,6 +111,8 @@ for (const paper of camTests) {
     ),
   });
 
+  const visual = WRITING_VISUALS[`${id}-w`];
+
   paperWriting.push({
     id: `${id}-w`,
     examId: 'ielts',
@@ -128,7 +131,9 @@ for (const paper of camTests) {
         task: 'task1',
         minWords: 150,
         prompt: paper.task1,
-        paperPages: pages(folder, writing),
+        ...(visual
+          ? { charts: visual.charts, tables: visual.tables }
+          : { paperPages: pages(folder, writing) }),
       },
       {
         id: `${id}-task2`,
@@ -137,7 +142,6 @@ for (const paper of camTests) {
         task: 'task2',
         minWords: 250,
         prompt: paper.task2,
-        paperPages: pages(folder, writing + 1),
       },
     ],
   });

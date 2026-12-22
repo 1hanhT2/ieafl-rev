@@ -1,3 +1,4 @@
+import { renderRootWordChip } from '../../ui/questionPrimitives';
 import type { RenderStructuredExamArgs, WordFormPassageSection, WordFormSentencesSection } from '../types';
 import { esc, matchesObjectiveAnswer } from '../grading';
 import { getSectionAnsweredCount } from '../palette';
@@ -66,6 +67,20 @@ export function renderWordFormSentencesSection(
   `;
 }
 
+function renderPassageTextWithExampleRoots(text: string): string {
+  const re = /\(\s*0\s*\.\s*([A-Z][A-Za-z'-]*)\s*\)/g;
+  let html = '';
+  let cursor = 0;
+  for (const m of text.matchAll(re)) {
+    const start = m.index ?? 0;
+    html += esc(text.slice(cursor, start));
+    html += renderRootWordChip(m[1], { isExample: true, exampleLabel: '0' });
+    cursor = start + m[0].length;
+  }
+  html += esc(text.slice(cursor));
+  return html;
+}
+
 export function renderPassageWithInlineInputs(
   paragraphs: string[],
   itemsById: Map<string, { id: string; num: number; answer: string; rootWord?: string }>,
@@ -79,7 +94,7 @@ export function renderPassageWithInlineInputs(
       const html = tokens
         .map((tok) => {
           const m = tok.match(/^\{\{([^}]+)\}\}$/);
-          if (!m) return esc(tok);
+          if (!m) return mode === 'word-form' ? renderPassageTextWithExampleRoots(tok) : esc(tok);
           const itemId = m[1];
           const item = itemsById.get(itemId);
           if (!item) return '';
@@ -97,7 +112,7 @@ export function renderPassageWithInlineInputs(
             }
             const rootChip =
               mode === 'word-form' && item.rootWord
-                ? `<span class="ws-wf-root-chip">(${esc(item.rootWord.toUpperCase())})</span>`
+                ? renderRootWordChip(item.rootWord)
                 : '';
             return `<span class="tn-blank-wrap" id="ws-q-${item.num}" data-q-num="${item.num}">${badge}<input type="text" class="tn-blank-input${state}" data-rq-inline="${esc(item.id)}" data-q-num="${item.num}" data-wf-rail-target="${esc(item.id)}" value="${esc(val)}" placeholder="…" autocomplete="off" spellcheck="false" aria-label="Blank ${item.num}" ${args.submitted || args.paused ? 'disabled' : ''}/>${rootChip}</span>`;
           }

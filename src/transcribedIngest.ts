@@ -6,7 +6,7 @@ import type {
   WritingPrompt,
   WritingTaskBlock,
 } from './workspaceData';
-import type { ExamSectionBlock } from './examTemplates';
+import type { ExamSectionBlock, ErrorCorrectionKey, ErrorCorrectionSection, WordFormPassageItem, WordFormPassageSection } from './examTemplates';
 import type { ExamTier } from './examCatalog';
 import type { TextNativeListeningPart } from './textNativeListening';
 import { HSGQG_WRITING_VISUALS } from './data/hsgqgWritingVisuals';
@@ -584,6 +584,174 @@ export interface TranscribedHsgqgMeta {
   writingId: string | null;
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function maybeConvertWordFormPassage(sec: Record<string, unknown>): WordFormPassageSection | null {
+  if (sec.template !== 'reading-split') return null;
+  const rawParagraphs = Array.isArray(sec.paragraphs)
+    ? (sec.paragraphs as Array<{ text?: string }>)
+        .map((p) => String(p?.text ?? '').trim())
+        .filter(Boolean)
+    : [];
+  const rawQuestions = Array.isArray(sec.questions)
+    ? (sec.questions as Array<Record<string, unknown>>)
+    : [];
+  if (!rawParagraphs.length || !rawQuestions.length) return null;
+
+  const qByNum = new Map<number, Record<string, unknown>>();
+  rawQuestions.forEach((q, i) => {
+    const num = Number(q.num ?? i + 1);
+    if (Number.isFinite(num)) qByNum.set(num, q);
+  });
+
+  let joined = rawParagraphs.join('\n\n');
+  if (sec.id === 'hsgqg-2023-24-lexico-wordform') {
+    joined = joined.replace(
+      'positive and (NEGATE) connotations',
+      'positive and negative (0. NEGATE) connotations'
+    );
+  }
+
+  const tokenRe = /\(\s*(\d+)\s*\.\s*([A-Z][A-Za-z'-]*)\s*\)/g;
+  const rootByNum = new Map<number, string>();
+  const converted = joined.replace(tokenRe, (match, rawNum: string, root: string) => {
+    const num = Number(rawNum);
+    const q = qByNum.get(num);
+    if (!q) return match;
+    if (!rootByNum.has(num)) rootByNum.set(num, root);
+    const qid = String(q.id ?? `q${num}`);
+    return `{{${qid}}}`;
+  });
+
+  if (rootByNum.size < 2) return null;
+
+  const passageParagraphs = converted
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const items: WordFormPassageItem[] = rawQuestions.map((q, i) => {
+    const num = Number(q.num ?? i + 1);
+    const id = String(q.id ?? `q${num}`);
+    const acceptedAnswers = Array.isArray(q.acceptedAnswers)
+      ? q.acceptedAnswers.map((a) => String(a ?? '').trim()).filter(Boolean)
+      : undefined;
+    return {
+      id,
+      num,
+      rootWord: rootByNum.get(num) ?? '',
+      answer: String(q.answer ?? '').trim(),
+      ...(acceptedAnswers && acceptedAnswers.length ? { acceptedAnswers } : {}),
+      explanation: String(q.explanation ?? '').trim(),
+    };
+  });
+
+  return {
+    id: String(sec.id ?? ''),
+    shortLabel: String(sec.shortLabel ?? '').trim(),
+    title: String(sec.title ?? '').trim(),
+    instructions: String(sec.instructions ?? '').trim(),
+    template: 'word-form-passage',
+    passageTitle: String(sec.passageTitle ?? '').trim(),
+    passageParagraphs,
+    items,
+  };
+}
+
+function maybeConvertErrorCorrection(sec: Record<string, unknown>): ErrorCorrectionSection | null {
+  if (sec.template !== 'reading-split') return null;
+  const secId = String(sec.id ?? '').toLowerCase();
+  const instructions = String(sec.instructions ?? '').trim();
+  const isErrorLike =
+    secId.includes('error') || /grammatical mistakes|underline the mistakes/i.test(instructions);
+  if (!isErrorLike) return null;
+
+  const rawQuestions = Array.isArray(sec.questions)
+    ? (sec.questions as Array<Record<string, unknown>>)
+    : [];
+  const rawParagraphs = Array.isArray(sec.paragraphs)
+    ? (sec.paragraphs as Array<{ text?: string }>)
+        .map((p) => String(p?.text ?? '').trim())
+        .filter(Boolean)
+    : [];
+  if (!rawQuestions.length || !rawParagraphs.length) return null;
+
+  const arrowRe = /\s*(?:→|->)\s*/;
+  if (!rawQuestions.every((q) => arrowRe.test(String(q.answer ?? '')))) return null;
+
+  const lines = rawParagraphs
+    .join('\n\n')
+    .split(/\n{2,}/)
+    .map((text) => text.trim())
+    .filter(Boolean)
+    .map((text, idx) => ({ lineNum: idx + 1, text }));
+
+  const keys: ErrorCorrectionKey[] = rawQuestions.map((q, i) => {
+    const num = Number(q.num ?? i + 1);
+    const id = String(q.id ?? `q${num}`);
+    const rawAnswer = String(q.answer ?? '').trim();
+    const parts = rawAnswer.split(arrowRe);
+    const mistake = (parts[0] ?? '').trim();
+    const rightSide = parts.slice(1).join(' → ').trim();
+    const rightAlts = rightSide
+      .split(/\s*\/\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const primaryCorrection = rightAlts[0] ?? '';
+
+    const acceptedCorrections: string[] = [];
+    const seen = new Set<string>();
+    const pushUnique = (val: string) => {
+      const s = val.trim();
+      if (!s) return;
+      const key = s.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        acceptedCorrections.push(s);
+      }
+    };
+    rightAlts.forEach(pushUnique);
+    if (Array.isArray(q.acceptedAnswers)) {
+      for (const entry of q.acceptedAnswers) {
+        String(entry ?? '')
+          .split(/\s*\/\s*/)
+          .forEach(pushUnique);
+      }
+    }
+
+    let lineNum = 1;
+    if (mistake) {
+      const wholeWordRe = new RegExp(`\\b${escapeRegExp(mistake)}\\b`, 'i');
+      const found = lines.find((ln) => wholeWordRe.test(ln.text));
+      if (found) lineNum = found.lineNum;
+    }
+
+    return {
+      id,
+      num,
+      lineNum,
+      mistake,
+      correction: primaryCorrection,
+      ...(acceptedCorrections.length ? { acceptedCorrections } : {}),
+      explanation: String(q.explanation ?? '').trim(),
+    };
+  });
+
+  return {
+    id: String(sec.id ?? ''),
+    shortLabel: String(sec.shortLabel ?? '').trim(),
+    title: String(sec.title ?? '').trim(),
+    instructions,
+    template: 'error-correction',
+    lineNumbered: false,
+    passageTitle: String(sec.passageTitle ?? '').trim(),
+    lines,
+    keys,
+  } as ErrorCorrectionSection;
+}
+
 export function ingestTranscribedPaper(paper: RawTranscribedPaper) {
   const listeningTests: ListeningTest[] = [];
   const readingTests: ReadingTest[] = [];
@@ -596,7 +764,13 @@ export function ingestTranscribedPaper(paper: RawTranscribedPaper) {
   for (const sec of paper.sections || []) {
     const kind = classifySection(sec);
     if (kind === 'listening') listeningSecs.push(sec);
-    else if (kind === 'lexico') lexicoSecs.push(sec as unknown as ExamSectionBlock);
+    else if (kind === 'lexico') {
+      const normalized =
+        maybeConvertWordFormPassage(sec) ??
+        maybeConvertErrorCorrection(sec) ??
+        (sec as unknown as ExamSectionBlock);
+      lexicoSecs.push(normalized);
+    }
     else if (kind === 'reading') readingSecs.push(sec as unknown as ExamSectionBlock);
     else if (kind === 'writing') writingSecs.push(sec);
   }

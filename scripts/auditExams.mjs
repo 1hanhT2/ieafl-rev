@@ -93,6 +93,9 @@ const RULE_META = {
   'duplicate-or-leaked-prompt': { category: 'data-hygiene', severity: 'high', label: 'Duplicate, leaked, or placeholder prompt' },
   'missing-or-invalid-key': { category: 'data-hygiene', severity: 'critical', label: 'Missing or out-of-range answer key' },
   'empty-content-block': { category: 'data-hygiene', severity: 'high', label: 'Empty passage, questions, or section block' },
+  'error-correction-as-reading-split': { category: 'renderer', severity: 'high', label: 'Error-correction passage rendered as reading-split instead of error-correction template' },
+  'wordform-passage-as-reading-split': { category: 'renderer', severity: 'high', label: 'Word-formation passage rendered as reading-split instead of word-formation template' },
+  'insertion-mcq-as-letter-tile': { category: 'renderer', severity: 'medium', label: '4-option insertion MCQ rendered as bare letter-tile options' },
 };
 
 // ---------------------------------------------------------------------------
@@ -459,10 +462,41 @@ try {
       }
     }
 
-    // Redundant option label: rendered <span class="tn-opt-letter">X</span><span>[X]</span> or <span>X</span>
-    const isRedundantRendered = html
-      ? hasRenderedRedundantOptionLabel(cardHtml)
-      : hasRedundantLetterOptions(options);
+    // Guard: 4-option insertion MCQ must render as standard vertical MCQ rows, NOT 30x30 .ws-mm-btn letter tiles
+    const isInsertionMcqSet =
+      Array.isArray(options) &&
+      options.length === 4 &&
+      options.every((o, i) => {
+        const letter = String.fromCharCode(65 + i);
+        const val = String(o ?? '').trim();
+        return /^(?:[A-D][.)]\s*)?(?:\[[A-D]\]|\([A-D]\)|[A-D][.)]?)$/i.test(val) && val.toUpperCase().includes(letter);
+      }) &&
+      (/(?:\[A\][\s\S]*\[B\][\s\S]*\[C\][\s\S]*\[D\]|\(A\)[\s\S]*\(B\)[\s\S]*\(C\)[\s\S]*\(D\))/.test(stem) ||
+        /\bwhere\s+(?:does|would)\s+(?:this|the)\s+sentence\b|\bbest\s+(?:fit|indicat)|\bbelong\b|\binsert(?:ed)?\b/i.test(stem));
+    if (isInsertionMcqSet) {
+      const hasLetterTileMarkup = /\bws-mm-btn\b/.test(cardHtml);
+      if (hasLetterTileMarkup) {
+        addFinding({
+          rule: 'insertion-mcq-as-letter-tile',
+          severity: 'medium',
+          skill: 'reading',
+          testId: test.id,
+          testTitle: test.title,
+          sectionId: sec?.id,
+          sectionTitle: sec?.title,
+          qNum: num,
+          message: `4-option insertion MCQ Q${num} rendered as .ws-mm-btn letter tiles instead of standard vertical MCQ rows`,
+          snippet: `${stem.slice(0, 90)} | options: ${options.join(' / ')}`,
+        });
+      }
+    }
+
+    // Redundant option label: skip intentional 4-option insertion MCQs (rendered as normal A/B/C/D MCQ rows per UX spec)
+    const isRedundantRendered = isInsertionMcqSet
+      ? false
+      : html
+        ? hasRenderedRedundantOptionLabel(cardHtml)
+        : hasRedundantLetterOptions(options);
     if (isRedundantRendered) {
       addFinding({
         rule: 'redundant-option-label',
@@ -761,6 +795,42 @@ try {
         if (sec.template === 'reading-split') {
           const qs = sec.questions || [];
           stats.totalQuestions += qs.length;
+
+          // Guard: error-correction passage accidentally typed as reading-split
+          const secInstr = String(sec.instructions ?? '');
+          if (
+            /\b(?:underline|identify|find)\b[\s\S]{0,60}\b(?:mistake|error)s?\b/i.test(secInstr) &&
+            /\bcorrect\b/i.test(secInstr)
+          ) {
+            addFinding({
+              rule: 'error-correction-as-reading-split',
+              severity: 'high',
+              skill: 'reading',
+              testId: test.id,
+              testTitle: test.title,
+              sectionId: sec.id,
+              sectionTitle: sec.title,
+              message: 'reading-split section instructions ask to underline/find and correct mistakes — should use error-correction template',
+              snippet: secInstr,
+            });
+          }
+
+          // Guard: word-formation passage (>= 2 numbered bracketed root words `(N. WORD)`) typed as reading-split
+          const passageJoined = (sec.paragraphs || []).map((p) => String(p.text ?? '')).join('\n');
+          const rootWordMatches = passageJoined.match(/\(\s*\d{1,2}\s*[.)]\s*[A-Z][A-Z\s-]{1,28}\)/g) || [];
+          if (rootWordMatches.length >= 2) {
+            addFinding({
+              rule: 'wordform-passage-as-reading-split',
+              severity: 'high',
+              skill: 'reading',
+              testId: test.id,
+              testTitle: test.title,
+              sectionId: sec.id,
+              sectionTitle: sec.title,
+              message: `reading-split passage contains ${rootWordMatches.length} numbered bracketed root words (N. WORD) — should use word-formation template`,
+              snippet: rootWordMatches.slice(0, 6).join(' '),
+            });
+          }
 
           if ((!sec.paragraphs || sec.paragraphs.length === 0) && (!sec.paperPages || sec.paperPages.length === 0)) {
             addFinding({

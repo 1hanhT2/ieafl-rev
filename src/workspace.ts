@@ -1,5 +1,5 @@
 import type { User } from 'firebase/auth';
-import { escHtml } from './ui/questionPrimitives';
+import { escHtml, tokenizeErrorLine } from './ui/questionPrimitives';
 import { drawMicWave, drawNecTest, mountNecExam, updateNecClock, type NecScreen } from './ui/necSpeaking';
 import { collection, doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import {
@@ -181,7 +181,6 @@ import {
   type RenderStructuredExamArgs,
   type SharedReadingQuestionGroup,
   renderSatReferenceModal,
-  renderErrorSelection,
   renderStructuredExamBody,
   renderUnifiedListeningQuestion,
   renderUnifiedReadingBank,
@@ -281,6 +280,7 @@ export function createWorkspaceController(
   let readingTestIdx = 0;
   let readingReviewFilter: 'all' | 'wrong' | 'flagged' = 'all';
   let readingSectionIdx = 0;
+  let lastErrPickRowId: string | null = null;
   let satQuestionIdx = 0;
   let satModule2Unlocked = false;
   type ReadingMobilePane = 'passage' | 'questions';
@@ -1521,6 +1521,7 @@ export function createWorkspaceController(
       stopSectionTimer('reading');
       readingTestIdx = idx >= 0 ? idx : 0;
       readingSectionIdx = 0;
+      lastErrPickRowId = null;
       satQuestionIdx = 0;
       satModule2Unlocked = false;
       readingMobilePane = 'passage';
@@ -3765,7 +3766,7 @@ export function createWorkspaceController(
                   ${renderClockButton('ws-reading-clock', readingTimeLeft, getActiveClockTotalSec(), paused)}
                   ${readingPhase === 'submitted' ? '' : renderGlobalPauseBtn('ws-reading-pause-btn', paused, 'Reading')}
                   <button type="button" class="chip-toggle ws-icon-btn t-micro" id="ws-reading-reset-btn" aria-label="Reset Reading section" title="Reset Reading section">${iconRetrySvg()}</button>
-                  ${renderExamToolsMenu(true)}
+                  ${renderExamToolsMenu(activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx))}
                 </div>`;
               }
               if (activeTab === 'listening' && listeningPhase !== 'idle') {
@@ -3878,8 +3879,12 @@ export function createWorkspaceController(
       }
     }
 
+    if (!activeViewHasHighlighter(test, readingSectionIdx)) return;
+
     const bodies = host.querySelectorAll<HTMLElement>('.ws-passage-body, #ws-passage-body');
-    const passageBodies = Array.from(bodies).filter((body) => !body.querySelector('.ws-passage-body'));
+    const passageBodies = Array.from(bodies).filter(
+      (body) => !body.querySelector('.ws-passage-body') && !body.closest('[data-err-passage]')
+    );
     if (!passageBodies.length) return;
     for (const [bodyIndex, body] of passageBodies.entries()) {
       const section = body.closest('[data-reading-split]')?.getAttribute('aria-label');
@@ -3941,11 +3946,19 @@ export function createWorkspaceController(
   }
 
   function getReadingSelection(): Range | undefined {
+    if (!activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx)) return;
     const selection = window.getSelection();
     if (!selection?.rangeCount || selection.isCollapsed || !selection.toString().trim()) return;
     const range = selection.getRangeAt(0);
     const bodies = rootEl?.querySelectorAll('.ws-passage-body, #ws-passage-body');
-    if (Array.from(bodies ?? []).some((body) => body.contains(range.startContainer) && body.contains(range.endContainer))) {
+    if (
+      Array.from(bodies ?? []).some(
+        (body) =>
+          !body.closest('[data-err-passage]') &&
+          body.contains(range.startContainer) &&
+          body.contains(range.endContainer)
+      )
+    ) {
       return range;
     }
   }
@@ -3959,11 +3972,15 @@ export function createWorkspaceController(
   const dismissedContinueUsers = new Set<string>();
 
   function applyReadingHighlight(customRange?: Range, customColor?: 'yellow' | 'pink' | 'mint' | 'blue'): boolean {
+    if (!activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx)) return false;
     const selection = customRange ?? getReadingSelection();
     if (!selection) return false;
     const bodies = rootEl?.querySelectorAll('.ws-passage-body, #ws-passage-body');
     const inPassage = Array.from(bodies ?? []).some(
-      (body) => body.contains(selection.startContainer) && body.contains(selection.endContainer)
+      (body) =>
+        !body.closest('[data-err-passage]') &&
+        body.contains(selection.startContainer) &&
+        body.contains(selection.endContainer)
     );
     if (!inPassage) return false;
     const color = customColor ?? readingHighlightColor;
@@ -4116,42 +4133,45 @@ export function createWorkspaceController(
 
   function bindReadingComfort(root: HTMLElement): void {
     const host = root.querySelector<HTMLElement>('.ws-pause-host');
+    const hasHighlighter = activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx);
     const popover = root.querySelector<HTMLElement>('.ws-hl-popover');
-    host?.addEventListener('mouseup', (event) => {
-      if (!popover || (event.target as Element).closest('.ws-hl-popover')) return;
-      const selection = getReadingSelection();
-      popover.hidden = !selection;
-      if (!selection) return;
-      const bounds = selection.getBoundingClientRect();
-      popover.style.left = `${Math.max(8, Math.min(window.innerWidth - popover.offsetWidth - 8, bounds.left))}px`;
-      popover.style.top = `${Math.max(8, bounds.top - popover.offsetHeight - 8)}px`;
-    });
-    const swatches = root.querySelectorAll<HTMLButtonElement>('[data-hl-swatch]');
-    swatches.forEach((button) => {
-      button.addEventListener('mousedown', (event) => event.preventDefault());
-      button.addEventListener('click', () => {
-        const color = highlightColors.find((item) => item === button.dataset.hlSwatch);
-        if (!color) return;
-        readingHighlightColor = color;
-        swatches.forEach((swatch) => {
-          if (popover?.contains(swatch)) return;
-          const active = swatch.dataset.hlSwatch === color;
-          swatch.classList.toggle('is-active', active);
-          swatch.setAttribute('aria-pressed', String(active));
-        });
-        applyReadingHighlight();
+    if (hasHighlighter) {
+      host?.addEventListener('mouseup', (event) => {
+        if (!popover || (event.target as Element).closest('.ws-hl-popover')) return;
+        const selection = getReadingSelection();
+        popover.hidden = !selection;
+        if (!selection) return;
+        const bounds = selection.getBoundingClientRect();
+        popover.style.left = `${Math.max(8, Math.min(window.innerWidth - popover.offsetWidth - 8, bounds.left))}px`;
+        popover.style.top = `${Math.max(8, bounds.top - popover.offsetHeight - 8)}px`;
       });
-    });
-    root.querySelector('[data-hl-clear]')?.addEventListener('click', () => {
-      readingHighlights = [];
-      saveReadingHighlights();
-    });
-    host?.addEventListener('click', (event) => {
-      const mark = (event.target as Element).closest<HTMLElement>('[data-reading-highlight]');
-      if (!mark || getReadingSelection()) return;
-      readingHighlights.splice(Number(mark.dataset.readingHighlight), 1);
-      saveReadingHighlights();
-    });
+      const swatches = root.querySelectorAll<HTMLButtonElement>('[data-hl-swatch]');
+      swatches.forEach((button) => {
+        button.addEventListener('mousedown', (event) => event.preventDefault());
+        button.addEventListener('click', () => {
+          const color = highlightColors.find((item) => item === button.dataset.hlSwatch);
+          if (!color) return;
+          readingHighlightColor = color;
+          swatches.forEach((swatch) => {
+            if (popover?.contains(swatch)) return;
+            const active = swatch.dataset.hlSwatch === color;
+            swatch.classList.toggle('is-active', active);
+            swatch.setAttribute('aria-pressed', String(active));
+          });
+          applyReadingHighlight();
+        });
+      });
+      root.querySelector('[data-hl-clear]')?.addEventListener('click', () => {
+        readingHighlights = [];
+        saveReadingHighlights();
+      });
+      host?.addEventListener('click', (event) => {
+        const mark = (event.target as Element).closest<HTMLElement>('[data-reading-highlight]');
+        if (!mark || getReadingSelection()) return;
+        readingHighlights.splice(Number(mark.dataset.readingHighlight), 1);
+        saveReadingHighlights();
+      });
+    }
     root.querySelectorAll<HTMLButtonElement>('[data-reading-text-size]').forEach((button, _, buttons) => {
       button.addEventListener('click', () => {
         const size = sizes.find((item) => item === button.dataset.readingTextSize);
@@ -5496,6 +5516,7 @@ export function createWorkspaceController(
         readingReviewFilter = 'all';
         stopSectionTimer('reading');
         readingSectionIdx = 0;
+        lastErrPickRowId = null;
         satQuestionIdx = 0;
         satModule2Unlocked = false;
         readingMobilePane = 'passage';
@@ -5522,6 +5543,7 @@ export function createWorkspaceController(
           const nextIdx = Number(btn.dataset.readingSec);
           if (Number.isNaN(nextIdx) || (isSatPerQuestionExam(currentTest) && !canNavigateSatModule(nextIdx))) return;
           readingSectionIdx = nextIdx;
+          lastErrPickRowId = null;
           if (nextIdx >= 0) {
             const firstInSec = getTestPaletteItems(currentTest, readingAnswers, readingFlags).find(
               (p) => p.sectionIdx === nextIdx
@@ -5542,6 +5564,7 @@ export function createWorkspaceController(
           if (unanswered > 0 && !window.confirm(`You still have ${unanswered} unanswered question(s) in Module 1. Once you move to Module 2, Module 1 will be locked. Continue?`)) return;
           satModule2Unlocked = true;
           readingSectionIdx = 1;
+          lastErrPickRowId = null;
           satQuestionIdx = 0;
           satNavOpen = false;
           readingActiveQ = second.items[0]?.num ?? 1;
@@ -5555,6 +5578,7 @@ export function createWorkspaceController(
           const modIdx = Number(btn.dataset.satMod);
           if (!Number.isInteger(modIdx) || modIdx < 0 || !canNavigateSatModule(modIdx)) return;
           readingSectionIdx = Math.max(0, modIdx);
+          lastErrPickRowId = null;
           satQuestionIdx = 0;
           satNavOpen = false;
           const firstInMod = getTestPaletteItems(currentTest, readingAnswers, readingFlags).find(
@@ -5708,77 +5732,140 @@ export function createWorkspaceController(
         });
       });
 
-      // Error correction line-click helper -> drops line number into next empty row and focuses mistake field
-      rootEl.querySelectorAll<HTMLElement>('[data-err-select-line]:not([data-err-locked])').forEach((line) => {
-        const recordSelection = () => {
+      // Helper: preserve scroll positions across full render() calls in Error Correction & Gapped Text handlers
+      const renderPreservingScroll = (): void => {
+        const winY = window.scrollY;
+        const selectors = ['.ws-err-lines', '.ws-err-passage', '.ws-err-table-wrap', '.ws-err-slots', '.ws-gapped-article', '.ws-gap-bank', '.ws-passage-pane', '.ws-questions-pane'];
+        const saved = selectors.map((sel) => [sel, rootEl?.querySelector<HTMLElement>(sel)?.scrollTop ?? 0] as const);
+        render();
+        saved.forEach(([sel, top]) => {
+          const el = rootEl?.querySelector<HTMLElement>(sel);
+          if (el) el.scrollTop = top;
+        });
+        window.scrollTo({ top: winY, left: window.scrollX, behavior: 'instant' as ScrollBehavior });
+      };
+
+      const findErrorSectionForLine = (
+        lineNum: number,
+        el?: HTMLElement
+      ): Extract<(typeof currentTest.sections extends Array<infer T> | undefined ? T : never), { template: 'error-correction' }> | undefined => {
+        const sections = currentTest.sections ?? [];
+        if (readingSectionIdx >= 0) {
+          const active = sections[readingSectionIdx];
+          if (active?.template === 'error-correction') return active;
+        }
+        const label = el?.closest<HTMLElement>('section[aria-label]')?.getAttribute('aria-label');
+        if (label) {
+          const byLabel = sections.find(
+            (s): s is typeof s & { template: 'error-correction' } =>
+              s.template === 'error-correction' && s.title === label
+          );
+          if (byLabel) return byLabel;
+        }
+        return sections.find(
+          (s): s is typeof s & { template: 'error-correction' } =>
+            s.template === 'error-correction' && s.lines.some((ln) => ln.lineNum === lineNum)
+        );
+      };
+
+      // Error correction custom click-to-pick word / extend span / clear / focus chip
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-err-word-line]').forEach((wordBtn) => {
+        wordBtn.addEventListener('click', () => {
           if (readingPhase !== 'active' || !rootEl) return;
-          const selection = window.getSelection();
-          if (!selection || selection.isCollapsed || !selection.rangeCount) return;
-          const range = selection.getRangeAt(0);
-          if (!line.contains(range.startContainer) || !line.contains(range.endContainer)) return;
-          const mistake = selection.toString().trim();
-          if (!mistake) return;
-          const inputs = Array.from(rootEl.querySelectorAll<HTMLInputElement>('[data-err-field="mistake"]'));
-          const target = inputs.find((input) => !input.value.trim());
-          const rowId = target?.dataset.errRow;
-          if (!target || !rowId) return;
-          readingAnswers[`${rowId}:line`] = line.dataset.errSelectLine || '';
-          readingAnswers[`${rowId}:mistake`] = mistake;
-          readingActiveQ = Number(target.dataset.qNum) || readingActiveQ;
-          saveReadingDraft();
-          selection.removeAllRanges();
-          render();
-          rootEl?.querySelector<HTMLInputElement>(`[data-err-row="${CSS.escape(rowId)}"][data-err-field="correction"]`)?.focus({ preventScroll: true });
-        };
-        line.addEventListener('mouseup', recordSelection);
-        line.addEventListener('touchend', () => window.setTimeout(recordSelection, 0));
-        line.addEventListener('click', (event) => {
-          const target = event.target as HTMLElement;
-          const marker = target.closest<HTMLButtonElement>('[data-err-marker]');
-          if (marker) {
-            const remove = marker.parentElement?.querySelector<HTMLButtonElement>('[data-err-remove]');
-            if (!remove) return;
-            remove.hidden = !remove.hidden;
-            marker.setAttribute('aria-expanded', String(!remove.hidden));
-            if (!remove.hidden) remove.focus({ preventScroll: true });
+          const lineNum = Number(wordBtn.dataset.errWordLine);
+          const wordIdx = Number(wordBtn.dataset.errWordIdx);
+          const wordText = wordBtn.dataset.errWordText || wordBtn.textContent?.trim() || '';
+          if (!Number.isFinite(lineNum) || !Number.isFinite(wordIdx)) return;
+          const errSec = findErrorSectionForLine(lineNum, wordBtn);
+          const lineObj = errSec?.lines.find((ln) => ln.lineNum === lineNum);
+          if (!errSec || !lineObj) return;
+
+          // Try extending the last picked chip on the same line if adjacent and currently < 4 words
+          if (lastErrPickRowId && errSec.keys.some((k) => k.id === lastErrPickRowId)) {
+            const rawSpan = readingAnswers[`${lastErrPickRowId}:span`] || '';
+            const spanMatch = rawSpan.match(/^(\d+):(\d+):(\d+)$/);
+            if (spanMatch) {
+              const spanLine = Number(spanMatch[1]);
+              const s = Number(spanMatch[2]);
+              const e = Number(spanMatch[3]);
+              const isAdjacent = spanLine === lineNum && (wordIdx === e + 1 || wordIdx === s - 1);
+              if (isAdjacent && e - s + 1 < 4) {
+                const newStart = Math.min(s, wordIdx);
+                const newEnd = Math.max(e, wordIdx);
+                const wordTokens = tokenizeErrorLine(lineObj.text).filter((t) => t.isWord);
+                const startTok = wordTokens.find((t) => t.idx === newStart);
+                const endTok = wordTokens.find((t) => t.idx === newEnd);
+                if (startTok && endTok) {
+                  const rowId = lastErrPickRowId;
+                  const rowObj = errSec.keys.find((k) => k.id === rowId);
+                  readingAnswers[`${rowId}:mistake`] = lineObj.text.slice(startTok.start, endTok.end);
+                  readingAnswers[`${rowId}:span`] = `${lineNum}:${newStart}:${newEnd}`;
+                  if (rowObj) readingActiveQ = rowObj.num;
+                  saveReadingDraft();
+                  renderPreservingScroll();
+                  rootEl
+                    ?.querySelector<HTMLInputElement>(
+                      `[data-err-field="correction"][data-err-row="${CSS.escape(rowId)}"]`
+                    )
+                    ?.focus({ preventScroll: true });
+                  return;
+                }
+              }
+            }
+          }
+
+          // Otherwise pick into the first empty mistake slot
+          const emptySlot = errSec.keys.find((row) => !(readingAnswers[`${row.id}:mistake`] || '').trim());
+          if (!emptySlot) {
+            setNotice('All mistake slots are filled — clear one (×) to pick another word.', 'err');
             return;
           }
-          const remove = target.closest<HTMLButtonElement>('[data-err-remove]');
-          const rowId = remove?.dataset.errRemove;
-          if (!rowId || readingPhase !== 'active') return;
+          readingAnswers[`${emptySlot.id}:line`] = String(lineNum);
+          readingAnswers[`${emptySlot.id}:mistake`] = wordText;
+          readingAnswers[`${emptySlot.id}:span`] = `${lineNum}:${wordIdx}:${wordIdx}`;
+          lastErrPickRowId = emptySlot.id;
+          readingActiveQ = emptySlot.num;
+          saveReadingDraft();
+          renderPreservingScroll();
+          rootEl
+            ?.querySelector<HTMLInputElement>(
+              `[data-err-field="correction"][data-err-row="${CSS.escape(emptySlot.id)}"]`
+            )
+            ?.focus({ preventScroll: true });
+        });
+      });
+
+      rootEl.querySelectorAll<HTMLButtonElement>('[data-err-clear-row]').forEach((clearBtn) => {
+        clearBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (readingPhase !== 'active') return;
+          const rowId = clearBtn.dataset.errClearRow;
+          if (!rowId) return;
           readingAnswers[`${rowId}:line`] = '';
           readingAnswers[`${rowId}:mistake`] = '';
           readingAnswers[`${rowId}:correction`] = '';
+          delete readingAnswers[`${rowId}:span`];
+          if (lastErrPickRowId === rowId) lastErrPickRowId = null;
           saveReadingDraft();
-          render();
+          renderPreservingScroll();
         });
       });
 
-      rootEl.querySelectorAll<HTMLButtonElement>('[data-err-line-pick]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const lineNum = btn.dataset.errLinePick;
-          if (!lineNum || !rootEl) return;
-          const lineInputs = Array.from(rootEl.querySelectorAll<HTMLInputElement>('[data-err-field="line"]'));
-          const targetInput =
-            lineInputs.find((i) => !i.value.trim()) ||
-            lineInputs.find((i) => Number(i.dataset.qNum) === readingActiveQ) ||
-            lineInputs[0];
-          if (!targetInput) return;
-          const rowId = targetInput.dataset.errRow;
+      rootEl.querySelectorAll<HTMLElement>('[data-err-pick-row]').forEach((chip) => {
+        chip.addEventListener('click', (event) => {
+          if ((event.target as Element).closest('[data-err-clear-row]')) return;
+          const rowId = chip.dataset.errPickRow;
           if (!rowId) return;
-          targetInput.value = lineNum;
-          readingAnswers[`${rowId}:line`] = lineNum;
-          saveReadingDraft();
-          readingActiveQ = Number(targetInput.dataset.qNum) || readingActiveQ;
-          syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
-          const mistakeInp = rootEl.querySelector<HTMLInputElement>(
-            `[data-err-row="${rowId}"][data-err-field="mistake"]`
-          );
-          mistakeInp?.focus();
+          lastErrPickRowId = rowId;
+          rootEl
+            ?.querySelector<HTMLInputElement>(
+              `[data-err-field="correction"][data-err-row="${CSS.escape(rowId)}"]`
+            )
+            ?.focus({ preventScroll: true });
         });
       });
 
-      // Error correction 3-column inputs (live sync without full re-render)
+      // Error correction inputs (live sync without losing focus)
       rootEl.querySelectorAll<HTMLInputElement>('[data-err-field]').forEach((inp) => {
         inp.addEventListener('focus', () => {
           const qn = Number(inp.dataset.qNum);
@@ -5789,50 +5876,16 @@ export function createWorkspaceController(
           const field = inp.dataset.errField;
           if (rowId && field) {
             readingAnswers[`${rowId}:${field}`] = inp.value;
+            if (field === 'mistake' || field === 'line') {
+              delete readingAnswers[`${rowId}:span`];
+            }
             saveReadingDraft();
             if (rootEl) {
               syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
-              rootEl.querySelectorAll<HTMLElement>('[data-err-select-line]').forEach((line) => {
-                const text = line.dataset.errOriginal || '';
-                const ranges = Array.from(rootEl!.querySelectorAll<HTMLInputElement>('[data-err-field="mistake"]'))
-                  .map((input, index) => {
-                    const id = input.dataset.errRow || '';
-                    const mistake = (readingAnswers[`${id}:mistake`] || '').trim();
-                    const start = readingAnswers[`${id}:line`] === line.dataset.errSelectLine && mistake ? text.indexOf(mistake) : -1;
-                    return { start, end: start + mistake.length, rowId: id, number: index + 1 };
-                  })
-                  .filter((range) => range.start >= 0)
-                  .sort((a, b) => a.start - b.start);
-                const fragment = document.createDocumentFragment();
-                let cursor = 0;
-                ranges.forEach((range) => {
-                  if (range.start < cursor) return;
-                  fragment.append(text.slice(cursor, range.start));
-                  const template = document.createElement('template');
-                  template.innerHTML = renderErrorSelection(text.slice(range.start, range.end), range.rowId, range.number, false);
-                  fragment.append(template.content);
-                  cursor = range.end;
-                });
-                fragment.append(text.slice(cursor));
-                line.replaceChildren(fragment);
-              });
             }
           }
         });
       });
-
-      // Helper: preserve scroll positions across full render() calls in Gapped Text handlers
-      const renderPreservingScroll = (): void => {
-        const winY = window.scrollY;
-        const selectors = ['.ws-gapped-article', '.ws-gap-bank', '.ws-passage-pane', '.ws-questions-pane'];
-        const saved = selectors.map((sel) => [sel, rootEl?.querySelector<HTMLElement>(sel)?.scrollTop ?? 0] as const);
-        render();
-        saved.forEach(([sel, top]) => {
-          const el = rootEl?.querySelector<HTMLElement>(sel);
-          if (el) el.scrollTop = top;
-        });
-        window.scrollTo({ top: winY, left: window.scrollX, behavior: 'instant' as ScrollBehavior });
-      };
 
       // Gapped Text: select active target gap slot
       rootEl.querySelectorAll<HTMLElement>('[data-gap-select-slot]').forEach((card) => {
@@ -5928,6 +5981,7 @@ export function createWorkspaceController(
             if (isSatPerQuestionExam(currentTest) && !canNavigateSatModule(targetSec)) return;
             if (!Number.isNaN(targetSec) && targetSec !== readingSectionIdx) {
               readingSectionIdx = targetSec;
+              lastErrPickRowId = null;
             }
           }
           if (window.innerWidth < 1024) setReadingMobilePane('questions');
@@ -6904,6 +6958,7 @@ export function createWorkspaceController(
 
   function onExternalHighlightRange(e: Event): void {
     if (activeTab !== 'reading') return;
+    if (!activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx)) return;
     const detail = (e as CustomEvent<{ range?: Range; color?: 'yellow' | 'pink' | 'mint' }>).detail;
     if (!detail?.range) return;
     const color = detail.color === 'mint' || detail.color === 'pink' ? detail.color : 'yellow';
@@ -7001,6 +7056,7 @@ export function createWorkspaceController(
             stopSectionTimer('reading');
             readingTestIdx = idx;
             readingSectionIdx = 0;
+            lastErrPickRowId = null;
             satQuestionIdx = 0;
             satModule2Unlocked = false;
             readingMobilePane = 'passage';

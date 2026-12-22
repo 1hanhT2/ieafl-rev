@@ -125,7 +125,7 @@ export function matchesReadingAnswer(userVal: string, q: ReadingQuestion): boole
 }
 
 export const romanHeading = /^([ivxlcdm]+)(?:[.)\s]+(.*))?$/i;
-const letterOption = /^[A-Z]{1,2}[.)]?$/i;
+const letterOption = /^[A-Z]{1,2}$/i;
 
 export function sameReadingOptions(a: ReadingQuestion, b: ReadingQuestion): boolean {
   return Boolean(a.options?.length) && a.options?.length === b.options?.length &&
@@ -333,11 +333,12 @@ export function evaluateErrorCorrectionSection(
   section: ErrorCorrectionSection,
   answers: Record<string, string>
 ): ErrorCorrectionEval {
+  const requireLine = section.lineNumbered !== false;
   const usedKeyIds = new Set<string>();
   const rows: Record<string, ErrorCorrectionRowEval> = {};
   let correctCount = 0;
 
-  // Pass 1: exact matches (line + mistake + correction)
+  // Pass 1: exact matches (line when line-numbered + mistake + correction)
   const pendingRows: Array<{
     key: ErrorCorrectionKey;
     lineVal: string;
@@ -358,7 +359,7 @@ export function evaluateErrorCorrectionSection(
     const exactMatch = section.keys.find(
       (k) =>
         !usedKeyIds.has(k.id) &&
-        lineNum === k.lineNum &&
+        (!requireLine || lineNum === k.lineNum) &&
         matchesAccepted(mistakeVal, k.mistake, k.acceptedMistakes) &&
         matchesAccepted(correctionVal, k.correction, k.acceptedCorrections)
     );
@@ -374,27 +375,29 @@ export function evaluateErrorCorrectionSection(
         correctionVal,
         status: 'correct',
         matchedKey: exactMatch,
-        note: `Line ${exactMatch.lineNum}: "${exactMatch.mistake}" -> "${exactMatch.correction}". ${exactMatch.explanation}`,
+        note: `${requireLine ? `Line ${exactMatch.lineNum}: ` : ''}"${exactMatch.mistake}" -> "${exactMatch.correction}". ${exactMatch.explanation}`,
       };
     } else {
       pendingRows.push({ key: rowSlot, lineVal, lineNum, mistakeVal, correctionVal });
     }
   }
 
-  // Pass 2: check partial matches (e.g., right mistake+correction without line, or right line+mistake)
+  // Pass 2: check partial matches
   for (const row of pendingRows) {
     const { lineNum } = row;
     const partialKey = section.keys.find(
       (k) =>
         !usedKeyIds.has(k.id) &&
-        ((matchesAccepted(row.mistakeVal, k.mistake, k.acceptedMistakes) &&
-          matchesAccepted(row.correctionVal, k.correction, k.acceptedCorrections)) ||
-          (lineNum === k.lineNum &&
-            matchesAccepted(row.mistakeVal, k.mistake, k.acceptedMistakes)))
+        (requireLine
+          ? (matchesAccepted(row.mistakeVal, k.mistake, k.acceptedMistakes) &&
+              matchesAccepted(row.correctionVal, k.correction, k.acceptedCorrections)) ||
+            (lineNum === k.lineNum &&
+              matchesAccepted(row.mistakeVal, k.mistake, k.acceptedMistakes))
+          : matchesAccepted(row.mistakeVal, k.mistake, k.acceptedMistakes))
     );
 
     if (partialKey) {
-      const missingLine = lineNum !== partialKey.lineNum;
+      const missingLine = requireLine && lineNum !== partialKey.lineNum;
       rows[row.key.id] = {
         rowId: row.key.id,
         rowNum: row.key.num,
@@ -405,7 +408,7 @@ export function evaluateErrorCorrectionSection(
         matchedKey: partialKey,
         note: missingLine
           ? `Check line number: "${partialKey.mistake}" -> "${partialKey.correction}" is on Line ${partialKey.lineNum}.`
-          : `Mistake spotted on Line ${partialKey.lineNum}, but correction should be "${partialKey.correction}".`,
+          : `${requireLine ? `Mistake spotted on Line ${partialKey.lineNum}` : 'Mistake spotted'}, but correction should be "${partialKey.correction}".`,
       };
     } else {
       rows[row.key.id] = {
@@ -418,7 +421,7 @@ export function evaluateErrorCorrectionSection(
         note:
           !row.lineVal && !row.mistakeVal && !row.correctionVal
             ? 'No answer entered.'
-            : 'Does not match any of the 5 target errors in the passage.',
+            : `Does not match any of the ${section.keys.length} target errors in the passage.`,
       };
     }
   }

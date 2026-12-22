@@ -457,3 +457,167 @@ export function renderDropMatchRow(props: DropMatchRowProps): string {
     ${feedbackHtml}
   </div>`;
 }
+
+export interface ErrorLineToken {
+  idx: number;
+  text: string;
+  start: number;
+  end: number;
+  isWord: boolean;
+}
+
+const ERROR_WORD_TOKEN_RE = /[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g;
+
+export function tokenizeErrorLine(text: string): ErrorLineToken[] {
+  const raw = String(text ?? '');
+  const tokens: ErrorLineToken[] = [];
+  const re = new RegExp(ERROR_WORD_TOKEN_RE.source, 'g');
+  let cursor = 0;
+  let wordIdx = 0;
+  for (const m of raw.matchAll(re)) {
+    const start = m.index ?? 0;
+    const end = start + m[0].length;
+    if (start > cursor) {
+      tokens.push({
+        idx: -1,
+        text: raw.slice(cursor, start),
+        start: cursor,
+        end: start,
+        isWord: false,
+      });
+    }
+    tokens.push({
+      idx: wordIdx++,
+      text: m[0],
+      start,
+      end,
+      isWord: true,
+    });
+    cursor = end;
+  }
+  if (cursor < raw.length) {
+    tokens.push({
+      idx: -1,
+      text: raw.slice(cursor),
+      start: cursor,
+      end: raw.length,
+      isWord: false,
+    });
+  }
+  return tokens;
+}
+
+export function resolveWholeWordSpan(
+  tokens: ErrorLineToken[],
+  phrase: string
+): { startIdx: number; endIdx: number } | null {
+  const words = tokens.filter((t) => t.isWord);
+  if (!words.length) return null;
+  const targetMatches = [...String(phrase ?? '').matchAll(new RegExp(ERROR_WORD_TOKEN_RE.source, 'g'))];
+  if (!targetMatches.length) return null;
+  const target = targetMatches.map((m) => m[0].toLowerCase());
+  const limit = words.length - target.length;
+  for (let i = 0; i <= limit; i++) {
+    let ok = true;
+    for (let j = 0; j < target.length; j++) {
+      if (words[i + j].text.toLowerCase() !== target[j]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) {
+      return {
+        startIdx: words[i].idx,
+        endIdx: words[i + target.length - 1].idx,
+      };
+    }
+  }
+  return null;
+}
+
+export function renderErrorPickableLine(opts: {
+  lineNum: number;
+  text: string;
+  picks: Array<{
+    rowId: string;
+    num: number;
+    startIdx: number;
+    endIdx: number;
+    status?: 'correct' | 'partial' | 'wrong';
+  }>;
+  missedRanges?: Array<{ startIdx: number; endIdx: number; correction: string }>;
+  locked: boolean;
+}): string {
+  const { lineNum, text, picks, missedRanges = [], locked } = opts;
+  const tokens = tokenizeErrorLine(text);
+  const wordsByIdx = new Map<number, ErrorLineToken>();
+  for (const tok of tokens) {
+    if (tok.isWord) wordsByIdx.set(tok.idx, tok);
+  }
+
+  const pickByStart = new Map<number, (typeof picks)[number]>();
+  const usedWordRanges: Array<[number, number]> = [];
+  const sortedPicks = [...picks]
+    .filter((p) => p.startIdx >= 0 && p.endIdx >= p.startIdx && wordsByIdx.has(p.startIdx) && wordsByIdx.has(p.endIdx))
+    .sort((a, b) => a.startIdx - b.startIdx || a.num - b.num);
+  for (const p of sortedPicks) {
+    if (usedWordRanges.some(([s, e]) => p.startIdx <= e && p.endIdx >= s)) continue;
+    pickByStart.set(p.startIdx, p);
+    usedWordRanges.push([p.startIdx, p.endIdx]);
+  }
+
+  const missedByStart = new Map<number, (typeof missedRanges)[number]>();
+  const sortedMissed = [...missedRanges]
+    .filter((m) => m.startIdx >= 0 && m.endIdx >= m.startIdx && wordsByIdx.has(m.startIdx) && wordsByIdx.has(m.endIdx))
+    .sort((a, b) => a.startIdx - b.startIdx);
+  for (const m of sortedMissed) {
+    if (usedWordRanges.some(([s, e]) => m.startIdx <= e && m.endIdx >= s)) continue;
+    missedByStart.set(m.startIdx, m);
+    usedWordRanges.push([m.startIdx, m.endIdx]);
+  }
+
+  let html = '';
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (!tok.isWord) {
+      html += escHtml(tok.text);
+      continue;
+    }
+
+    const pick = pickByStart.get(tok.idx);
+    if (pick) {
+      const endTok = wordsByIdx.get(pick.endIdx)!;
+      const slice = text.slice(tok.start, endTok.end);
+      const statusCls = pick.status ? ` is-${pick.status}` : '';
+      const clearBtn = locked
+        ? ''
+        : `<button type="button" class="ws-err-pick-clear" data-err-clear-row="${escHtml(pick.rowId)}" aria-label="Remove Q${pick.num} selection" title="Remove selection">×</button>`;
+      html += `<span class="ws-err-pick-chip${statusCls}" data-err-pick-row="${escHtml(pick.rowId)}" data-err-pick-line="${lineNum}" data-err-pick-start="${pick.startIdx}" data-err-pick-end="${pick.endIdx}"><span class="ws-err-pick-num tnum">${pick.num}</span><span class="ws-err-pick-text">${escHtml(slice)}</span>${clearBtn}</span>`;
+      while (i + 1 < tokens.length && tokens[i + 1].end <= endTok.end) {
+        i++;
+      }
+      continue;
+    }
+
+    const missed = missedByStart.get(tok.idx);
+    if (missed) {
+      const endTok = wordsByIdx.get(missed.endIdx)!;
+      const slice = text.slice(tok.start, endTok.end);
+      html += `<mark class="ws-err-missed-key" title="${escHtml(`Correction: ${missed.correction}`)}">${escHtml(slice)}</mark>`;
+      while (i + 1 < tokens.length && tokens[i + 1].end <= endTok.end) {
+        i++;
+      }
+      continue;
+    }
+
+    html += `<button type="button" class="ws-err-word" data-err-word-line="${lineNum}" data-err-word-idx="${tok.idx}" data-err-word-text="${escHtml(tok.text)}"${locked ? ' disabled' : ''}>${escHtml(tok.text)}</button>`;
+  }
+  return html;
+}
+
+export function renderRootWordChip(
+  rootWord: string,
+  opts?: { isExample?: boolean; exampleLabel?: string }
+): string {
+  return `<span class="ws-wf-root-chip${opts?.isExample ? ' is-example' : ''}">(${opts?.isExample ? `${escHtml(opts.exampleLabel || '0')}. ` : ''}${escHtml(rootWord.toUpperCase())})</span>`;
+}
