@@ -1,0 +1,190 @@
+{
+  "id": "cam21-t2-l",
+  "kind": "ielts-listening",
+  "source": "Cambridge IELTS 21 · Test 2",
+  "parts": [
+    {
+      "part": 1,
+      "title": "PART 1 · Questions 1–10",
+      "blocks": [
+        {
+          "kind": "table",
+          "instructions": "Complete the table below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "title": "One-day classes at Steynford College",
+          "headers": ["Course", "Date", "Cost", "Notes"],
+          "rows": [
+            ["Vietnamese food", "{{1}}", "£59", "It provides information on the use of herbs. There are no places at present."],
+            ["Bread making", "20 March", "£{{2}}", "There is also an extra charge for ingredients. Participants make white bread, sourdough and {{3}}."],
+            ["Face massage", "23 February", "£35", "The teacher trained in {{4}}. Bring a {{5}}."],
+            ["Candle making", "{{6}}", "£52", "Only {{7}} ingredients are used. The candles can be used as presents."],
+            ["Silk painting", "18 May", "£{{8}}", "Bring an apron or old {{9}}."],
+            ["DIY for beginners", "24 February", "£125", "Learn how to: • use a drill, saw and {{10}}. • put up a shelf."]
+          ]
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "PART 2 · Questions 11–20",
+      "blocks": [
+        {
+          "kind": "choose_two",
+          "range": "Questions 11 and 12",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO pieces of advice are given about the Marsden Coastal Walk?",
+          "qNums": [11, 12],
+          "options": [
+            ["A", "Stop for lunch in an ancient town."],
+            ["B", "Don't miss the ruins of a certain building."],
+            ["C", "Catch a boat to the start of this walk."],
+            ["D", "Be careful of the steep and rocky paths."],
+            ["E", "Don't worry about getting lost."]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 13 and 14",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO things are said about the Melby Heritage Walk?",
+          "qNums": [13, 14],
+          "options": [
+            ["A", "This walk is mostly downhill."],
+            ["B", "The paths can get busy during the day."],
+            ["C", "This is a circular walk."],
+            ["D", "A tower stands on the site of an older structure."],
+            ["E", "There are far-reaching views the whole way."]
+          ]
+        },
+        {
+          "kind": "map",
+          "range": "Questions 15–20",
+          "instructions": "Label the map below. Write the correct letter, A–I, next to Questions 15–20.",
+          "title": "Melby Coal Mine",
+          "image": "/papers/cam21/35.jpg",
+          "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
+          "items": [
+            { "num": 15, "label": "Exhibition" },
+            { "num": 16, "label": "Baths" },
+            { "num": 17, "label": "Tools" },
+            { "num": 18, "label": "Vehicles" },
+            { "num": 19, "label": "Ponies" },
+            { "num": 20, "label": "Education centre" }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "title": "PART 3 · Questions 21–30",
+      "blocks": [
+        {
+          "kind": "choose_two",
+          "range": "Questions 21 and 22",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO facts in the sessions on food safety were new information for Nadia and Fergus?",
+          "qNums": [21, 22],
+          "options": [
+            ["A", "the amount of plastic in the ocean"],
+            ["B", "the number of diseases caused by contaminated food"],
+            ["C", "the amount of food that is wasted"],
+            ["D", "the number of people who are obese"],
+            ["E", "the result of treating animals with antibiotics"]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 23 and 24",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO features of a project aiming to prevent food fraud impressed Fergus?",
+          "qNums": [23, 24],
+          "options": [
+            ["A", "the new technology it used"],
+            ["B", "the publicity it received"],
+            ["C", "the use of multiple tests on food items"],
+            ["D", "the variety of dietary requirements included"],
+            ["E", "the way information was made widely accessible"]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 25 and 26",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO topics do both students recommend should be included in the course?",
+          "qNums": [25, 26],
+          "options": [
+            ["A", "sustainable fishing"],
+            ["B", "targeted nutrition"],
+            ["C", "global differences in consumption"],
+            ["D", "sustainable agriculture"],
+            ["E", "digital technology and food"]
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 27–30",
+          "instructions": "Complete the flow-chart below. Choose FOUR answers from the box and write the correct letter, A–F, next to Questions 27–30.",
+          "boxTitle": "Student project: developing a new food product",
+          "boxOptions": [
+            ["A", "This was challenging but enjoyable."],
+            ["B", "This led to some disagreement."],
+            ["C", "This was easy to decide on."],
+            ["D", "This was helped by the guidelines provided."],
+            ["E", "This seemed like an unnecessary stage."],
+            ["F", "This involved selecting a new ingredient."]
+          ],
+          "items": [
+            { "num": 27, "label": "Initial aim" },
+            { "num": 28, "label": "Literature review" },
+            { "num": 29, "label": "Product development" },
+            { "num": 30, "label": "Product production" }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "title": "PART 4 · Questions 31–40",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "Challenges facing the cruise ship industry",
+          "groups": [
+            {
+              "heading": "Problems with overtourism",
+              "items": [
+                { "text": "{{31}} is one of the worst problems." },
+                { "text": "A tourist {{32}} is being introduced in some cities to reduce numbers, e.g. Barcelona." },
+                { "text": "Bruges: action was taken to limit day trips from the nearby port because the city was becoming a 'theme park' (e.g. many shops were only stocking {{33}} and souvenirs)." },
+                { "text": "Dubrovnik: limits the number of tourists by managing the {{34}} of cruise ship arrivals." }
+              ]
+            },
+            {
+              "heading": "Problems of perception",
+              "items": [
+                { "text": "Cruises are generally associated with the elderly." },
+                { "text": "There is an assumption about the {{35}} of cruises." },
+                { "text": "People think there may be too many {{36}}." }
+              ]
+            },
+            {
+              "heading": "Solutions",
+              "items": [
+                {
+                  "text": "Cruise lines are attracting younger customers by:",
+                  "subitems": [
+                    "becoming more sustainable e.g. using hybrid engines.",
+                    "having a wide range of activities e.g. boxing, {{37}} and well-being programmes.",
+                    "offering a diverse selection of food including {{38}} options.",
+                    "providing reliable {{39}}.",
+                    "improving marketing on social media with high quality {{40}}."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

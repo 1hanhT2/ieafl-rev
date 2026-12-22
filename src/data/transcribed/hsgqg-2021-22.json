@@ -1,0 +1,1258 @@
+{
+  "id": "hsgqg-2021-22",
+  "kind": "hsg-paper",
+  "examId": "hsg",
+  "tier": "quoc_gia",
+  "source": "National Excellent Student Examination in English 2021–2022 · Official paper and answer key",
+  "title": "HSGQG 2021–2022",
+  "sections": [
+    {
+      "id": "listening-part-1",
+      "template": "reading-split",
+      "shortLabel": "Listening 1",
+      "title": "I. Listening · Part 1",
+      "instructions": "For questions 1–5, listen to a conversation about sportsmen’s payment and decide whether the following statements are True (T), False (F), or Not Given (NG) according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "Sportsmen’s payment",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q1",
+          "num": 1,
+          "type": "tfng",
+          "prompt": "David thinks he doesn’t deserve the current wage.",
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q2",
+          "num": 2,
+          "type": "tfng",
+          "prompt": "The woman says that a popular view is that all footballers are overpaid.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q3",
+          "num": 3,
+          "type": "tfng",
+          "prompt": "David believes the woman is also overpaid for what she does.",
+          "answer": "NG",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q4",
+          "num": 4,
+          "type": "tfng",
+          "prompt": "According to David’s colleagues, his career will be too short for him to make much money.",
+          "answer": "NG",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q5",
+          "num": 5,
+          "type": "tfng",
+          "prompt": "David thinks that many footballers are not well-paid.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "listening-part-2",
+      "template": "inline-cloze",
+      "shortLabel": "Listening 2",
+      "title": "I. Listening · Part 2",
+      "instructions": "For questions 6–10, listen to part of a radio program about eating and answer the questions. Write NO MORE THAN TWO WORDS taken from the recording for each answer.",
+      "clozeMode": "open",
+      "passageTitle": "Eating",
+      "passageParagraphs": [
+        "6. What’s the word used by experts to describe the feeling of being full? {{q6}}",
+        "7. What takes time for one’s body and his/her brain to complete? {{q7}}",
+        "8. How were the 28 participants in the study in 2004 described? {{q8}}",
+        "9. According to the study in 2004, in what kind of meal did the participants eat more? {{q9}}",
+        "10. What was the study in 2006 said to yield? {{q10}}"
+      ],
+      "items": [
+        {
+          "id": "q6",
+          "num": 6,
+          "answer": "Satiety",
+          "explanation": ""
+        },
+        {
+          "id": "q7",
+          "num": 7,
+          "answer": "Communication exchange",
+          "explanation": ""
+        },
+        {
+          "id": "q8",
+          "num": 8,
+          "answer": "Overweight",
+          "explanation": ""
+        },
+        {
+          "id": "q9",
+          "num": 9,
+          "answer": "Free-form (meal)",
+          "explanation": ""
+        },
+        {
+          "id": "q10",
+          "num": 10,
+          "answer": "Similar results",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "listening-part-3",
+      "template": "reading-split",
+      "shortLabel": "Listening 3",
+      "title": "I. Listening · Part 3",
+      "instructions": "For questions 11–15, listen to two people, Paul and Judy, discussing an environmental report about coral reefs and choose the correct answer A, B, C, or D which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "Environmental report about coral reefs",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q11",
+          "num": 11,
+          "type": "mc",
+          "prompt": "What is Paul’s opinion about the statistic given in the report?",
+          "options": [
+            "A. Irresponsible tourists might deliberately damage coral reefs.",
+            "B. The statistic does not reflect what is going on in the diving business.",
+            "C. Tourists visiting the reefs should be lectured on protecting the environment.",
+            "D. His company should take the responsibility for the damage done to the reefs."
+          ],
+          "answer": "A",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q12",
+          "num": 12,
+          "type": "mc",
+          "prompt": "Judy is of the opinion that ______.",
+          "options": [
+            "A. not all companies apply the same policies as Paul’s",
+            "B. Paul should feel guilty about not educating his company’s tourists well enough",
+            "C. tourism inevitably has a negative impact on the environment",
+            "D. whether to limit the number of tourists or not is a controversial issue"
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q13",
+          "num": 13,
+          "type": "mc",
+          "prompt": "Both Judy and Paul agree that ______.",
+          "options": [
+            "A. the reefs in Southeast Asia have been damaged beyond repair",
+            "B. the coral reefs under greater threat are in poor regions of the world",
+            "C. many travel companies have started to realise the danger of mass tourism",
+            "D. going on an eco-friendly tour may prove to be more expensive"
+          ],
+          "answer": "B",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q14",
+          "num": 14,
+          "type": "mc",
+          "prompt": "Judy shares the same opinion with Paul on all of the following EXCEPT that ______.",
+          "options": [
+            "A. banning tourism cannot solve all problems",
+            "B. agricultural practices can contribute to water pollution",
+            "C. tourism and healthy coral reefs can co-exist compatibly",
+            "D. the tourist industry does need an eternal apologist"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q15",
+          "num": 15,
+          "type": "mc",
+          "prompt": "What does Judy say about the fishing practices?",
+          "options": [
+            "A. Many countries pay no attention to illegal fishing practices.",
+            "B. Legislation regarding fishing practices ought to be tighter.",
+            "C. She finds the motives behind such practices incomprehensible.",
+            "D. She believes Paul does a good job of mentioning them."
+          ],
+          "answer": "B",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "listening-part-4",
+      "template": "inline-cloze",
+      "shortLabel": "Listening 4",
+      "title": "I. Listening · Part 4",
+      "instructions": "For questions 16–25, listen to a talk about cyber security and complete the following summary. Write NO MORE THAN ONE WORD taken from the recording for each blank. Write your answers in the corresponding numbered boxes provided.",
+      "clozeMode": "open",
+      "passageTitle": "Cyber security",
+      "passageParagraphs": [
+        "The Internet is likened to a house whose residents are advised to be well-aware of possible (16) {{q16}} before moving in. It is also impossible for residents to (17) {{q17}} the house. The reason for the insecurity of the Internet lies in its original purpose. The development of the Internet is similar to that of a small room transformed into a (18) {{q18}}. From a network in which the originally bulky (19) {{q19}} could transmit information to each other, the Internet has thrived since the advent of personal computers in the 1980s. This rapid development entails problems such as data erasure from a computer or personal identity being stolen caused by viruses and (20) {{q20}}. It is hard to get rid of such inherent (21) {{q21}} in the architecture of the Internet. Such weaknesses are then exploited by criminals, authorities, and (22) {{q22}} to serve their own goals. As wishful thinking, a perfectly secure Internet might require users to key in lengthy passwords besides their (23) {{q23}} proof of identity and necessitate storing data in servers placed in well-protected (24) {{q24}} built on another planet. For all mentioned (25) {{q25}}, the risk of hackers still exists. Luckily enough, though the Internet still has flaws, there are simple things users can do to protect themselves."
+      ],
+      "items": [
+        {
+          "id": "q16",
+          "num": 16,
+          "answer": "hazards",
+          "explanation": ""
+        },
+        {
+          "id": "q17",
+          "num": 17,
+          "answer": "fortify",
+          "explanation": ""
+        },
+        {
+          "id": "q18",
+          "num": 18,
+          "answer": "skyscraper",
+          "explanation": ""
+        },
+        {
+          "id": "q19",
+          "num": 19,
+          "answer": "supercomputers",
+          "explanation": ""
+        },
+        {
+          "id": "q20",
+          "num": 20,
+          "answer": "malware",
+          "explanation": ""
+        },
+        {
+          "id": "q21",
+          "num": 21,
+          "answer": "vulnerabilities",
+          "explanation": ""
+        },
+        {
+          "id": "q22",
+          "num": 22,
+          "answer": "hacktivists",
+          "explanation": ""
+        },
+        {
+          "id": "q23",
+          "num": 23,
+          "answer": "genetic",
+          "explanation": ""
+        },
+        {
+          "id": "q24",
+          "num": 24,
+          "answer": "fortresses",
+          "explanation": ""
+        },
+        {
+          "id": "q25",
+          "num": 25,
+          "answer": "safeguards",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "lexico-mcq",
+      "template": "mcq-sheet",
+      "shortLabel": "Lexico-Grammar",
+      "title": "II. Lexico-Grammar · Part 1",
+      "instructions": "For questions 26–40, choose the correct answer A, B, C, or D to each of the following questions. Write your answers in the corresponding numbered boxes provided.",
+      "items": [
+        {
+          "id": "q26",
+          "num": 26,
+          "stem": "I was supposed to complete my research paper that night, but I got ______ by a gripping novel and could not meet the deadline.",
+          "options": [
+            "A. swayed",
+            "B. sidetracked",
+            "C. emulated",
+            "D. prevailed"
+          ],
+          "answer": "B. sidetracked",
+          "explanation": ""
+        },
+        {
+          "id": "q27",
+          "num": 27,
+          "stem": "After he had spent many years studying, an honorary doctorate was ______ on him by a famous university.",
+          "options": [
+            "A. reflected",
+            "B. reckoned",
+            "C. descended",
+            "D. conferred"
+          ],
+          "answer": "D. conferred",
+          "explanation": ""
+        },
+        {
+          "id": "q28",
+          "num": 28,
+          "stem": "Anyone who engages in any defined ______ act, for political reasons, will be under arrest.",
+          "options": [
+            "A. substandard",
+            "B. subordinate",
+            "C. subversive",
+            "D. subliminal"
+          ],
+          "answer": "C. subversive",
+          "explanation": ""
+        },
+        {
+          "id": "q29",
+          "num": 29,
+          "stem": "Crazed with thirst, the children ______ wildly over the rocks to get to the river.",
+          "options": [
+            "A. scrambled",
+            "B. stalked",
+            "C. strolled",
+            "D. strode"
+          ],
+          "answer": "A. scrambled",
+          "explanation": ""
+        },
+        {
+          "id": "q30",
+          "num": 30,
+          "stem": "Abstract art is a(n) ______; no one is born knowing that Michelangelo is wonderful.",
+          "options": [
+            "A. acquired taste",
+            "B. increasing liking",
+            "C. growing taste",
+            "D. improving flavour"
+          ],
+          "answer": "A. acquired taste",
+          "explanation": ""
+        },
+        {
+          "id": "q31",
+          "num": 31,
+          "stem": "Our kids are excited about our upcoming vacation with great ______.",
+          "options": [
+            "A. valour",
+            "B. conduct",
+            "C. virtue",
+            "D. ardour"
+          ],
+          "answer": "D. ardour",
+          "explanation": ""
+        },
+        {
+          "id": "q32",
+          "num": 32,
+          "stem": "David has totally ______ himself into his work; I’ve never known anyone to be so immersed in what they do like him.",
+          "options": [
+            "A. thrown",
+            "B. pursued",
+            "C. devoted",
+            "D. engrossed"
+          ],
+          "answer": "A. thrown",
+          "explanation": ""
+        },
+        {
+          "id": "q33",
+          "num": 33,
+          "stem": "Years of fiscal ______ have left the company deeply in debt.",
+          "options": [
+            "A. abundance",
+            "B. profligacy",
+            "C. profundity",
+            "D. redundancy"
+          ],
+          "answer": "B. profligacy",
+          "explanation": ""
+        },
+        {
+          "id": "q34",
+          "num": 34,
+          "stem": "That local computer company mainly ______ voice-recognition software.",
+          "options": [
+            "A. wrestles with",
+            "B. dabs at",
+            "C. deals in",
+            "D. buys into"
+          ],
+          "answer": "C. deals in",
+          "explanation": ""
+        },
+        {
+          "id": "q35",
+          "num": 35,
+          "stem": "I think the laser printer will work well eventually, but it still needs a few ______.",
+          "options": [
+            "A. twists",
+            "B. tweaks",
+            "C. twirls",
+            "D. twitches"
+          ],
+          "answer": "B. tweaks",
+          "explanation": ""
+        },
+        {
+          "id": "q36",
+          "num": 36,
+          "stem": "The police are making a(n) ______ effort to tackle football hooliganism.",
+          "options": [
+            "A. emaciated",
+            "B. exasperated",
+            "C. compact",
+            "D. concerted"
+          ],
+          "answer": "D. concerted",
+          "explanation": ""
+        },
+        {
+          "id": "q37",
+          "num": 37,
+          "stem": "Could I have a sip of your water just to ______ my thirst?",
+          "options": [
+            "A. mitigate",
+            "B. quench",
+            "C. diminish",
+            "D. exacerbate"
+          ],
+          "answer": "B. quench",
+          "explanation": ""
+        },
+        {
+          "id": "q38",
+          "num": 38,
+          "stem": "When the coffee shop in my neighbourhood tripled its prices, customers ______ and stopped going there.",
+          "options": [
+            "A. stuck their neck out",
+            "B. washed their hands",
+            "C. voted with their feet",
+            "D. looked down their nose"
+          ],
+          "answer": "C. voted with their feet",
+          "explanation": ""
+        },
+        {
+          "id": "q39",
+          "num": 39,
+          "stem": "The forest authority just ______ allowed for deforestation and let all those forests burn to ashes.",
+          "options": [
+            "A. vehemently",
+            "B. immaculately",
+            "C. commendably",
+            "D. flagrantly"
+          ],
+          "answer": "D. flagrantly",
+          "explanation": ""
+        },
+        {
+          "id": "q40",
+          "num": 40,
+          "stem": "My husband had gambled and won on many occasions, but one of these days he’s ______ and lost everything, which placed a large financial burden on me.",
+          "options": [
+            "A. turned the corner",
+            "B. jumped the gun",
+            "C. come a cropper",
+            "D. dropped a clanger"
+          ],
+          "answer": "C. come a cropper",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "lexico-word-form",
+      "template": "word-form-sentences",
+      "shortLabel": "Word Formation",
+      "title": "II. Lexico-Grammar · Part 2",
+      "instructions": "For questions 41–45, write the correct form of each bracketed word in each sentence in the numbered space provided in the column on the right.",
+      "items": [
+        {
+          "id": "q41",
+          "num": 41,
+          "sentence": "Flawed as the American dream may have become, its lure is {{blank}} to many.",
+          "rootWord": "RESIST",
+          "answer": "irresistible",
+          "explanation": ""
+        },
+        {
+          "id": "q42",
+          "num": 42,
+          "sentence": "According to a recent report by the Panel on Climate Change, human activities are {{blank}} to blame for the temperature rise.",
+          "rootWord": "EQUIVOCATE",
+          "answer": "unequivocally",
+          "explanation": ""
+        },
+        {
+          "id": "q43",
+          "num": 43,
+          "sentence": "It was believed that it was the duty of women to live for others in complete {{blank}} of themselves.",
+          "rootWord": "NEGATE",
+          "answer": "abnegation",
+          "explanation": ""
+        },
+        {
+          "id": "q44",
+          "num": 44,
+          "sentence": "If you want to be a(n) {{blank}} one day, you’ll have to use physical laws and ideas to explain the behaviour of the stars and other objects in space.",
+          "rootWord": "PHYSICS",
+          "answer": "astrophysicist",
+          "explanation": ""
+        },
+        {
+          "id": "q45",
+          "num": 45,
+          "sentence": "Residents will continue to be included on the electoral roll ensuring they are not {{blank}} from voting in any election or referendum.",
+          "rootWord": "ENFRANCHISE",
+          "answer": "disenfranchised",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-cloze",
+      "template": "inline-cloze",
+      "shortLabel": "Reading · Part 1",
+      "title": "III. Reading · Part 1",
+      "instructions": "For questions 46–55, read the passage and fill each of the following numbered blanks with ONE suitable word. Write your answers in the corresponding numbered boxes provided.",
+      "clozeMode": "open",
+      "passageTitle": "Stimuli and impulses",
+      "passageParagraphs": [
+        "Stimuli or impulses which fall below certain threshold conditions are said to be sub-liminal. Where a number of impulses must be received in order to (46) {{q46}} threshold, the neuron summates the impulses. This (47) {{q47}} may either be temporal (a succession of impulses) or (48) {{q48}} (simultaneous repetition of impulses from different sources). (49) {{q49}} a system obviously has great potential for controlling recognition and response. Conditions can be built (50) {{q50}}, before recognition of an environmental pattern is allowed (51) {{q51}}, a response is set in motion. (52) {{q52}} such condition is that neurons higher up in the system require greater stimulation than ones (53) {{q53}} down before they will fire. Such a set-up ensures that (54) {{q54}} important messages get through to disturb what is already being attended to. Discriminatory perception and action are founded on such (55) {{q55}} arrangements."
+      ],
+      "items": [
+        {
+          "id": "q46",
+          "num": 46,
+          "answer": "reach",
+          "explanation": ""
+        },
+        {
+          "id": "q47",
+          "num": 47,
+          "answer": "summation",
+          "explanation": ""
+        },
+        {
+          "id": "q48",
+          "num": 48,
+          "answer": "spatial",
+          "acceptedAnswers": [
+            "spacial"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q49",
+          "num": 49,
+          "answer": "Such",
+          "explanation": ""
+        },
+        {
+          "id": "q50",
+          "num": 50,
+          "answer": "in",
+          "explanation": ""
+        },
+        {
+          "id": "q51",
+          "num": 51,
+          "answer": "before",
+          "explanation": ""
+        },
+        {
+          "id": "q52",
+          "num": 52,
+          "answer": "One",
+          "explanation": ""
+        },
+        {
+          "id": "q53",
+          "num": 53,
+          "answer": "lower",
+          "explanation": ""
+        },
+        {
+          "id": "q54",
+          "num": 54,
+          "answer": "only",
+          "explanation": ""
+        },
+        {
+          "id": "q55",
+          "num": 55,
+          "answer": "neural",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-innovation-tfng",
+      "template": "reading-split",
+      "shortLabel": "Reading · Innovation · T/F/NG",
+      "title": "III. Reading · Part 2 · Questions 56–62",
+      "instructions": "For questions 56–62, decide whether the following statements are True (T), False (F) or Not Given (NG). Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "A Comparative Study of Innovation Practices in Business",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Results of interviews with corporate executives and senior innovation officers in four of the largest publicly-traded companies and one government agency in the Chicago-area, provide some insights into how businesses approach innovation. The dictionary defines innovation as ‘the introduction of something new’. Regardless of the type of innovation – whether it be product, process or service – it results in significant change. This change could be as simple as ‘changing the way we do something routine’, a breakthrough which provides a substantial benefit to the customer, or one that dramatically increases the revenue or profitability of the company."
+        },
+        {
+          "label": "B",
+          "text": "Participants interested in breakthrough innovation believe ‘if innovation doesn’t deliver bottom-line results, it is just creativity’. Indeed, the very definition of innovation for Afuah (2003) is ‘invention plus commercialization’. The relationship of innovation to financial performance was well demonstrated by Kirn and Mauborgne (1997). In manufacturing environments, they found that while 86% of product launches involved some small improvements to existing models – that is, incremental changes – they accounted for only 62% of total revenues and 39% of total profits. The remaining 14% of launches – the real breakthrough innovations – generated 38% of total revenues and a huge 61% of total profits."
+        },
+        {
+          "label": "C",
+          "text": "Innovation may offer one significant way that companies can gain advantage. Utterback’s (1994) concept of ‘dominant design’ provides insight into how an innovation can create a temporary monopoly situation that will weaken competitive forces; however, when an innovative product or service is launched, rivals typically begin to copy it (once patents run out). Hence, it is necessary for the company to continuously seek further ways to innovate."
+        },
+        {
+          "label": "D",
+          "text": "Every innovation process has its strengths and weaknesses, but it seems that when a company sets up a systematized innovation process, it communicates the importance of innovation to the entire organization. In these companies, more resources are devoted to development. The best companies have learned to systematize the process (Hargadon & Sutton, 2000). The primary disadvantage to having a structured innovation process is speed to market – the more structure, the longer the lead time is from idea to product. The only company that described its process as ‘quick’ did not have such a process. Employees were empowered to solve problems and create new products for the customer by responding to demand. While this benefits customers, the company stated it lacks systems to share learning with other segments of the organization. A potential disadvantage of this approach, according to Utterback, is that evolutionary change can be missed when companies are too focused on pleasing customers."
+        },
+        {
+          "label": "E",
+          "text": "The most challenging aspect of any innovation is determining marketability. No company said it lacked creative ideas or creative people, but many ideas require significant resources to test, develop, and launch. Millions of dollars are at stake, so an element of risk-taking is required. Taking risks is generally defined as being able to drive new ideas forward in the face of adversity. Publicly-traded companies have a major dilemma. To guarantee a leadership position, they have to stay on the leading-edge of innovation. This requires a long-term approach and a high tolerance for risk. Investors, especially in a down economy, want short-term results. As investors’ tolerance for risk decreases, so does the company’s ability to take the significant financial risk necessary to create breakthrough change; however, most recognize that investing in innovation is the ‘right thing to do’."
+        },
+        {
+          "label": "F",
+          "text": "One company actively pursues a rather unusual strategy of ‘acquiring’ innovation by purchasing other smaller companies or partnering with specialized companies. This enables the acquiring company to bring a product to market more quickly and gives the smaller company access to funds it might not otherwise have. How can a company involve all its employees in the innovation process? It may be as simple as requesting new ideas. A brainstorming session during a staff meeting need only take 30 minutes. Another system is to use existing ‘suggestion box’ processes. Involving employees in idea-generation can reap some large benefits at a very low cost. Only modest monetary rewards are necessary for successful innovation ideas, especially since many companies have found that employees place high value on recognition."
+        },
+        {
+          "label": "G",
+          "text": "In most organizations, teams are extensively used to evaluate ideas, but rarely to generate them. Companies need to learn how to construct teams for the purpose of innovation. A team member should be selected based on their tendency to be more creative or more risk-taking. This could markedly increase innovation output. According to Hargadon and Sutton, using teams to capture and share ideas is one method of keeping ideas alive – a key step in the innovation process. Good ideas need to be nurtured by teams and incorporated into the information and communication systems of the company."
+        },
+        {
+          "label": "H",
+          "text": "In conclusion, innovation can be difficult to structure. It is the authors’ perception that even the most innovative companies in the sample underinvest in market research during the concept refining phase. Risk could be reduced considerably by adoption of this strategy, but, of course, it could not be eliminated. Most of the ‘problems’ cited by participants were due to a low tolerance for risk – by employees (what they would or would not say), and by committees (being afraid to invest money without knowing the return on investment). Raising the risk tolerance would reduce the amount of analysis required to bring a new idea to market, thus shortening the cycle time of new product/service development. According to psychologists Kahn and Hirshorn, people come alive when they feel safe. It is threat and anxiety that inhibit them. It would follow that in order for people in organizations to take risks, lack of success must be tolerated. The organizations that manage risk most effectively transform those risks into challenges and opportunities."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q56",
+          "num": 56,
+          "type": "tfng",
+          "prompt": "A recommendation for companies already committed to innovation would be that they should have abundant resources.",
+          "answer": "NG",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q57",
+          "num": 57,
+          "type": "tfng",
+          "prompt": "An innovation process, if not systematized enough, entails a shorter period between initial concept and launch.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q58",
+          "num": 58,
+          "type": "tfng",
+          "prompt": "One of the most difficult issues in innovation can be to work out the saleability of an existing product.",
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q59",
+          "num": 59,
+          "type": "tfng",
+          "prompt": "Companies wanting to maintain a leading position in business must put time and money into innovation.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q60",
+          "num": 60,
+          "type": "tfng",
+          "prompt": "A different approach to achieving innovation might involve collaboration with another company with particular expertise.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q61",
+          "num": 61,
+          "type": "tfng",
+          "prompt": "Getting staff to come up with new ideas can be a very costly way of achieving innovation.",
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q62",
+          "num": 62,
+          "type": "tfng",
+          "prompt": "Problems experienced by companies participating in the study could be attributed to an unwillingness to accept risk.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-innovation-cloze",
+      "template": "inline-cloze",
+      "shortLabel": "Reading · Innovation · Cloze",
+      "title": "III. Reading · Part 2 · Questions 63–68",
+      "instructions": "For questions 63–68, read the following sentences and fill in each blank with NO MORE THAN THREE WORDS taken from the passage. Write your answers in the corresponding numbered boxes provided.",
+      "clozeMode": "open",
+      "passageTitle": "A Comparative Study of Innovation Practices in Business",
+      "passageParagraphs": [
+        "63. The definition of innovation in business goes beyond {{q63}}.",
+        "64. Radical innovations are said to have provided greater {{q64}} than minor ones.",
+        "65. A business cannot rely on the success of one good innovation as later on competing companies may {{q65}} it.",
+        "66. A business that concentrates on responding to clients’ needs may overlook the need for {{q66}}.",
+        "67. In the majority of companies, employees often work in collaboration to {{q67}} rather than come up with new ones.",
+        "68. Tolerance for {{q68}} should be promoted so that people in organizations would feel secure when taking risks."
+      ],
+      "items": [
+        {
+          "id": "q63",
+          "num": 63,
+          "answer": "invention",
+          "explanation": ""
+        },
+        {
+          "id": "q64",
+          "num": 64,
+          "answer": "profits",
+          "acceptedAnswers": [
+            "total profits"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q65",
+          "num": 65,
+          "answer": "copy",
+          "explanation": ""
+        },
+        {
+          "id": "q66",
+          "num": 66,
+          "answer": "evolutionary change",
+          "explanation": ""
+        },
+        {
+          "id": "q67",
+          "num": 67,
+          "answer": "evaluate ideas",
+          "explanation": ""
+        },
+        {
+          "id": "q68",
+          "num": 68,
+          "answer": "lack of success",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-gapped-text",
+      "template": "gapped-text",
+      "shortLabel": "Reading · Women in the Sciences",
+      "title": "III. Reading · Part 3",
+      "instructions": "In the passage below, seven paragraphs have been removed. For questions 69–75, read the passage and choose from paragraphs A–H the one which fits each gap. There is ONE extra paragraph which you do not need to use. Write your answers in the corresponding numbered boxes provided.",
+      "articleTitle": "Women in the Sciences",
+      "segments": [
+        {
+          "kind": "paragraph",
+          "text": "The expression ‘behind every great man is a great woman’ has been in use since the mid-1940s, but undoubtedly the meaning behind this saying has been true for centuries. This phrase more literally refers to both the practical and emotional support women can give to their significant others who toil for success, yet it also infers the disheartening idea that perhaps women haven’t previously had the opportunity to revel in their own successes."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q69"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Rosalind Franklin is a name you might recognize now, but just seventy years ago her research was overlooked in terms of its instrumental contribution to the discovery of the structure of DNA. The acclaim for the discovery, however, and even the Nobel Prize, went to three men, Francis Crick, James Watson and Maurice Wilkins, without any reference to Franklin’s input."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q70"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Incidents like this have occurred so often within the field that the term ‘the Matilda Effect’ was coined in 1993 by Margaret W. Rossiter, a scientist who has devoted her career to shining a light on the generally overlooked female scientists who were rather brazenly excluded from the history books. One of Rossiter’s aims has been that a renewed focus on successes of female scientists in history may encourage more women to enter the field of science."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q71"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Still, efforts continue to publicise the overlooked female scientists in history. From a series of pop art posters showcasing pioneering scientists like Ada Lovelace and Chien-Shiung Wu, to even rectifying past injustices by amending search-engine results to reflect real contributions, the cause of female scientists is gradually strengthening."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q72"
+        },
+        {
+          "kind": "paragraph",
+          "text": "However, perhaps scientific traditions need to be rectified not just by the gender divide but by using a broader lens. There is plenty of discussion nowadays about how women have frequently been underestimated and overlooked by their male colleagues, as illustrated by the examples above. However, rather than this being a pure case of gender inequality, perhaps the defining factor is simply the historically unequal power relationship between parties."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q73"
+        },
+        {
+          "kind": "paragraph",
+          "text": "While we see efforts to shine a light on the females whose contributions have been unnoticed by the general scientific community, maybe it will be a little harder to find those men who were overlooked in favour of someone with a greater stature. After all, it is near impossible to explore these kinds of power relationships so long after the event."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q74"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Perhaps science will never reach an ideal world of an individual’s contribution being equal to their reward, but opening this subject up for reflection and discussion is essential, and equal input for equal credit is just one aim to strive for. It has encouraged females into the sciences already, and both the terms ‘the Matilda Effect’ and ‘the Matthew Effect’ by their very use are making inroads into highlighting inequalities."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q75"
+        }
+      ],
+      "slots": [
+        {
+          "id": "q69",
+          "num": 69,
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q70",
+          "num": 70,
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q71",
+          "num": 71,
+          "answer": "F",
+          "explanation": ""
+        },
+        {
+          "id": "q72",
+          "num": 72,
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q73",
+          "num": 73,
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q74",
+          "num": 74,
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q75",
+          "num": 75,
+          "answer": "G",
+          "explanation": ""
+        }
+      ],
+      "bank": [
+        {
+          "letter": "A",
+          "text": "Even in one of the winner’s memoirs, we can see the attitude displayed towards her, with the mentioned colleague even failing to call her by her proper name, preferring nicknames that seemed to belittle her role in this ground-breaking finding. The author did acknowledge her achievements in his book, but this admission was fifteen years too late."
+        },
+        {
+          "letter": "B",
+          "text": "The Matthew Effect can be summarised as the way in which disproportionate recognition is attributed to someone who is more famous or in a position of power. So, for example, an acclaimed scientist will naturally get more credit than a lesser-known researcher, even if their work is comparable. This may seem a given, as the most powerful or famous team member often leads the research, but that doesn’t mean there isn’t a talent in the background contributing the lion’s share of the scientific endeavour."
+        },
+        {
+          "letter": "C",
+          "text": "Never has this bleak interpretation been more accurate than in the field of science, where women have usually taken a back seat, and not by choice. Examples of this can be observed throughout history, as far back as the 12th century, when physician Trotula of Salerno had her groundbreaking work attributed to men, and in the modern day where female science professionals still sometimes struggle for appropriate recognition."
+        },
+        {
+          "letter": "D",
+          "text": "One effort we can all make is to encourage a shift in people’s attitudes in general and ensure that this shift is also reflected in the world of science. We can see flaws in the past and the present, as illustrated, and research shows that male and female stereotypes still exist when it comes to the perceived quality of female work, and common sense can tell us that the most powerful names get the most credit. However, that doesn’t mean things should remain the same in the years to come."
+        },
+        {
+          "letter": "E",
+          "text": "For instance, try finding out about ‘the Dean Method’ online. A quick google will offer you little mention of that particular term, but instead it will return a multitude of results for scientist Alice Augusta Ball. The Dean Method, published by chemist and academic Arthur L. Dean, was widely known as the cure for leprosy, an infectious condition that used to cause severe skin sores and often resulted in limbs withering. However, it eventually transpired that, upon the death of Alice Augusta Ball in 1916, Arthur Dean had taken her efforts and claimed them as his own."
+        },
+        {
+          "letter": "F",
+          "text": "However, perhaps the views on female scientists are too deeply embedded in the scientific community for the situation to be rectified overnight. A 2013 paper found that male scientists and more masculine topics, regardless of who wrote them, are perceived as being of higher scientific quality. In the investigation, graduate students of both sexes rated abstracts of papers that were assigned a fake male or female name, and the fake male names were more highly rated overall. In addition, the same study indicated that men are more desirable as collaboration partners."
+        },
+        {
+          "letter": "G",
+          "text": "You may be reading this article thinking that this is an issue you are powerless to change, but you make up part of the world we share, and a sea change only happens through the individual shifts in people’s opinions. So, the next time you read about the latest greatest discovery or the history of science, it might well be worth remembering that behind every big name, there are many others who make valuable, if not the most valuable contributions to research."
+        },
+        {
+          "letter": "H",
+          "text": "Due to this growing number of complaints, especially those from female research scientists at universities, some institutions are now addressing the issue. They are doing this in a twofold manner: by shining a light on incidences in their own institutions that have been caused by a gender power inequality and offering further opportunities and support to women in the sciences. This has been heartily welcomed by the wider scientific community."
+        }
+      ]
+    },
+    {
+      "id": "reading-language-acquisition",
+      "template": "reading-split",
+      "shortLabel": "Reading · Language Acquisition",
+      "title": "III. Reading · Part 4",
+      "instructions": "For questions 76–85, read a passage on language acquisition and choose the answer A, B, C or D which fits best according to the text. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "Language acquisition",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "Language acquisition is one of the central topics in cognitive science. Every theory of cognition has tried to explain it; probably no other topic has aroused such controversy. Possessing a language is the quintessentially human trait: all normal humans speak, no nonhuman animal does. Language is the main vehicle by which we know about other people’s thoughts, and the two must be intimately related. Every time we speak we are revealing something about language, so the facts of language structure are easy to come by; these data hint at a system of extraordinary complexity. Nonetheless, learning a first language is something every child does successfully, in a matter of a few years and without the need for formal lessons. With language so close to the core of what it means to be human, it is not surprising that children’s acquisition of language has received so much attention. Anyone with strong views about the human mind would like to show that children’s first few steps are steps in the right direction."
+        },
+        {
+          "label": "2",
+          "text": "Is language simply grafted on top of cognition as a way of sticking communicable labels onto thoughts? Or does learning a language somehow mean learning to think in that language? A famous hypothesis, outlined by Benjamin Lee Whorf, asserts that the categories and relations that we use to understand the world come from our particular language, so that speakers of different languages conceptualize the world in different ways. Language acquisition, then, would be learning to think, not just learning to talk."
+        },
+        {
+          "label": "3",
+          "text": "This is an intriguing hypothesis, but virtually all modern cognitive scientists believe it is false. Babies can think before they talk. Cognitive psychology has shown that people think not just in words but in images and abstract logical propositions. And linguistics has shown that human languages are too ambiguous and schematic to use as a medium of internal computation: when people think about ‘spring’, surely they are not as confused as to whether they are thinking about a season or something that goes ‘boing’ – and if one word can correspond to two thoughts, thoughts can’t be words."
+        },
+        {
+          "label": "4",
+          "text": "But language acquisition has a unique contribution to make to this issue. As we shall see, it is virtually impossible to show how children could learn a language unless you assume they have a considerable amount of non-linguistic cognitive machinery in place before they start."
+        },
+        {
+          "label": "5",
+          "text": "All humans talk but no house pets or house plants do, no matter how pampered, so heredity must be involved in language. But a child growing up in Japan speaks Japanese whereas the same child brought up in California would speak English, so the environment is also crucial. Thus there is no question about whether heredity or environment is involved in language, or even whether one or the other is ‘more important’. Instead, language acquisition might be our best hope of finding out how heredity and environment interact. We know that adult language is intricately complex, and we know that children become adults. Therefore, something in the child’s mind must be capable of attaining that complexity. Any theory that posits too little innate structure, so that its hypothetical child ends up speaking something less than a real language, must be false. The same is true for any theory that posits too much innate structure, so that the hypothetical child can acquire English but not, say, Bantu or Vietnamese."
+        },
+        {
+          "label": "6",
+          "text": "And not only do we know about the output of language acquisition, we know a fair amount about the input to it, namely, parents’ speech to their children. So even if language acquisition, like all cognitive processes, is essentially a ‘black box’, we know enough about its input and output to be able to make precise guesses about its contents."
+        },
+        {
+          "label": "7",
+          "text": "[A] The scientific study of language acquisition began around the same time as the birth of cognitive science, in the late 1950s. [B] The historical catalyst was Noam Chomsky’s review of Skinner’s Verbal Behaviour. At that time, Anglo-American natural science, social science, and philosophy had come to a virtual consensus about the answers to the questions listed above. [C] The mind consisted of sensorimotor abilities plus a few simple laws of learning governing gradual changes in an organism’s behavioural repertoire. [D] Therefore, language must be learned; it cannot be a module; and thinking must be a form of verbal behaviour, since verbal behaviour is the prime manifestation of ‘thought’ that can be observed externally. Chomsky argued that language acquisition falsified these beliefs in a single stroke: children learn languages that are governed by highly subtle and abstract principles, and they do so without explicit instruction or any other environmental clues to the nature of such principles. Hence language acquisition depends on an innate, species-specific module that is distinct from general intelligence. Much of the debate in language acquisition has attempted to test this once-revolutionary, and still controversial, collection of ideas. The implications extend to the rest of human cognition."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q76",
+          "num": 76,
+          "type": "mc",
+          "prompt": "The passage as a whole is best described as ______.",
+          "options": [
+            "A. a definition of a linguistics term",
+            "B. biographical sketches of several scientists",
+            "C. a refutation of an experimental method",
+            "D. a discussion of a particular human ability"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q77",
+          "num": 77,
+          "type": "mc",
+          "prompt": "The word data mentioned in paragraph 1 most likely includes information regarding ______.",
+          "options": [
+            "A. the contents of our utterances",
+            "B. the features of first language acquisition",
+            "C. the structure of the human brain",
+            "D. the intricacy of the expression of human language"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "1",
+          "explanation": ""
+        },
+        {
+          "id": "q78",
+          "num": 78,
+          "type": "mc",
+          "prompt": "What can we learn from paragraph 1?",
+          "options": [
+            "A. Most parents are concerned about their children’s ability to read and write correctly.",
+            "B. Language theorists tend to focus on language acquisition more than later language development.",
+            "C. Scientists are inclined to disregard evidence that suggests that nonhuman animals can use language.",
+            "D. More should be done to help children who encounter difficulty learning language."
+          ],
+          "answer": "B",
+          "evidenceParagraph": "1",
+          "explanation": ""
+        },
+        {
+          "id": "q79",
+          "num": 79,
+          "type": "mc",
+          "prompt": "What can be inferred from paragraph 3?",
+          "options": [
+            "A. It is sometimes challenging to learn to talk.",
+            "B. Infants’ desires should be taken into consideration.",
+            "C. Verbal skill is not necessary to children’s cognition.",
+            "D. Language and thoughts are inextricably connected."
+          ],
+          "answer": "C",
+          "evidenceParagraph": "3",
+          "explanation": ""
+        },
+        {
+          "id": "q80",
+          "num": 80,
+          "type": "mc",
+          "prompt": "What can be inferred from paragraph 5?",
+          "options": [
+            "A. The ability to speak is a great asset to the survival of human species.",
+            "B. The study of linguistics is helping to make cognitive science a more popular subject.",
+            "C. Studying how language is learned will help answer deeper questions about the relationship between heredity and environment.",
+            "D. The theory emphasizing heredity over environment in language acquisition is more likely to be accepted."
+          ],
+          "answer": "C",
+          "evidenceParagraph": "5",
+          "explanation": ""
+        },
+        {
+          "id": "q81",
+          "num": 81,
+          "type": "mc",
+          "prompt": "What does the word structure mentioned in paragraph 5 pertain to?",
+          "options": [
+            "A. Cognitive machinery",
+            "B. The grammatical rules of a language",
+            "C. The derivations of particular words",
+            "D. A person’s linguistic environment"
+          ],
+          "answer": "A",
+          "evidenceParagraph": "5",
+          "explanation": ""
+        },
+        {
+          "id": "q82",
+          "num": 82,
+          "type": "mc",
+          "prompt": "The phrases natural science, social science, and philosophy in paragraph 7 are mentioned to ______.",
+          "options": [
+            "A. exemplify the disciplines that mutually accepted a single theory of how language is acquired",
+            "B. question the need to study cognitive science as a separate discipline",
+            "C. regard an understanding of language acquisition to be beyond the scope of the scientific method",
+            "D. provide the disciplines that disagreed about the manner in which human languages should be studied"
+          ],
+          "answer": "A",
+          "evidenceParagraph": "7",
+          "explanation": ""
+        },
+        {
+          "id": "q83",
+          "num": 83,
+          "type": "mc",
+          "prompt": "Which of the following square brackets [A], [B], [C], or [D] best indicates where in the paragraph the sentence “We can see now why that is not a coincidence.” can be inserted?",
+          "options": [
+            "A. [A]",
+            "B. [B]",
+            "C. [C]",
+            "D. [D]"
+          ],
+          "answer": "B",
+          "evidenceParagraph": "7",
+          "explanation": ""
+        },
+        {
+          "id": "q84",
+          "num": 84,
+          "type": "mc",
+          "prompt": "Which of the following would most likely agree with the statement It cannot be a module in paragraph 7?",
+          "options": [
+            "A. Noam Chomsky",
+            "B. Modern cognitive scientists",
+            "C. Philosophers in the late 1950s",
+            "D. Modern comparative linguists"
+          ],
+          "answer": "C",
+          "evidenceParagraph": "7",
+          "explanation": ""
+        },
+        {
+          "id": "q85",
+          "num": 85,
+          "type": "mc",
+          "prompt": "What does the phrase in a single stroke in paragraph 7 mostly mean?",
+          "options": [
+            "A. Completely",
+            "B. Gently",
+            "C. Non-verbally",
+            "D. Visually"
+          ],
+          "answer": "A",
+          "evidenceParagraph": "7",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-animal-breeding",
+      "template": "multiple-matching",
+      "shortLabel": "Reading · Animal Breeding",
+      "title": "III. Reading · Part 5",
+      "instructions": "The passage below consists of five paragraphs marked A, B, C, D, and E. For questions 86–95, read the passage and do the task that follows. Write your answers in the corresponding numbered boxes provided. In which section are the following mentioned?",
+      "passageTitle": "Animal Breeding",
+      "sections": [
+        {
+          "letter": "A",
+          "title": "A",
+          "text": "It has recently been proven what used to be considered insane a while ago. Nomadic animal breeding is necessary for the vegetation and water resources of a particular area and, if it ceases to exist, this area will be threatened with desertification! Nomadic grazing in the way man performed it thousands of years ago helps the soil come alive, and boosts its ability to retain the precious rainwater. This is graphically explained in an 18-minute video by Allan Savory, a scientist who has been studying this topic for years. Among other things, it is mentioned that the manure of animals constantly on the go – not the ones stationed in big stock breeding units – revives the soil, helps retain rainwater and, finally, gives life to the area. The method is still used, even for reviving deserted places in Africa. Another study showed that the disappearance of huge animals, such as mammoths and some felines, several thousand years ago made the earth more arid. This was because these gigantic species played a pivotal role in the operation of ecosystems as they transferred nutrients across long distances through their manure, as well as through the decomposition of their bodies after death. The research group used mathematical models to calculate that the disappearance of animals weighing over 44 kilos reduced the spreading of phosphorus across the most arid places by 98%."
+        },
+        {
+          "letter": "B",
+          "title": "B",
+          "text": "As for methane emissions, as shown by recent studies, these are neutralised by free-range grazing in two ways. The first one is that in pastures there is observed a great increase in microorganisms that consume methane, more specifically they draw it from the atmosphere! A study conducted by Sidney University showed that the bacteria found in a hectare where free-range animals graze extract from the atmosphere the methane produced by 162 beefs, many more than those grazing in a hectare. But, even if there were atmosphere contamination, it would be annihilated by the beneficial impact on vegetation that consumes CO₂, and produces oxygen, which acts as an antidote to the greenhouse gases. Free-range animals eat grass and wild vegetation, not agricultural production of grains. Pastures are usually places of free cultivations, so the water consumed by animals through vegetation, and the land used have no effect on natural resources. Manure is of higher quality and is sprinkled over great stretches of land, which it contaminates, rather than getting rejected in thousands of tonnes, just like in industrial breeding. This way, neither the soil nor the aquifer is contaminated. Thanks to animals’ natural fertilisers, pastures become heavens of wild vegetation or cultivation that does not need any chemical fertilisers. Thus, the use of these lands for cultivation of free-range grazing becomes the perfect self-sufficient system of production and natural animal food of higher quality."
+        },
+        {
+          "letter": "C",
+          "title": "C",
+          "text": "All this presupposes the existence of knowledgeable and sensitive farmers and breeders. Thankfully, there are more and more of them by the day. They are remarkable professionals that reject the ease of chemical poisoning of the land and their animals for the sake of a cheaper production of inferior food. Their effort, however, is not enough. We have to aid them financially with our choices because it is in our best interests. ‘The goat is the only animal that humans haven’t forced to eat food of their own making, just like sheep and cows, so they have to take them out to graze.’ These are the words of a shepherd regarding the difficulties of the profession. Those free-range animals feeding nomadically, like goat (female goat, male billy goat, or their kid), provide an infinitely better kind of meat. The reason is that they are constantly on the go, they lead a happy life, and mainly eat grass, which has an effect on their health and chemical composition. So, they don’t need as much medicine as others, they have less fat, and their meat is richer in Omega-3 fats. If you didn’t know that, let me inform you that red meat is an optimal source of Omega-3 fats, which some people think are only contained in fish. Sheep (lamb) comes second, its meat equally nutritional. Although it feeds more often on grains, especially in winter, a great part of its nutrition comes from free-range grazing. There are other free-range animals (cows, deer, buffalo, chase) with quality meat. There is a different kind of wild meat in every country, depending on the climate, habits, and so on."
+        },
+        {
+          "letter": "D",
+          "title": "D",
+          "text": "As for free-range chickens, not only are they highly recommended, but they are also the ONLY chickens that you must consume. Avoid these monstrosities created by industrial production served at the supermarket at extremely low prices. Avoid these beings that are squeezed in cramped cages, and ‘magically’ grow gigantic within a few weeks, and go for the free-range ones, no matter how expensive. A couple of household hens or cocks a month are the perfect addition to your diet. We don’t throw anything away! Using the bones of free-range animals, we can make great broth rich in gelatine and minerals, which is beneficial for the body. Simmering a hen’s bones and legs, you can get this precious broth. Quite a few jars of broth can be kept in the freezer. This is added to all kinds of food, giving it taste, and nourishing the body. Quality-wise, it is light years away from any ready-made stock found at the supermarket. Don’t forget to follow this recipe. It is one of the basic ones found in the book that you have bought. In it, you will find an easy recipe for tasty and nutritional broth."
+        },
+        {
+          "letter": "E",
+          "title": "E",
+          "text": "Fat, the delicious! While fat is the unhealthiest part of industrial meat, since this is where all the toxins and excessive number of Omega-6 fats are concentrated, the fat of naturally bred animals is both their most delicious and healthiest part! I know you find it hard to believe this, but it is a reality that all predators instinctively know. First, they consume the fat and the organs (for example, the liver) of their prey, then leave the muscles for later on (if they are hungry). Fat won’t fatten you as it reduces appetite."
+        }
+      ],
+      "statements": [
+        {
+          "id": "q86",
+          "num": 86,
+          "statement": "Wastes from animals do wonders for the soil.",
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q87",
+          "num": 87,
+          "statement": "Wild animals appear conscious of the benefits of fat.",
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q88",
+          "num": 88,
+          "statement": "Consumers should avoid buying things off the shelf.",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q89",
+          "num": 89,
+          "statement": "There is a false assumption about the richest source of fats.",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q90",
+          "num": 90,
+          "statement": "Animals are kept in uncomfortable conditions.",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q91",
+          "num": 91,
+          "statement": "Nomadic animal breeding helps reduce the effects of a toxic gas.",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q92",
+          "num": 92,
+          "statement": "The reasons for the availability of specific kinds of meat vary across nations.",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q93",
+          "num": 93,
+          "statement": "The number of educated farmers is on the rise.",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q94",
+          "num": 94,
+          "statement": "It is implied that chemical fertilisers destroy the environment.",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q95",
+          "num": 95,
+          "statement": "A crazy idea in the past has been visually elucidated.",
+          "answer": "A",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "writing-summary",
+      "template": "reading-split",
+      "shortLabel": "Writing · Summary",
+      "title": "IV. Writing · Part 1",
+      "instructions": "Read the following extract and use your own words to summarise it. Your summary should be between 100 and 120 words.",
+      "passageTitle": "Extract",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "In his theory of intellectual evolution, Bruner has suggested that we learn to represent the environment to ourselves in three successive development stages. These three stages have three evolutionary counterparts in man’s technological process, since man has produced implements to amplify his own developing abilities. The first tools he used were spears and knives. Later, agricultural tools helped him plough, while the invention of the wheel saw the advent of transport. A second amplification extended the use of his senses. Binoculars, telescopes, telephones and microscopes are all present-day examples of this. The third system involved an extension of thought processes through language, theory, mythology and scientific explanation. The point is that none of these systems could have developed without the corresponding skills to employ them. Similarly, the facet of language that Korzybski calls ‘time binding’ was essential for such progress. This is the ability to associate symbol with physical process over a period of time. Without it, knowledge could not have been perpetuated from generation to generation in the absence of records."
+        },
+        {
+          "label": "2",
+          "text": "It is all too easy to think of knowledge passing from person to person or from generation to generation, like a physical object. To avoid this reification of the process, it helps to think of speech as a transducer evoking relevant and similar activity in the brains of both speaker and listener. Such a system must work largely on what has been called ‘shared perpetual hypotheses’ and the common linguistic abilities."
+        },
+        {
+          "label": "3",
+          "text": "In prehistoric times, the change from being a nomadic hunter to adopting the settled life of the farmer was of immense importance as it implied sufficient technology to cope with a new life and heralded the advent of modern society. Permanent homes had to be built, a new way of life established. Instead of all the men working together, they could now rely on a few to supply the food. The rest could now be employed in specialist jobs to cope with other aspects of this new life. The amount of food was limited largely in the area of land under cultivation. The population increased as more intensive methods of farming produced greater quantities of food. The population explosion was under way."
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "writing-table",
+      "template": "reading-split",
+      "shortLabel": "Writing · Report",
+      "title": "IV. Writing · Part 2",
+      "instructions": "The table below shows the number of upper secondary school leavers enrolling in different colleges of a comprehensive university. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. You should write about 150 words.",
+      "passageTitle": "Number of upper secondary school leavers enrolling in different colleges",
+      "paragraphs": [
+        {
+          "label": "Table",
+          "text": "Academic years | Education | Medicine | Law | Information Technology | Finance and Banking\n2014–2015 | 2,392 | 2,566 | 1,560 | 2,631 | 1,120\n2015–2016 | 2,376 | 2,454 | 2,040 | 2,690 | 1,640\n2016–2017 | 2,385 | 2,330 | 1,483 | 2,702 | 2,204\n2017–2018 | 2,389 | 2,202 | 2,218 | 2,810 | 2,640"
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "writing-essay",
+      "template": "reading-split",
+      "shortLabel": "Writing · Essay",
+      "title": "IV. Writing · Part 3",
+      "instructions": "Write an essay of 350 words on the following topic. The best curriculum is not the one that is based on a static body of knowledge but one which teaches students to cope with change. Discuss the statement and give your opinion.",
+      "passageTitle": "Essay topic",
+      "paragraphs": [],
+      "questions": []
+    }
+  ]
+}

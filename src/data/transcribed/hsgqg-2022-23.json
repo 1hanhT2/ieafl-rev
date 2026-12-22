@@ -1,0 +1,1458 @@
+{
+  "id": "hsgqg-2022-23",
+  "kind": "hsg-paper",
+  "examId": "hsg",
+  "tier": "quoc_gia",
+  "source": "Kỳ thi chọn học sinh giỏi quốc gia THPT 2022–2023 · Tiếng Anh · Đề thi chính thức",
+  "title": "HSGQG 2022–2023",
+  "sections": [
+    {
+      "id": "hsgqg-2022-23-listening-p1",
+      "template": "reading-split",
+      "shortLabel": "Listening · Part 1",
+      "title": "I. Listening · Part 1 · Questions 1–5",
+      "instructions": "For questions 1-5, listen to a discussion on the subject of gyms and decide whether the following statements are True (T), False (F), or Not Given (NG) according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q1",
+          "num": 1,
+          "type": "tfng",
+          "prompt": "Heidi thinks that there are appealing aspects to the government's planned campaign.",
+          "answer": "T",
+          "acceptedAnswers": [
+            "T"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q2",
+          "num": 2,
+          "type": "tfng",
+          "prompt": "Rob believes that the problems of obesity and inactivity can be solved through individual effort.",
+          "answer": "F",
+          "acceptedAnswers": [
+            "F"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q3",
+          "num": 3,
+          "type": "tfng",
+          "prompt": "Heidi protests against consuming gyms’ health-and-fitness and recreational products.",
+          "answer": "F",
+          "acceptedAnswers": [
+            "F"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q4",
+          "num": 4,
+          "type": "tfng",
+          "prompt": "The host of the discussion disapproves of the operation of the gym business.",
+          "answer": "NG",
+          "acceptedAnswers": [
+            "NG"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q5",
+          "num": 5,
+          "type": "tfng",
+          "prompt": "Heidi says that encouraging gym-goers to fit exercise into their daily routines works to gyms’ advantage.",
+          "answer": "F",
+          "acceptedAnswers": [
+            "F"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-listening-p2",
+      "template": "reading-split",
+      "shortLabel": "Listening · Part 2",
+      "title": "I. Listening · Part 2 · Questions 6–10",
+      "instructions": "For questions 6-10, listen to a news report about Pelé and answer the questions. Write NO MORE THAN THREE WORDS AND/OR A NUMBER taken from the recording for each answer.",
+      "passageTitle": "",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q6",
+          "num": 6,
+          "type": "completion",
+          "prompt": "What words does Katie use to characterise Pelé?",
+          "answer": "king of football/icon for everyone",
+          "acceptedAnswers": [
+            "king of football",
+            "icon for everyone",
+            "king for everyone",
+            "king of football icon"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q7",
+          "num": 7,
+          "type": "completion",
+          "prompt": "What company does the sports editor Dan Rohn work for?",
+          "answer": "BBC Sports Centre",
+          "acceptedAnswers": [
+            "the BBC",
+            "BBC",
+            "BBC Sports Centre",
+            "BBC Sports Center"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q8",
+          "num": 8,
+          "type": "completion",
+          "prompt": "In what respect is Pelé thought to surpass all football players including Maradona?",
+          "answer": "three World Cup victories",
+          "acceptedAnswers": [
+            "three World Cup victories",
+            "3 World Cup victories"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q9",
+          "num": 9,
+          "type": "completion",
+          "prompt": "What did the ‘image of beaming Pelé in the gold of Brazil’ give Brazil, according to Dan Rohn?",
+          "answer": "a national identity",
+          "acceptedAnswers": [
+            "a national identity"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q10",
+          "num": 10,
+          "type": "completion",
+          "prompt": "For many people around the world, what features define Pelé as the global football superstar?",
+          "answer": "skill and smile",
+          "acceptedAnswers": [
+            "skill and smile",
+            "smile and skill"
+          ],
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-listening-p3",
+      "template": "reading-split",
+      "shortLabel": "Listening · Part 3",
+      "title": "I. Listening · Part 3 · Questions 11–15",
+      "instructions": "For questions 11-15, listen to a talk about climate creativity and choose the correct answer A, B, C, or D which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q11",
+          "num": 11,
+          "type": "mc",
+          "prompt": "According to the speaker, the essentials of the science of climate change have been existing for _____.",
+          "options": [
+            "A. no less than three decades",
+            "B. no more than three decades",
+            "C. exactly three decades",
+            "D. approximately three decades"
+          ],
+          "answer": "A. no less than three decades",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q12",
+          "num": 12,
+          "type": "mc",
+          "prompt": "Due to the disparity between scientific consensus and political will, the climate crisis should be seen as _____.",
+          "options": [
+            "A. a human and scientific problem",
+            "B. a human and political problem",
+            "C. a cultural and scientific problem",
+            "D. a cultural and political problem"
+          ],
+          "answer": "C. a cultural and scientific problem",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q13",
+          "num": 13,
+          "type": "mc",
+          "prompt": "Which of the following definitions of creativity is NOT mentioned by the speaker?",
+          "options": [
+            "A. It is a source of alternative perspectives on the world for human beings.",
+            "B. It is a method of attracting human beings’ imagination and attention.",
+            "C. It is a means of turning our understandings of the world into valuable things.",
+            "D. It is a creation of human beings to engage with different cultures."
+          ],
+          "answer": "D. It is a creation of human beings to engage with different cultures.",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q14",
+          "num": 14,
+          "type": "mc",
+          "prompt": "Which category of reasons has to do with reflection and self-expression of people’s feelings?",
+          "options": [
+            "A. Persuasion.",
+            "B. Exploration.",
+            "C. Innovation.",
+            "D. Participation."
+          ],
+          "answer": "B. Exploration.",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q15",
+          "num": 15,
+          "type": "mc",
+          "prompt": "According to the speaker, the concept of culture refers to _____.",
+          "options": [
+            "A. the set of beliefs, values and expectations people use to change a community",
+            "B. the set of beliefs, values and expectations people use to build a community",
+            "C. the set of beliefs, values and expectations people share in a community",
+            "D. the set of beliefs, values and expectations people maintain in a community"
+          ],
+          "answer": "C. the set of beliefs, values and expectations people share in a community",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-listening-p4",
+      "template": "inline-cloze",
+      "shortLabel": "Listening · Part 4",
+      "title": "I. Listening · Part 4 · Questions 16–25",
+      "instructions": "For questions 16-25, listen to a lecture about sugar consumption and complete the following summary. Write NO MORE THAN ONE WORD taken from the recording for each blank. Write your answers in the corresponding numbered boxes provided.",
+      "clozeMode": "open",
+      "passageTitle": "",
+      "items": [
+        {
+          "id": "q16",
+          "num": 16,
+          "answer": "ailments",
+          "acceptedAnswers": [
+            "ailments"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q17",
+          "num": 17,
+          "answer": "alarming",
+          "acceptedAnswers": [
+            "alarming"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q18",
+          "num": 18,
+          "answer": "sweeteners",
+          "acceptedAnswers": [
+            "sweeteners"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q19",
+          "num": 19,
+          "answer": "digestion",
+          "acceptedAnswers": [
+            "digestion"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q20",
+          "num": 20,
+          "answer": "raw",
+          "acceptedAnswers": [
+            "raw"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q21",
+          "num": 21,
+          "answer": "caloric",
+          "acceptedAnswers": [
+            "caloric"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q22",
+          "num": 22,
+          "answer": "vitamins",
+          "acceptedAnswers": [
+            "vitamins"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q23",
+          "num": 23,
+          "answer": "fat-free",
+          "acceptedAnswers": [
+            "fat-free",
+            "fat free"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q24",
+          "num": 24,
+          "answer": "substitutes",
+          "acceptedAnswers": [
+            "substitutes"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q25",
+          "num": 25,
+          "answer": "appetite",
+          "acceptedAnswers": [
+            "appetite"
+          ],
+          "explanation": ""
+        }
+      ],
+      "passageParagraphs": [
+        "Sugar, an addictive substance, is a direct or contributory cause of various serious {{q16}}, such as diabetes, heart disease, obesity and mood disorders. Such health issues, which are increasing at an {{q17}} rate, can be avoided by taking different measures to bring down our intake of sugar. One effective solution is to skim through ingredients on manufactured products to realise added sugar under different names. Bearing that in mind, consumers are urged to opt for products with natural {{q18}} such as honey which is better for {{q19}} and contains fewer empty calories than refined or processed sugar. In case processed sugar is favoured, it is recommended to use it in its {{q20}} state, such as brown sugar, instead of common white table sugar. Besides, it is essential that people refrain from consuming soft drinks or even fruit juices, each of which contains a high concentration of sugar and {{q21}} intake. Instead, we should drink water or herbal teas which give us some flavour and provide extra {{q22}}. It is equally important to stay away from {{q23}} labelled manufactured food products since sugar is often added to compensate for the flavour from missing lipid. Similarly, sugarless products should also be avoided as they are likely to contain even more harmful chemical sugar {{q24}}. All in all, most dietary experts reach a consensus that people should get the sweetness our {{q25}} may want through natural sources, rather than sweets or sugarless alternatives with chemicals."
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-lexico-mcq",
+      "template": "mcq-sheet",
+      "shortLabel": "Lexico-Grammar · Part 1",
+      "title": "II. Lexico-Grammar · Questions 26–40",
+      "instructions": "For questions 26-40, choose the correct answer A, B, C, or D to each of the following questions. Write your answers in the corresponding numbered boxes provided.",
+      "items": [
+        {
+          "id": "q26",
+          "num": 26,
+          "stem": "Thanks to VAR technology, the replays later showed that there was no foul by the defender in the penalty area, so the red card was eventually _____.",
+          "options": [
+            "A. decimated",
+            "B. decelerated",
+            "C. rescinded",
+            "D. reneged"
+          ],
+          "answer": "C. rescinded",
+          "explanation": ""
+        },
+        {
+          "id": "q27",
+          "num": 27,
+          "stem": "Insurance companies had to _____ $10 million in earthquake damage claims.",
+          "options": [
+            "A. dip in",
+            "B. rip at",
+            "C. give off",
+            "D. cough up"
+          ],
+          "answer": "D. cough up",
+          "explanation": ""
+        },
+        {
+          "id": "q28",
+          "num": 28,
+          "stem": "John, who is always unwilling to spend much money on anything, will never buy you such an expensive diamond ring – he’s so _____.",
+          "options": [
+            "A. tight-fisted",
+            "B. pig-headed",
+            "C. highly-strung",
+            "D. bald-faced"
+          ],
+          "answer": "A. tight-fisted",
+          "explanation": ""
+        },
+        {
+          "id": "q29",
+          "num": 29,
+          "stem": "The ships won't be allowed to set sail if the storm shows no signs of _____.",
+          "options": [
+            "A. abetting",
+            "B. abating",
+            "C. affixing",
+            "D. abutting"
+          ],
+          "answer": "B. abating",
+          "explanation": ""
+        },
+        {
+          "id": "q30",
+          "num": 30,
+          "stem": "The police knew very well that David was a _____ and that he would lie convincingly before them.",
+          "options": [
+            "A. fast worker",
+            "B. total wreck",
+            "C. live wire",
+            "D. cool customer"
+          ],
+          "answer": "D. cool customer",
+          "explanation": ""
+        },
+        {
+          "id": "q31",
+          "num": 31,
+          "stem": "The President will decide whether to release the prisoners or not; that’s his _____.",
+          "options": [
+            "A. prerogative",
+            "B. derogation",
+            "C. imperative",
+            "D. depredation"
+          ],
+          "answer": "A. prerogative",
+          "explanation": ""
+        },
+        {
+          "id": "q32",
+          "num": 32,
+          "stem": "No decision has been made about the building of the new underground train system. The local authorities are still _____.",
+          "options": [
+            "A. speaking their mind",
+            "B. comparing apples and oranges",
+            "C. sitting on the fence",
+            "D. holding all the aces"
+          ],
+          "answer": "C. sitting on the fence",
+          "explanation": ""
+        },
+        {
+          "id": "q33",
+          "num": 33,
+          "stem": "My doctor advised total _____ from strong or alcoholic drinks until my health had shown a tremendous improvement.",
+          "options": [
+            "A. abstinence",
+            "B. absorption",
+            "C. distension",
+            "D. dissension"
+          ],
+          "answer": "A. abstinence",
+          "explanation": ""
+        },
+        {
+          "id": "q34",
+          "num": 34,
+          "stem": "When they came under heavy fire, all the soldiers were required to _____.",
+          "options": [
+            "A. fall down",
+            "B. fall back",
+            "C. fall over",
+            "D. fall off"
+          ],
+          "answer": "B. fall back",
+          "explanation": ""
+        },
+        {
+          "id": "q35",
+          "num": 35,
+          "stem": "The manager's sudden decision to retire brought down the _____ on his distinguished career.",
+          "options": [
+            "A. curtain",
+            "B. lights",
+            "C. door",
+            "D. blind"
+          ],
+          "answer": "A. curtain",
+          "explanation": ""
+        },
+        {
+          "id": "q36",
+          "num": 36,
+          "stem": "He was in a great hurry. That’s why there was such a strange _____ message on my voicemail that I couldn’t make out what was being said.",
+          "options": [
+            "A. warbled",
+            "B. dubious",
+            "C. garbled",
+            "D. innocuous"
+          ],
+          "answer": "C. garbled",
+          "explanation": ""
+        },
+        {
+          "id": "q37",
+          "num": 37,
+          "stem": "Those mediocre amateur performance artists seem to be _____, but they will soon fade into obscurity.",
+          "options": [
+            "A. having their work cut out",
+            "B. riding the crest of a wave",
+            "C. standing firm",
+            "D. laying down their life"
+          ],
+          "answer": "B. riding the crest of a wave",
+          "explanation": ""
+        },
+        {
+          "id": "q38",
+          "num": 38,
+          "stem": "She finally _____, admitting that she had taken the mongrel dog while its owner had left home for work.",
+          "options": [
+            "A. threw in the towel",
+            "B. made a clean breast of it",
+            "C. read the riot act",
+            "D. let her hair down"
+          ],
+          "answer": "B. made a clean breast of it",
+          "explanation": ""
+        },
+        {
+          "id": "q39",
+          "num": 39,
+          "stem": "My friends and I took a route _____ leading to the valley, which was very time-consuming.",
+          "options": [
+            "A. garrulously",
+            "B. gregariously",
+            "C. circuitously",
+            "D. felicitously"
+          ],
+          "answer": "C. circuitously",
+          "explanation": ""
+        },
+        {
+          "id": "q40",
+          "num": 40,
+          "stem": "You shouldn’t _____ in public. If I were you, I wouldn’t say anything about myself at all.",
+          "options": [
+            "A. toy with the idea",
+            "B. go the whole hog",
+            "C. wipe the slate clean",
+            "D. wash your dirty linen"
+          ],
+          "answer": "D. wash your dirty linen",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-lexico-wordform",
+      "template": "word-form-sentences",
+      "shortLabel": "Lexico-Grammar · Part 2",
+      "title": "II. Lexico-Grammar · Questions 41–45",
+      "instructions": "For questions 41-45, write the correct form of each bracketed word in each sentence in the numbered space provided in the column on the right.",
+      "items": [
+        {
+          "id": "q41",
+          "num": 41,
+          "sentence": "{{blank}} learning refers to the interaction between teachers and students which occurs intermittently with a time delay.",
+          "rootWord": "SYNCHRONISE",
+          "answer": "asynchronous",
+          "acceptedAnswers": [
+            "asynchronous"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q42",
+          "num": 42,
+          "sentence": "The prime minister {{blank}} rejected any idea of reforming the system.",
+          "rootWord": "RESOUND",
+          "answer": "resoundingly",
+          "acceptedAnswers": [
+            "resoundingly"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q43",
+          "num": 43,
+          "sentence": "{{blank}} became a sunrise industry when the first of converted ships sailed from New York to Houston in the 1950s.",
+          "rootWord": "CONTAIN",
+          "answer": "Containerisation",
+          "acceptedAnswers": [
+            "Containerisation",
+            "Containerization"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q44",
+          "num": 44,
+          "sentence": "Constant interference and {{blank}} cannot help to solve such big business affairs. It’s high time high-ranking managers acted together.",
+          "rootWord": "MANAGE",
+          "answer": "micromanagement",
+          "acceptedAnswers": [
+            "micromanagement"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q45",
+          "num": 45,
+          "sentence": "We all want a green global economy, but there are technological obstacles to {{blank}} it.",
+          "rootWord": "CARBON",
+          "answer": "decarbonising",
+          "acceptedAnswers": [
+            "decarbonising",
+            "decarbonizing"
+          ],
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-reading-cloze",
+      "template": "inline-cloze",
+      "shortLabel": "Reading · Part 1",
+      "title": "III. Reading · Part 1 · Questions 46–55",
+      "instructions": "For questions 46-55, read the passage and fill each of the following numbered blanks with ONE suitable word. Write your answers in the corresponding numbered boxes provided.",
+      "clozeMode": "open",
+      "passageTitle": "",
+      "items": [
+        {
+          "id": "q46",
+          "num": 46,
+          "answer": "place",
+          "acceptedAnswers": [
+            "place",
+            "country",
+            "nation"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q47",
+          "num": 47,
+          "answer": "is",
+          "acceptedAnswers": [
+            "is",
+            "seems",
+            "appears"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q48",
+          "num": 48,
+          "answer": "contrast",
+          "acceptedAnswers": [
+            "contrast"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q49",
+          "num": 49,
+          "answer": "on",
+          "acceptedAnswers": [
+            "on"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q50",
+          "num": 50,
+          "answer": "Maternity",
+          "acceptedAnswers": [
+            "Maternity"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q51",
+          "num": 51,
+          "answer": "those",
+          "acceptedAnswers": [
+            "those",
+            "people"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q52",
+          "num": 52,
+          "answer": "workplace",
+          "acceptedAnswers": [
+            "workplace"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q53",
+          "num": 53,
+          "answer": "booming",
+          "acceptedAnswers": [
+            "booming",
+            "growing",
+            "developing",
+            "flourishing",
+            "thriving"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q54",
+          "num": 54,
+          "answer": "the",
+          "acceptedAnswers": [
+            "the"
+          ],
+          "explanation": ""
+        },
+        {
+          "id": "q55",
+          "num": 55,
+          "answer": "term",
+          "acceptedAnswers": [
+            "term",
+            "word"
+          ],
+          "explanation": ""
+        }
+      ],
+      "passageParagraphs": [
+        "According to the UN’s Human Development Index, Norway is the best {{q46}} to live on the planet. It certainly {{q47}} one of the best places to be a baby. In {{q48}} to most European countries, the Norwegian birth rate is a healthy 1.9. Norway’s reputation as a child-friendly society is particularly founded {{q49}} a succession of government initiatives to improve parents’ rights and economic circumstances. {{q50}} leave is 42 weeks with full pay, and paternity leave is 4 weeks. There is financial support for {{q51}} who choose to look after their children rather than return to the {{q52}}. And the baby industry is {{q53}}, giving birth to a plethora of new activities: baby-massage, baby-cinema, baby ‘n’ book days at {{q54}} library, even baby-au-lait (a {{q55}} for breastfeeding-friendly cafés)."
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-reading-tv",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 2",
+      "title": "III. Reading · Part 2 · Questions 56–68",
+      "instructions": "Read the following passage and do the tasks that follow. For questions 56-62, decide whether the statements are True (T), False (F), or Not Given (NG). For questions 63-68, read the following sentences and fill in each blank with NO MORE THAN THREE WORDS taken from the passage.",
+      "passageTitle": "“Television makes you stupid.”",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "Virtually all current theories of the medium come down to this simple statement. As a rule, this conclusion is delivered with a melancholy undertone. Four principal theories can be distinguished."
+        },
+        {
+          "label": "2",
+          "text": "The manipulation thesis points to an ideological dimension. It sees in television above all an instrument of political domination. The medium is understood as a neutral vessel, which pours out opinions over a public thought of as passive. Seduced, unsuspecting viewers are won over by the wire-pullers, without ever realising what is happening to them."
+        },
+        {
+          "label": "3",
+          "text": "The imitation thesis argues primarily in moral terms. According to it, television consumption leads above all to moral dangers. Anyone who is exposed to the medium becomes habituated to libertinism, irresponsibility, crime, and violence. The private consequences are blunted, callous, and obstinate individuals; the public consequences are the loss of social virtues and general moral decline. This form of critique draws, as is obvious at first glance, on traditional, bourgeois sources. The motifs that recur in this thesis can be identified as far back as the eighteenth century in the vain warnings that early cultural criticism sounded against the dangers of reading novels."
+        },
+        {
+          "label": "4",
+          "text": "More recent is the simulation thesis. According to it, the viewer is rendered incapable of distinguishing between reality and fiction. The primary reality is rendered unrecognisable or replaced by a secondary, phantomlike reality."
+        },
+        {
+          "label": "5",
+          "text": "All of these converge in the stupefaction thesis. According to it, watching television not only undermines the viewers’ ability to criticise and differentiate, along with the moral and political fibre of their being, but also impairs their overall ability to perceive. Television produces, therefore, a new type of human being, who can, according to taste, be imagined as a zombie or a mutant."
+        },
+        {
+          "label": "6",
+          "text": "All these theories are rather unconvincing. Their authors consider proof to be superfluous. Even the minimal criterion of plausibility does not worry them at all. To mention just one example, no one has yet succeeded in putting before us even a single viewer who was incapable of telling the difference between a family quarrel in the current soap opera and one at his or her family’s breakfast table. This doesn’t seem to bother the advocates of the simulation thesis."
+        },
+        {
+          "label": "7",
+          "text": "Another common feature of the theories is just as curious but has even more serious consequences. Basically, the viewers appear as defenceless victims, the programmers as crafty criminals. This polarity is maintained with great seriousness: manipulators and manipulated, actors and imitators, simulants and simulated, stupefiers and stupefied face one another in a fine symmetry."
+        },
+        {
+          "label": "8",
+          "text": "The relationship of the theorists themselves to television raises some important questions. Either the theorists make no use of television at all (in which case they do not know what they are talking about) or they subject themselves to it, and then the question arises – through what miracle is the theorist able to escape the alleged effects of television? Unlike everyone else, the theorist has remained completely intact morally, can distinguish in a sovereign manner between deception and reality, and enjoys complete immunity in the face of the idiocy that he or she sorrowfully diagnoses in the rest of us. Or could – fatal loophole in the dilemma – the theories themselves be symptoms of a universal stupefaction?"
+        },
+        {
+          "label": "9",
+          "text": "One can hardly say that these theorists have failed to have any effect. It is true that their influence on what is actually broadcast is severely limited, which may be considered distressing or noted with gratitude, depending on one’s mood. On the other hand, they have found ready listeners among politicians. That is not surprising, for the conviction that one is dealing with millions of idiots “out there in the country” is part of the basic psychological equipment of the professional politician."
+        },
+        {
+          "label": "10",
+          "text": "One might have second thoughts about the theorists’ influence when one watches how the veterans of televised election campaigns fight each other for every single minute when it comes to displaying their limousine, their historic appearance before the guard of honour, their hairstyle on the platform, and above all their speech organs. The number of broadcast minutes, the camera angles, and the level of applause are registered with a touching enthusiasm. The politicians have been particularly taken by the good old manipulation thesis."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q56",
+          "num": 56,
+          "type": "tfng",
+          "prompt": "Shadowy moulders of public opinion manipulate the mindset of viewers unaware of what is taking place.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "answer": "TRUE",
+          "evidenceParagraph": "2",
+          "explanation": ""
+        },
+        {
+          "id": "q57",
+          "num": 57,
+          "type": "tfng",
+          "prompt": "Watching television too much creates a new type of human being who can be thought of as a zombie or a mutant.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "answer": "TRUE",
+          "evidenceParagraph": "5",
+          "explanation": ""
+        },
+        {
+          "id": "q58",
+          "num": 58,
+          "type": "tfng",
+          "prompt": "Seen from the point of view of simulation theory, viewers could make out the everyday world and its fictional counterpart.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "answer": "FALSE",
+          "evidenceParagraph": "4",
+          "explanation": ""
+        },
+        {
+          "id": "q59",
+          "num": 59,
+          "type": "tfng",
+          "prompt": "Cultural critiques based on moral grounds are as valid today as they were in the far past.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "answer": "NOT GIVEN",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q60",
+          "num": 60,
+          "type": "tfng",
+          "prompt": "Theorists could themselves fall victim to television.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "answer": "TRUE",
+          "evidenceParagraph": "8",
+          "explanation": ""
+        },
+        {
+          "id": "q61",
+          "num": 61,
+          "type": "tfng",
+          "prompt": "According to the stupefaction theory, watching television enhances critical thinking.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "answer": "FALSE",
+          "evidenceParagraph": "5",
+          "explanation": ""
+        },
+        {
+          "id": "q62",
+          "num": 62,
+          "type": "tfng",
+          "prompt": "In our modern society, the advent of TV poses a great danger to the values of reading novels.",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN"
+          ],
+          "answer": "NOT GIVEN",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q63",
+          "num": 63,
+          "type": "completion",
+          "prompt": "In terms of ideology, TV can be seen as a vehicle of _____.",
+          "answer": "political domination",
+          "acceptedAnswers": [
+            "political domination"
+          ],
+          "evidenceParagraph": "2",
+          "explanation": ""
+        },
+        {
+          "id": "q64",
+          "num": 64,
+          "type": "completion",
+          "prompt": "Depending on a TV viewer’s frame of mind, theory developers’ brutally restricted effect on what is on air might be either _____ or appreciated.",
+          "answer": "distressing",
+          "acceptedAnswers": [
+            "distressing"
+          ],
+          "evidenceParagraph": "9",
+          "explanation": ""
+        },
+        {
+          "id": "q65",
+          "num": 65,
+          "type": "completion",
+          "prompt": "When people watch how senior politicians fight each other in their election campaigns on TV with all their seemingly luxurious possessions, they may _____ about the influence of the theoreticians.",
+          "answer": "have second thoughts",
+          "acceptedAnswers": [
+            "have second thoughts"
+          ],
+          "evidenceParagraph": "10",
+          "explanation": ""
+        },
+        {
+          "id": "q66",
+          "num": 66,
+          "type": "completion",
+          "prompt": "The imitation thesis claims that people who are exposed much to the medium will suffer individual consequences, and _____ will be lost.",
+          "answer": "social virtues",
+          "acceptedAnswers": [
+            "social virtues"
+          ],
+          "evidenceParagraph": "3",
+          "explanation": ""
+        },
+        {
+          "id": "q67",
+          "num": 67,
+          "type": "completion",
+          "prompt": "Due to the fact that the theorists do not make use of television or are not free from it, it is wondered how they can get away from TV’s _____.",
+          "answer": "alleged effects",
+          "acceptedAnswers": [
+            "alleged effects"
+          ],
+          "evidenceParagraph": "8",
+          "explanation": ""
+        },
+        {
+          "id": "q68",
+          "num": 68,
+          "type": "completion",
+          "prompt": "While the viewers seem to be _____, the program producers appear to be cunning criminals.",
+          "answer": "defenceless victims",
+          "acceptedAnswers": [
+            "defenceless victims",
+            "defenseless victims"
+          ],
+          "evidenceParagraph": "7",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-reading-ai",
+      "template": "gapped-text",
+      "shortLabel": "Reading · Part 3",
+      "title": "III. Reading · Part 3 · Questions 69–75",
+      "instructions": "In the passage below, seven paragraphs have been removed. For questions 69-75, read the passage and choose from paragraphs A-H the one which fits each gap. There is ONE extra paragraph which you do not need to use. Write your answers in the corresponding numbered boxes provided.",
+      "articleTitle": "ARTIFICIAL INTELLIGENCE IN SPORT",
+      "segments": [
+        {
+          "kind": "paragraph",
+          "text": "The first sports game was televised in the USA more than fifty years ago. Over the following decades television provided sports coaches with a wealth of information to analyse. By viewing recordings, they could study the number of passes received, tackles avoided, distances covered, speeds achieved and a host of other factors relating to the performance of their teams or athletes. Most of this data, though, consisted of bare statistics without any meaningful context. However, the use of artificial intelligence (AI) is now enabling an alternative approach to coaching."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q69"
+        },
+        {
+          "kind": "paragraph",
+          "text": "There may be limitless ways in which AI technology can be developed, but certain practical applications are already apparent. Recently, a research experiment was conducted into the Spanish football league using an AI algorithm to analyse the passing strategies of 20 teams. The research revealed that two teams, Barcelona and Real Madrid, had more than 150 recurring passing patterns. However, the algorithm detected just 31 passing patterns used by Atlético Madrid. All of Atlético’s other plays were one-offs that were never repeated, and the team won the league that season. One conclusion seems to be that teams with a less predictable style of play win more games."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q70"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Since then, there has been a great deal of interest in the potential of AI. Professor of sports education Rebecca Graves believes that AI can provide coaches with invaluable insights. ‘Tactics were once closely guarded secrets,’ says Professor Graves, ‘but now a coach with access to AI can identify how a rival team is likely to play a match based on historic form. Once this was largely guesswork but now it can be achieved with some confidence.’ The expense of AI technology means it will probably remain beyond the reach of all but elite teams, but among this group the implications are enormous."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q71"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Part of the appeal of AI lies in its versatility. Ice hockey coaches in Finland are using AI to analyse the success of different plays. An Indian company has employed wearable technology developed in other fields to analyse stride patterns. This analysis has allowed its technicians to develop sneakers in various styles aimed at both long- and short-distance runners."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q72"
+        },
+        {
+          "kind": "paragraph",
+          "text": "It should not be forgotten, either, that many sports stars and sports teams are commercially dependent on their fans. If sufficient supporters do not buy tickets to games or pay to view a recording, the teams might struggle to survive."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q73"
+        },
+        {
+          "kind": "gap",
+          "slotId": "q74"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Another innovation is seen in Minor League Baseball in the USA, which is promoting the sport and seeking new fans with the use of AI-enhanced journalism. In this way baseball is keeping supporters informed with all the up-to-the-minute developments in ways not possible with more traditional approaches."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q75"
+        }
+      ],
+      "slots": [
+        {
+          "id": "q69",
+          "num": 69,
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q70",
+          "num": 70,
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q71",
+          "num": 71,
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q72",
+          "num": 72,
+          "answer": "F",
+          "explanation": ""
+        },
+        {
+          "id": "q73",
+          "num": 73,
+          "answer": "H",
+          "explanation": ""
+        },
+        {
+          "id": "q74",
+          "num": 74,
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q75",
+          "num": 75,
+          "answer": "D",
+          "explanation": ""
+        }
+      ],
+      "bank": [
+        {
+          "letter": "A",
+          "text": "But now teams and stars are making increasing use of chatbots and other ‘virtual assistants’ to provide fans with statistics, news and background information about their favourite players."
+        },
+        {
+          "letter": "B",
+          "text": "What’s more, according to Dr Johann Muller, a sports scientist who has studied the Spanish research findings, the number of injuries a team suffers increases when they play in a style that prioritises offence."
+        },
+        {
+          "letter": "C",
+          "text": "Professor Graves argues that AI allows preparations for a match to be tailored to individual players with much greater precision. She identifies fitness, skills development, diet and numerous other factors that can be minutely customised, based on an individual’s particular strengths and weaknesses."
+        },
+        {
+          "letter": "D",
+          "text": "Analysts believe these sorts of initiatives are crucial to increasing a player or team’s revenue stream. It’s just one more way that sports stand to benefit from AI technologies, on and off the field."
+        },
+        {
+          "letter": "E",
+          "text": "AI means the development of computer systems that can perform tasks usually associated with human intelligence, such as decision making. Increasingly, computers are being trained to understand the rules and objectives of sports so they can coach more directly. AI can analyse not only a player’s actions, but also relate those actions to the wider context, including the directives of the coach and the actions of other players. Sports scientists believe that AI is revolutionising sports coaching by analysing patterns of behaviour in ways simply not possible before."
+        },
+        {
+          "letter": "F",
+          "text": "Coaching practices in professional basketball, American football and tennis are also being transformed by AI. In addition, the technology has applications in highly technical sports such as car racing. Coaches involved in the National Association for Stock Car Auto Racing (NASCAR) believe that AI algorithms not only help drivers go faster but also enhance the safety of the sport because of their ability to monitor and predict potential problems."
+        },
+        {
+          "letter": "G",
+          "text": "How is AI helping us? The leading approach to AI right now is machine learning, in which programs are trained to pick out and respond to patterns in large amounts of data, such as identifying a face in an image or choosing a winning move in the board game Go."
+        },
+        {
+          "letter": "H",
+          "text": "However, computer scientist Henri Simeonson has been quick to warn about some potential difficulties. In particular, Simeonson is concerned that AI is vulnerable to hackers, who might be able to influence the outcome of a tournament."
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-reading-physics",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 4",
+      "title": "III. Reading · Part 4 · Questions 76–85",
+      "instructions": "For questions 76-85, read a passage on modern physics and choose the answer A, B, C, or D which fits best according to the text. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "A physicist, an engineer, and a psychologist are called in as consultants to a dairy farm whose production has been below par. Each is given time to inspect the details of the operation before making a report."
+        },
+        {
+          "label": "2",
+          "text": "The first to be called is the engineer, who states: “The size of the stalls for the cattle should be decreased. Efficiency could be improved if the cows were more closely packed, with a net allotment of 275 cubic feet per cow. Also, the diameter of the milking tubes should be increased by 4 percent to allow for a greater average flow rate during the milking periods.”"
+        },
+        {
+          "label": "3",
+          "text": "The next to report is the psychologist, who proposes: “The inside of the barn should be painted green. This is a more mellow colour than brown and should help induce greater milk flow. Also, more trees should be planted in the fields to add diversity to the scenery for the cattle during grazing, to reduce boredom.”"
+        },
+        {
+          "label": "4",
+          "text": "Finally, the physicist is called upon. He asks for a blackboard and then draws a circle. He begins: “Assume the cow is a sphere …”"
+        },
+        {
+          "label": "5",
+          "text": "This old joke, if not very funny, does illustrate how, at least metaphorically, physicists picture the world. The set of tools physicists have to describe nature is limited. Most of the modern theories you read about began as simple models by physicists who didn’t know how else to start to solve a problem. The class of things that we do know how to solve exactly can be counted on the fingers of one, maybe two, hands. For the most part, physicists follow the same guidelines that have helped keep Hollywood movie producers rich: If it works, exploit it. If it still works, copy it."
+        },
+        {
+          "label": "6",
+          "text": "I like the cow joke because it provides an allegory for thinking simply about the world, and it allows me to jump right into an idea that doesn’t get written about too much, but that is essential for the everyday workings of science: Before doing anything else, abstract out all irrelevant details!"
+        },
+        {
+          "label": "7",
+          "text": "There are two operative words here: abstract and irrelevant. Getting rid of irrelevant details is the first step in building any model of the world, and we do it subconsciously from the moment we are born. Doing it consciously is another matter. Overcoming the natural desire not to throw out unnecessary information is probably the hardest and most important part of learning physics. This leads us to the second operative word: abstract. Of all the abstract thinking required in physics, probably the most challenging lies in choosing how to approach a problem. The mere description of movement along a straight line – the first major development in modern physics – required enough abstraction that it largely eluded some pretty impressive intellects until Galileo."
+        },
+        {
+          "label": "8",
+          "text": "Four hundred years ago, Galileo created modern science by describing motion. One of the most obvious traits about the world, which makes a general description of motion apparently impossible, is that everything moves differently. [A] A feather wafts gently down when loosened from a flying bird, but pigeon droppings fall like a rock unerringly on your windshield. Bowling balls rolled haphazardly by a three-year-old serendipitously make their way all the way down the alley, while a lawn mower won’t move an inch on its own. [B] Philosophers before him had argued that a medium – air, water, etc. – is essential to the very existence of motion, but Galileo stated cogently that the essence of motion could be understood only by removing the confusion introduced by the particular circumstances in which moving objects find themselves. [C] “Have you not observed that two bodies which fall in water, one with a speed a hundred times greater as that of the other, will fall in air with speeds so nearly equal that one will not surpass the other by an inch in the thousandth part?” [D]"
+        },
+        {
+          "label": "9",
+          "text": "He claimed, rightly, that if we ignore the effect of the medium, all objects will fall exactly the same way. Moreover, he anticipated the onslaught of criticism from those who were not prepared for his abstraction by defining the very essence of ‘irrelevant’: “I trust you will not follow the example of many others who divert the discussion from its main intent and fasten upon some statement of mine which lacks a hairbreadth of the truth and, under this hair, hide the fault of another which is as big as a ship’s cable.”"
+        },
+        {
+          "label": "10",
+          "text": "This is exactly what he argued that the ancient Greek philosopher Aristotle had done by focusing not on the similarities in the motion of objects but on the differences that are attributable to the effect of a medium. In this sense, a theoretical world in which there was no medium to get in the way was only a “hairbreadth” away from the real one."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q76",
+          "num": 76,
+          "type": "mc",
+          "prompt": "A likely consequence of implementing the psychologist’s proposal would be that _____.",
+          "options": [
+            "A. cows living in more nature-like conditions would yield considerable production of milk",
+            "B. planting more trees would diversify the food source for cows, which results in large quantities of milk",
+            "C. cows would not be caged cattle anymore",
+            "D. cows’ indoor and outdoor living spaces would be more aesthetic"
+          ],
+          "answer": "A. cows living in more nature-like conditions would yield considerable production of milk",
+          "evidenceParagraph": "3",
+          "explanation": ""
+        },
+        {
+          "id": "q77",
+          "num": 77,
+          "type": "mc",
+          "prompt": "The phrase This old joke in paragraph 5 is mentioned to _____.",
+          "options": [
+            "A. entertain the readers",
+            "B. ridicule the cow",
+            "C. establish the timeline of the joke",
+            "D. introduce an idea"
+          ],
+          "answer": "D. introduce an idea",
+          "evidenceParagraph": "5",
+          "explanation": ""
+        },
+        {
+          "id": "q78",
+          "num": 78,
+          "type": "mc",
+          "prompt": "What can be inferred about rich Hollywood producers from the sentences “If it works, exploit it. If it still works, copy it.”?",
+          "options": [
+            "A. They know the formula of success better than physicists.",
+            "B. They even do not grasp the reasons for the success of their products all the time.",
+            "C. They always prepare their work in a highly methodical manner.",
+            "D. They pay more attention to the solutions to practical problems than physicists."
+          ],
+          "answer": "B. They even do not grasp the reasons for the success of their products all the time.",
+          "evidenceParagraph": "5",
+          "explanation": ""
+        },
+        {
+          "id": "q79",
+          "num": 79,
+          "type": "mc",
+          "prompt": "What can be inferred from paragraph 7?",
+          "options": [
+            "A. The core development of physics pertains to the nature of abstraction and irrelevance.",
+            "B. Infants must be taught the ways to construct worldviews using the plentiful sources of data they were given.",
+            "C. A person is supposed to be deeply conscientious in order to choose how to approach a problem.",
+            "D. Excluding unnecessary details and sharpening concrete thinking are required for approaching problems of modern physics."
+          ],
+          "answer": "A. The core development of physics pertains to the nature of abstraction and irrelevance.",
+          "evidenceParagraph": "7",
+          "explanation": ""
+        },
+        {
+          "id": "q80",
+          "num": 80,
+          "type": "mc",
+          "prompt": "What does the word haphazardly in paragraph 8 mostly mean?",
+          "options": [
+            "A. Rigorously.",
+            "B. Expediently.",
+            "C. Randomly.",
+            "D. Precautiously."
+          ],
+          "answer": "C. Randomly.",
+          "evidenceParagraph": "8",
+          "explanation": ""
+        },
+        {
+          "id": "q81",
+          "num": 81,
+          "type": "mc",
+          "prompt": "Which of the following square brackets [A], [B], [C], or [D] best indicates where in paragraph 8 the sentence “Galileo recognised that this most obvious trait of the world is also its most irrelevant, at least as far as understanding motion is concerned.” can be inserted?",
+          "options": [
+            "A. [A]",
+            "B. [B]",
+            "C. [C]",
+            "D. [D]"
+          ],
+          "answer": "B. [B]",
+          "evidenceParagraph": "8",
+          "explanation": ""
+        },
+        {
+          "id": "q82",
+          "num": 82,
+          "type": "mc",
+          "prompt": "What does the phrase particular circumstances in paragraph 8 refer to?",
+          "options": [
+            "A. Mathematical average.",
+            "B. The status of science.",
+            "C. A scientist’s dilemma.",
+            "D. An object’s environment."
+          ],
+          "answer": "D. An object’s environment.",
+          "evidenceParagraph": "8",
+          "explanation": ""
+        },
+        {
+          "id": "q83",
+          "num": 83,
+          "type": "mc",
+          "prompt": "What can be inferred from paragraph 9?",
+          "options": [
+            "A. The author implicitly supports Galileo’s rivals.",
+            "B. The author explicitly supports Galileo’s rivals.",
+            "C. The author implicitly supports Galileo.",
+            "D. The author explicitly supports Galileo."
+          ],
+          "answer": "D. The author explicitly supports Galileo.",
+          "evidenceParagraph": "9",
+          "explanation": ""
+        },
+        {
+          "id": "q84",
+          "num": 84,
+          "type": "mc",
+          "prompt": "Which of the following statements is true about Galileo?",
+          "options": [
+            "A. He contended that rivals would try to take credit for his discoveries.",
+            "B. He considered Aristotle and other scholars mistaken in their approach to motion.",
+            "C. He supported other physicists’ theories of motion.",
+            "D. He looked up to Aristotle as one of the first philosophers to get involved in scientific observation."
+          ],
+          "answer": "B. He considered Aristotle and other scholars mistaken in their approach to motion.",
+          "evidenceParagraph": "9-10",
+          "explanation": ""
+        },
+        {
+          "id": "q85",
+          "num": 85,
+          "type": "mc",
+          "prompt": "The author uses the expression get in the way in paragraph 10 most likely to _____.",
+          "options": [
+            "A. indicate the constraints of Galileo’s theories",
+            "B. cast doubt on the value of tortuous experimental procedures",
+            "C. stress the difficulty posed by too much information",
+            "D. describe a realistic approach to a theoretical dilemma"
+          ],
+          "answer": "C. stress the difficulty posed by too much information",
+          "evidenceParagraph": "10",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-reading-team",
+      "template": "multiple-matching",
+      "shortLabel": "Reading · Part 5",
+      "title": "III. Reading · Part 5 · Questions 86–95",
+      "instructions": "The passage below consists of seven paragraphs marked A, B, C, D, E, F, and G. For questions 86-95, read the passage and do the task that follows. Write your answers in the corresponding numbered boxes provided. In which paragraph are the following mentioned?",
+      "passageTitle": "TEAM BUILDING",
+      "sections": [
+        {
+          "letter": "A",
+          "text": "At Poverty Point in the US state of Louisiana, a remarkable monument overlooks the Mississippi river. Built around 3,500 years ago entirely from earth, it consists of six semi-circular ridges and five mounds. ‘Mound A’, as archaeologists refer to it, is the largest at 22 metres high. The earth mounds at Poverty Point are not just impressive, they are also intriguing. Ancient monuments have always been regarded as products of large, hierarchical societies, built as tributes to gods and kings. But the creators of the Poverty Point monument were hunter-gatherers, who functioned in a more democratic way. They may have looked to elders for guidance, but these would not have exerted a commanding influence over their small groups. So who, or what, motivated building on such a grand scale?"
+        },
+        {
+          "letter": "B",
+          "text": "Archaeologists have been excavating Poverty Point for more than a century. However, the truly remarkable nature of Mound A only emerged a few years ago. This was when a team led by Tristram Kidder of Washington University drilled into the mound. They saw for the first time that it consisted of neat layers of differently coloured earth. It rains a lot around Poverty Point, and we know that fluctuations in temperature and increased flooding eventually led to its abandonment. But Kidder could see no sign that the layers had combined, as you might expect if it had rained during construction. Kidder reached a startling conclusion: Mound A must have been built in one short period, perhaps in as little as 30 days, and probably no more than 90."
+        },
+        {
+          "letter": "C",
+          "text": "Mound A contains nearly 240,000 cubic metres of earth; the equivalent of 32,000 truckloads. There were no trucks then, of course, nor any other heavy machinery, animals like mules to carry the earth, or wheelbarrows. Assuming it did take 90 days, Kidder’s group calculated that around 3,000 basket-carrying individuals would have been needed to get the job done. Given that people probably travelled in family groups, as many as 9,000 people may have assembled at Poverty Point during construction. ‘If that’s true, it was an extraordinarily large gathering,’ says Kidder. Why would they have chosen to do this?"
+        },
+        {
+          "letter": "D",
+          "text": "Another archaeologist, Carl Lipo, thinks he has the answer: the same reason that the people of Easter Island built their famous stone heads. When Lipo first went to Easter Island, the prevailing idea was that the enormous statues had been rolled into place using logs, and the resulting deforestation contributed to the human population’s collapse. But Lipo and fellow archaeologist Terry Hunt showed the statues could have been ‘walked’ upright into place by cooperating bands of people using ropes, with no need for trees. They argue further that by making statues, people’s energy was directed into peaceful interactions and information-sharing. They ceased crafting statues, Lipo claims, precisely because daily existence became less of a challenge, and it was no longer so important to keep them working together."
+        },
+        {
+          "letter": "E",
+          "text": "An ancient temple known as Gobekli Tepe in south-east Turkey is another site where a giant team-building project might have taken place. Since excavations started, archaeologists have uncovered nine enclosures formed of massive stone pillars. Given the vast size of these pillars, a considerable workforce would have been needed to move them. But what archaeologists have also discovered is that every so often, the workers filled in the enclosures with broken rock and built new ones. The apparent disposability of these monuments makes sense if the main aim was building a team rather than a lasting structure. Indeed, the many bones from animals such as gazelle found in the filled-in enclosures suggest people held feasts to celebrate the end of a collaborative effort."
+        },
+        {
+          "letter": "F",
+          "text": "A number of researchers share Lipo’s view that the need to cooperate is what drove monument makers. But as you might expect when a major shift in thinking is proposed, not everyone goes along with it. The sceptics include Tristram Kidder. For him, the interesting question is not ‘Did cooperative building promote group survival?’ but ‘What did the builders think they were doing?’ All human behaviour comes down to a pursuit of food and self-preservation, he says. As for why people came to Poverty Point, he and his colleagues have suggested it was a pilgrimage site."
+        },
+        {
+          "letter": "G",
+          "text": "If Lipo is right, have we in any way inherited our ancestors’ tendency to work together for the sake of social harmony? Evolutionary biologist David Sloan Wilson thinks we have. Wilson cites the Burning Man festival, promoted as an experiment in community and art, which draws thousands of people to Nevada’s Black Rock Desert each summer. Among the ten principles laid down by co-founder Larry Harvey are ‘inclusion’ and ‘communal effort’. Another is ‘leaving no trace’, meaning that whatever festival-goers create they destroy before departing. In this way, the desert landscape is only temporarily disturbed. Wilson says there is evidence that such cooperative ventures matter more today than ever because we are dependent on a wider range of people than our ancestors were. Food, education, security: all are provided by people beyond our family group. Recently, as part of his Neighbourhood Project in Binghamton, Wilson and his colleagues helped locals create their own parks. ‘This brought people together and enabled them to cooperate in numerous other contexts,’ he explains. This included helping with repairs after a series of floods in 2011. Social psychologist Susan Fiske of Princeton University also sees value in community projects. Her research shows, for example, that they can help break down the ill-informed views that people hold towards others they have observed but do not usually interact with. So if modern projects really help build better communities, that will surely be a monumental achievement."
+        }
+      ],
+      "statements": [
+        {
+          "id": "q86",
+          "num": 86,
+          "statement": "A change in weather patterns forced people living around the Poverty Point monument to move away.",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q87",
+          "num": 87,
+          "statement": "Tristram Kidder was dubious about Carl Lipo’s identification of the key reason for monument making.",
+          "answer": "F",
+          "explanation": ""
+        },
+        {
+          "id": "q88",
+          "num": 88,
+          "statement": "Islanders stopped making statues when their lives became easier.",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q89",
+          "num": 89,
+          "statement": "Participants in the festival cooperate so human activities won’t permanently affect the desert environment.",
+          "answer": "G",
+          "explanation": ""
+        },
+        {
+          "id": "q90",
+          "num": 90,
+          "statement": "The older members of the tribes at Poverty Point did not have great power over their people.",
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q91",
+          "num": 91,
+          "statement": "The builders had no intention of creating permanent structures.",
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q92",
+          "num": 92,
+          "statement": "A large crowd of people would have been required to build the mound.",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q93",
+          "num": 93,
+          "statement": "The whole monument at Poverty Point was made out of earth.",
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q94",
+          "num": 94,
+          "statement": "People’s negative impressions towards one another can change when community projects encourage more interaction among them.",
+          "answer": "G",
+          "explanation": ""
+        },
+        {
+          "id": "q95",
+          "num": 95,
+          "statement": "Tristram Kidder’s work at Mound A revealed something previously unknown to researchers.",
+          "answer": "B",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2022-23-writing-summary",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 1",
+      "title": "IV. Writing · Part 1",
+      "instructions": "Read the following extract and use your own words to summarise it. Your summary should be between 100 and 120 words.",
+      "passageTitle": "",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "Programs for highly able students in secondary schools frequently consist of advanced placement classes and acceleration in a specific content area. Advanced placement and accelerated content do have a place in the education of gifted students but offer few opportunities for young people to develop creative potential. Nor do these options, with a primary focus on content learning, foster independent learning abilities, creativity, or self-awareness."
+        },
+        {
+          "label": "2",
+          "text": "Numerous studies have shown that independent study or self-directed learning is highly successful with gifted students; however, not all gifted students have the self-regulatory strategies essential for independent study. Goal-setting, planning strategies to reach the goal, and self-evaluation of progress are essential to the success of self-directed learning, but few gifted students reported using these strategies. When gifted students are taught how to use these strategies, however, they learn to use the strategies more efficiently and also are able to transfer them to new tasks. The implication is that designing activities that help gifted students develop self-regulatory learning strategies is an effective way to help highly able students."
+        },
+        {
+          "label": "3",
+          "text": "One major goal of differentiated education for the gifted is to help highly able students realise their potential and experience a sense of personal fulfilment or self-actualisation. Another goal is to help these students understand their uniqueness (develop intrapersonal awareness) and cultivate the interpersonal skills needed to work effectively with others. The Autonomous Learner Model was developed to meet the diverse social-emotional and cognitive needs of potentially gifted students and help them to develop strategies and attitudes necessary for independent learning. Autonomous learners are those individuals who have the ability to be responsible for development, implementation, and evaluation of their own learning. Becoming an autonomous learner is not an easy task; self-direction requires a new orientation to learning, development of cognitive and interpersonal skills, self-awareness, and formative experience in designing and conducting independent projects. As students develop needed skills, concepts and attitudes through class activities, they also explore topics, information sources, careers, and other resources that might stimulate ideas for further research. Changing orientation and attitudes to move away from highly structured, traditional classes toward autonomous learning is an incremental process that takes time, energy, goals, patience, and support."
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "hsgqg-2022-23-writing-table",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 2",
+      "title": "IV. Writing · Part 2",
+      "instructions": "The table below shows annual incomes (in thousand USD) of different educational levels in the country of Fantasy. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. You should write about 150 words.",
+      "passageTitle": "",
+      "paragraphs": [
+        {
+          "label": "Table",
+          "text": "Year | Doctoral Degree | Master Degree | Bachelor Degree | Vocational College Diploma | Upper Secondary School Diploma\n2018 | 60 | 50 | 40 | 35 | 18\n2019 | 59 | 49 | 38 | 36 | 22\n2020 | 58 | 48 | 36 | 38 | 16\n2021 | 61 | 50 | 35 | 45 | 20"
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "hsgqg-2022-23-writing-essay",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 3",
+      "title": "IV. Writing · Part 3",
+      "instructions": "Write an essay of 350 words on the following topic. Gifted students are not just those people who are knowledgeable but rather they are people who can use knowledge to solve specific problems. Discuss the statement and give your opinion.",
+      "passageTitle": "",
+      "paragraphs": [],
+      "questions": []
+    }
+  ]
+}

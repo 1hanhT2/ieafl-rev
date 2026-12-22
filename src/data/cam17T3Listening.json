@@ -1,0 +1,449 @@
+{
+  "id": "cam17-t3-l",
+  "parts": [
+    {
+      "part": 1,
+      "title": "PART 1 · Questions 1–10",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "title": "Advice on surfing holidays",
+          "groups": [
+            {
+              "heading": "Jack’s advice",
+              "items": [
+                {
+                  "text": "Recommends surfing for {{1}} holidays in the summer"
+                },
+                {
+                  "text": "Need to be quite {{2}}"
+                }
+              ]
+            },
+            {
+              "heading": "Irish surfing locations",
+              "items": [
+                {
+                  "text": "County Clare",
+                  "subitems": [
+                    "Lahinch has some good quality {{3}} and surf schools",
+                    "There are famous cliffs nearby"
+                  ]
+                },
+                {
+                  "text": "County Mayo",
+                  "subitems": [
+                    "Good surf school at {{4}} beach",
+                    "Surf camp lasts for one {{5}}",
+                    "Can also explore the local {{6}} by kayak"
+                  ]
+                }
+              ]
+            },
+            {
+              "heading": "Weather",
+              "items": [
+                {
+                  "text": "Best month to go: {{7}}"
+                },
+                {
+                  "text": "Average temperature in summer: approx. {{8}} degrees"
+                }
+              ]
+            },
+            {
+              "heading": "Costs",
+              "items": [
+                {
+                  "text": "Equipment",
+                  "subitems": [
+                    "Wetsuit and surfboard: {{9}} euros per day",
+                    "Also advisable to hire {{10}} for warmth"
+                  ]
+                }
+              ]
+            }
+          ],
+          "range": "Questions 1–10"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "PART 2 · Questions 11–20",
+      "blocks": [
+        {
+          "kind": "choose_two",
+          "range": "Questions 11 and 12",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO facts are given about the school’s extended hours childcare service?",
+          "qNums": [
+            11,
+            12
+          ],
+          "options": [
+            [
+              "A",
+              "It started recently."
+            ],
+            [
+              "B",
+              "More children attend after school than before school."
+            ],
+            [
+              "C",
+              "An average of 50 children attend in the mornings."
+            ],
+            [
+              "D",
+              "A child cannot attend both the before and after school sessions."
+            ],
+            [
+              "E",
+              "The maximum number of children who can attend is 70."
+            ]
+          ]
+        },
+        {
+          "kind": "mcq",
+          "range": "Questions 13–15",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "items": [
+            {
+              "num": 13,
+              "prompt": "How much does childcare cost for a complete afternoon session per child?",
+              "options": [
+                [
+                  "A",
+                  "£3.50"
+                ],
+                [
+                  "B",
+                  "£5.70"
+                ],
+                [
+                  "C",
+                  "£7.20"
+                ]
+              ]
+            },
+            {
+              "num": 14,
+              "prompt": "What does the manager say about food?",
+              "options": [
+                [
+                  "A",
+                  "Children with allergies should bring their own food."
+                ],
+                [
+                  "B",
+                  "Children may bring healthy snacks with them."
+                ],
+                [
+                  "C",
+                  "Children are given a proper meal at 5 p.m."
+                ]
+              ]
+            },
+            {
+              "num": 15,
+              "prompt": "What is different about arrangements in the school holidays?",
+              "options": [
+                [
+                  "A",
+                  "Children from other schools can attend."
+                ],
+                [
+                  "B",
+                  "Older children can attend."
+                ],
+                [
+                  "C",
+                  "A greater number of children can attend."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 16–20",
+          "instructions": "What information is given about each of the following activities on offer? Choose FIVE answers from the box, A–G.",
+          "boxTitle": "Information",
+          "boxOptions": [
+            [
+              "A",
+              "has limited availability"
+            ],
+            [
+              "B",
+              "is no longer available"
+            ],
+            [
+              "C",
+              "is for over 8s only"
+            ],
+            [
+              "D",
+              "requires help from parents"
+            ],
+            [
+              "E",
+              "involves an additional fee"
+            ],
+            [
+              "F",
+              "is a new activity"
+            ],
+            [
+              "G",
+              "was requested by children"
+            ]
+          ],
+          "items": [
+            {
+              "num": 16,
+              "label": "Spanish"
+            },
+            {
+              "num": 17,
+              "label": "Music"
+            },
+            {
+              "num": 18,
+              "label": "Painting"
+            },
+            {
+              "num": 19,
+              "label": "Yoga"
+            },
+            {
+              "num": 20,
+              "label": "Cooking"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "title": "PART 3 · Questions 21–30",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 21–24",
+          "title": "Holly’s Work Placement Tutorial",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "items": [
+            {
+              "num": 21,
+              "prompt": "Holly has chosen the Orion Stadium placement because",
+              "options": [
+                [
+                  "A",
+                  "it involves children."
+                ],
+                [
+                  "B",
+                  "it is outdoors."
+                ],
+                [
+                  "C",
+                  "it sounds like fun."
+                ]
+              ]
+            },
+            {
+              "num": 22,
+              "prompt": "Which aspect of safety does Dr Green emphasise most?",
+              "options": [
+                [
+                  "A",
+                  "ensuring children stay in the stadium"
+                ],
+                [
+                  "B",
+                  "checking the equipment children will use"
+                ],
+                [
+                  "C",
+                  "removing obstacles in changing rooms"
+                ]
+              ]
+            },
+            {
+              "num": 23,
+              "prompt": "What does Dr Green say about the spectators?",
+              "options": [
+                [
+                  "A",
+                  "They can be hard to manage."
+                ],
+                [
+                  "B",
+                  "They make useful volunteers."
+                ],
+                [
+                  "C",
+                  "They shouldn’t take photographs."
+                ]
+              ]
+            },
+            {
+              "num": 24,
+              "prompt": "What has affected the schedule in the past?",
+              "options": [
+                [
+                  "A",
+                  "bad weather"
+                ],
+                [
+                  "B",
+                  "an injury"
+                ],
+                [
+                  "C",
+                  "extra time"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 25–30",
+          "instructions": "What do Holly and her tutor agree is an important aspect of each of the following events management skills? Choose SIX answers from the box, A–H.",
+          "boxTitle": "Important aspects",
+          "boxOptions": [
+            [
+              "A",
+              "being flexible"
+            ],
+            [
+              "B",
+              "focusing on details"
+            ],
+            [
+              "C",
+              "having a smart appearance"
+            ],
+            [
+              "D",
+              "hiding your emotions"
+            ],
+            [
+              "E",
+              "relying on experts"
+            ],
+            [
+              "F",
+              "trusting your own views"
+            ],
+            [
+              "G",
+              "doing one thing at a time"
+            ],
+            [
+              "H",
+              "thinking of the future"
+            ]
+          ],
+          "items": [
+            {
+              "num": 25,
+              "label": "Communication"
+            },
+            {
+              "num": 26,
+              "label": "Organisation"
+            },
+            {
+              "num": 27,
+              "label": "Time management"
+            },
+            {
+              "num": 28,
+              "label": "Creativity"
+            },
+            {
+              "num": 29,
+              "label": "Leadership"
+            },
+            {
+              "num": 30,
+              "label": "Networking"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "title": "PART 4 · Questions 31–40",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "Bird Migration Theory",
+          "lead": "Most birds are believed to migrate seasonally.",
+          "groups": [
+            {
+              "heading": "Hibernation theory",
+              "items": [
+                {
+                  "text": "It was believed that birds hibernated underwater or buried themselves in {{31}}."
+                },
+                {
+                  "text": "This theory was later disproved by experiments on caged birds."
+                }
+              ]
+            },
+            {
+              "heading": "Transmutation theory",
+              "items": [
+                {
+                  "text": "Aristotle believed birds changed from one species into another in summer and winter.",
+                  "subitems": [
+                    "In autumn he observed that redstarts experience the loss of {{32}} and thought they then turned into robins.",
+                    "Aristotle’s assumptions were logical because the two species of birds had a similar {{33}}."
+                  ]
+                }
+              ]
+            },
+            {
+              "heading": "17th century",
+              "items": [
+                {
+                  "text": "Charles Morton popularised the idea that birds fly to the {{34}} in winter."
+                }
+              ]
+            },
+            {
+              "heading": "Scientific developments",
+              "items": [
+                {
+                  "text": "In 1822, a stork was killed in Germany which had an African spear in its {{35}}.",
+                  "subitems": [
+                    "previously there had been no {{36}} that storks migrate to Africa"
+                  ]
+                },
+                {
+                  "text": "Little was known about the {{37}} and journeys of migrating birds until the practice of ringing was established.",
+                  "subitems": [
+                    "It was thought large birds carried small birds on some journeys because they were considered incapable of travelling across huge {{38}}.",
+                    "Ringing depended on what is called the {{39}} of dead birds."
+                  ]
+                },
+                {
+                  "text": "In 1931, the first {{40}} to show the migration of European birds was printed."
+                }
+              ]
+            }
+          ],
+          "range": "Questions 31–40"
+        }
+      ]
+    }
+  ]
+}

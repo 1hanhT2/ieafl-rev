@@ -1,0 +1,2648 @@
+[
+  {
+    "test": 1,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a talk about our relationship with nature and decide whether these statements are True (T), False (F), or Not given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Animists believe that all aspects of life possess a spirit essence.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "The attribution of the Earth to the human spirit was incomprehensible throughout ancient Europe.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "European colonialism was the main cause of the downfall of animism.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "In the 17th century, there was a proven scientific basis for human domination over nature.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "Nature has been lawfully granted human rights in certain countries thanks to the reemergence of a mythological perspective.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a report on a new invention and answer the questions. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "On what did the researchers depend for the production of the new devices ?",
+            "answers": [
+              "ambient WIFI signals",
+              "ambient Wi-Fi signals"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "What enables the conductivity of composite plastics ?",
+            "answers": [
+              "copper and graphene fillings"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "In the signal, what represents binary code?",
+            "answers": [
+              "spikes and troughs",
+              "the spikes and troughs"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "What could prevent water damage in homes ?",
+            "answers": [
+              "flow meter",
+              "the flow meter"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "What widgets have been created by applying the new invention?",
+            "answers": [
+              "button, knob, slider",
+              "button knob slider"
+            ]
+          }
+        ],
+        "start": 233
+      },
+      {
+        "instructions": "For questions 11-15, listen to part of an interview with Hal Jordan, who has recently written a book on the history of music. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "According to Hal Jordan, what is the disadvantage of using a computer programme when writing music?",
+            "options": [
+              "A. Composers may be tempted to experiment too much.",
+              "B. Composers have become too self-critical.",
+              "C. Composers have become too reliant on machines.",
+              "D. Composers may be dissatisfied with the results."
+            ],
+            "answers": [
+              "D. Composers may be dissatisfied with the results."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "Hal Jordan think that getting a computer to select the notes in a composition is",
+            "options": [
+              "A. a labour-saving device.",
+              "B. a way to increase the sensitivity of the human ear.",
+              "C. an idea that leads nowhere.",
+              "D. an undemanding form of entertainment."
+            ],
+            "answers": [
+              "C. an idea that leads nowhere."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "One result of the invention of sound recording, according to Hal Jordan, was that",
+            "options": [
+              "A. people began to reassess familiar pieces of music.",
+              "B. concert audiences slowly began to decline.",
+              "C. the number of different music styles decreased.",
+              "D. people disliked the unusual music they heard."
+            ],
+            "answers": [
+              "A. people began to reassess familiar pieces of music."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "According to Hal Jordan, how did the development of notation change Western music?",
+            "options": [
+              "A. It helped performers to develop their individual styles.",
+              "B. It allowed for greater complexity of musical form.",
+              "C. It encouraged composers to work more closely with musicians.",
+              "D. It gave rise to the need for skilled music instructors."
+            ],
+            "answers": [
+              "B. It allowed for greater complexity of musical form."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "According to Hal Jordan, jazz is an example of",
+            "options": [
+              "A. pure spontaneity in modern music.",
+              "B. a mixture of different approaches to music-making.",
+              "C. music which is even less structured than it seems.",
+              "D. the confusion which arises from improvisation."
+            ],
+            "answers": [
+              "B. a mixture of different approaches to music-making."
+            ]
+          }
+        ],
+        "start": 411
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk about solar storms and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the spaces provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "drapes of light"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "astrophysical phenomena"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "convective"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "coronal mass ejections"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "tidal wave"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "auroras",
+              "the auroras"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "jets of gas"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "rogue currents"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "interconnected, electrified planet",
+              "interconnected electrified planet"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "capacitors"
+            ]
+          }
+        ],
+        "passage": "The Carrington event, during which miners were surprised by shining 16.______ igniting the sky, was the largest recorded solar storm. Solar storms are among numerous 17.______ stemming from magnetic fields. These fields are formed by the movements of electrically charged particles, such as the  massive 18. ______ movements in the plasma which generate the Sun’s magnetic field. The plasma’s whirl gives rise to sunspots which increase the risk of distorted fields and too much stretching activates the outbursts of plasma called 19. ______. These explosions, on approaching the Earth, create a 20.______ of high-energy particles. Atmospheric atoms are then triggered, leading to natural light displays called 21. ______. Magnetic fields found in deep space are even more powerful than those found in the solar system, with 22.______ being ejected from magnetic fields around giant black holes. However, the Earth could be threatened even with weak solar storms, as electrical equipment could malfunction because of 23. ______ produced by secondary magnetic fields. If another Carrington Event occurs, our 24.______ would suffer greatly. But our mitigation measures have improved, including the absorption of sudden energy flow using 25. ______ and the beforehand deactivation of power grids.",
+        "start": 998
+      }
+    ],
+    "seconds": 1230
+  },
+  {
+    "test": 2,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a radio programme about travel insurance and decide whether these statements are True (T), False (F), or Not given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "A survey revealed that one in four travellers to Europe are not covered.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "People mistakenly assume that the EHIC affords them the same medical coverage abroad as at home.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "The lack of government hospitals is an issue faced by people travelling to rural areas.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "Foreign visitors who do not take out insurance might receive poor treatment while in hospital.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "People decide not to purchase insurance because they have to pay for the excess.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a report on China’s power and answer the questions. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "In which fields, aside from space, is China investing heavily?",
+            "answers": [
+              "genomics, quantum communications, materials",
+              "genomics quantum communications materials"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "On the path to global dominance in economy and military, what do Chinese scientists resort to at times?",
+            "answers": [
+              "ethical shortcuts"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "Besides medical treatments and astronomical discoveries, what is mentioned as an example of China’s scientific potential?",
+            "answers": [
+              "battery technology"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "According to President Xi, what can be obtained by the time the Communist Party’s control over Chinese society is strengthened?",
+            "answers": [
+              "leading-edge science"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "To whom would key characteristics of science pose a threat?",
+            "answers": [
+              "autocrats"
+            ]
+          }
+        ],
+        "start": 145
+      },
+      {
+        "instructions": "For questions 11-15, listen to part of an interview with a British politician. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "Susan says that she particularly dislikes politicians who",
+            "options": [
+              "A. pretend to feel strongly about issues.",
+              "B. openly treat voters with contempt.",
+              "C. are indecisive about issues.",
+              "D. disguise their real beliefs."
+            ],
+            "answers": [
+              "D. disguise their real beliefs."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "When she had her disagreement with Martin Jones, Susan",
+            "options": [
+              "A. decided that personal ambition was not her main motivation.",
+              "B. began to feel that she had failed as a politician.",
+              "C. felt that her point of view was not correctly understood.",
+              "D. regretted the effect it would have on her future in politics."
+            ],
+            "answers": [
+              "A. decided that personal ambition was not her main motivation."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "What was Susan’s attitude to involving colleagues in the controversy?",
+            "options": [
+              "A. She realized that they were unlikely to share her point of view.",
+              "B. She felt they should decide for themselves whether she had a point.",
+              "C. She thought that involving colleagues would make things worse.",
+              "D. She was reluctant to do so because she was not sure she was right."
+            ],
+            "answers": [
+              "B. She felt they should decide for themselves whether she had a point."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "When asked whether her opinions of her colleagues have changed, Susan says that",
+            "options": [
+              "A. their reaction has made her reluctant to get into the same position again.",
+              "B. she prefers those who criticized her to those who kept their opinions private.",
+              "C. there may come a time when she does not publicly support them on issues.",
+              "D. politicians place too much emphasis on their personal opinions of each other."
+            ],
+            "answers": [
+              "C. there may come a time when she does not publicly support them on issues."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "Susan thinks she was considered mad by some other politicians because",
+            "options": [
+              "A. her behavior was out of character.",
+              "B. they found her intimidating.",
+              "C. she did not conform.",
+              "D. her unselfishness shamed them."
+            ],
+            "answers": [
+              "C. she did not conform."
+            ]
+          }
+        ],
+        "start": 348
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk about salt and pepper and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the spaces provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "saltwater deposits"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "classic civilizations"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "huge, ornate vessels",
+              "huge ornate vessels"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "salt etiquette"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "peppercorn rent"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "culinary fashion"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "fashionable French-style dishes"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "small salt cellars"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "easy-flow salt"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "salsas"
+            ]
+          }
+        ],
+        "passage": "Salt and pepper- a strong and prevalent pair\nSalt: Whether it originates from underground sources, salty lakes, or 16.______, salt has been a life necessity for centuries. Among the 17. ______, the Romans had the most remarkable impact on the development of salt production and control. In medieval times, salt was pricey and state-controlled, and together with 18.______ made of precious metals, salt represented people’s status on dinner tables. The practice of adding salt to one’s meat was common as written guidelines were available to explain 19. ______ or even carving techniques.\nPepper: It used to be a costly spice before the large-scale cultivation of black pepper  reduced its costs, leading to the expression 20. “______” which denoted a small amount of money in the 16th century. However, real changes to pepper’s availability came when 21. ______ began to favour French cuisine. French cooks, seeking to combine compatible ingredients found out that pepper was well-suited to savory salt. Accordingly, in the 22. ______ of the next century, the pair was used more than other spices. By the Victorian age, salt and pepper were standard ingredients and the former was widely available in 23. ______. In 1911, salt shakers flourished thanks to a Chicago company’s patenting of an 24. ______, and pepper shakers thrived shortly afterwards. However, salt and pepper are not a favored combination everywhere. Other ingredients, such as the fish sauces, the vinegars, the pickles, the sambals, and the 25. ______ are still preferred in other cultures.",
+        "start": 719
+      }
+    ],
+    "seconds": 902
+  },
+  {
+    "test": 3,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a radio programme in which Suzanne Brightman, a social worker, is talking about global migration and decide whether these statements are True (T), False (F), or Not given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Suzanna feels that news outlets do not care about justice.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "According to Suzanna, global migration has the same effect all over the world.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "Suzanna believes that migration reduces job availability.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "According to Suzanna, migrants are the lifeblood for some sectors.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "Suzanna concludes by saying that some problems are too big to deal with alone.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a report on hurricane Ida and answer the questions. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "In which parts of the state has the governor of New Jersey paid a visit to?",
+            "answers": [
+              "hardest hit areas",
+              "the hardest hit areas"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "What should be modernized to become safer if the infrastructure bill is passed?",
+            "answers": [
+              "crumbling roads",
+              "America’s crumbling roads",
+              "America's crumbling roads"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "In major cities, what needs refurbishment besides street gutters and pavements?",
+            "answers": [
+              "sewer pipes"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "What will New York’s authorities do in response to the catastrophe in flooded basement apartments?",
+            "answers": [
+              "rewrite emergency protocols"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "Before the hurricane, where were patients of nursing homes taken to?",
+            "answers": [
+              "a single warehouse"
+            ]
+          }
+        ],
+        "start": 205
+      },
+      {
+        "instructions": "For questions 11-15, listen to a radio discussion on the subject of dictionaries. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "Elaine says she is under pressure at work as a result of",
+            "options": [
+              "A. the demand for greater profits.",
+              "B. the growth of the markets.",
+              "C. the need to manage resources.",
+              "D. the quality of the competition."
+            ],
+            "answers": [
+              "A. the demand for greater profits."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "Elaine decides to include a word in her dictionaries after checking",
+            "options": [
+              "A. how it is used in the press.",
+              "B. what researchers think of it.",
+              "C. whether its use is widespread.",
+              "D. whether it is used on the database."
+            ],
+            "answers": [
+              "C. whether its use is widespread."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "According to Elaine, in which area of her work has new technology had the greatest impact?",
+            "options": [
+              "A. the reliability of the data.",
+              "B. the speed of the research.",
+              "C. the quality of the language.",
+              "D. the accuracy of the entries."
+            ],
+            "answers": [
+              "B. the speed of the research."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "According to Tony, what may influence a dictionary compiler’s decision to include a particular term?",
+            "options": [
+              "A. reading habits.",
+              "B. objective research.",
+              "C. technical experience.",
+              "D. personal interests."
+            ],
+            "answers": [
+              "D. personal interests."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "According to Elaine, what prevents dictionary compilers from inventing words themselves?",
+            "options": [
+              "A. fear of criticism.",
+              "B. lack of inspiration.",
+              "C. respect for their colleagues.",
+              "D. pride in their work."
+            ],
+            "answers": [
+              "D. pride in their work."
+            ]
+          }
+        ],
+        "start": 325
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk about gold and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the spaces provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "bubbling hot core"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "malleable",
+              "highly malleable"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "portfolio-diversification tool"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19 · Enter both words, separated by a comma.",
+            "answers": [
+              "corrode, rust",
+              "corrode rust",
+              "corrode or rust"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "three gold-wrapped coffins"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "49ers football franchise"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "labor intensity"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "social license"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "productive gold mine"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "spacecraft circuitry"
+            ]
+          }
+        ],
+        "passage": "Why is gold so expensive?\n- Gold formed as an aftereffect of the collision of two neutron stars. The collision forged gold atoms into meteorites, which crashed into Earth. Gold nuggets were then pushed towards the surface by Earth’s (16)______.\n- Gold is rare, versatile, (17)______ and unique bright-yellow in appearance. These key characteristics allow for its diverse applications, both practically and superficially. Gold is considered a perfect (18)______ for investors, and it is also precious to manufacturers as it could hardly (19)______ or ______.\n- Like other civilizations across the globe, the ancient Egyptians were so besotted with gold that King Tutankhamun was buried in (20)______.\n- The San Francisco (21)______ has its roots from the prospectors who flocked to San Francisco to take advantage of the gold rush.\n- With technological advancement, changes can be found in the (22)______ in mining. However, obstacles could stem from operating environments; including necessary licenses for operation, with either a (23)______ approved by a local community or a government-authorized formal permit.\n- It’s challenging to detect gold mines, as it takes no less than a decade to test a potential site but the chance of turning it into a (24)______ is extremely low.\n- Gold is ubiquitous aboveground. Gold is used in many aspects of life, even in space exploration as a decent constituent of (25)______.",
+        "start": 518
+      }
+    ],
+    "seconds": 779
+  },
+  {
+    "test": 4,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to Elena talking about her experience with the driving test and decide whether these statements are True (T), False (F), or Not Given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Elena learned to drive out of necessity.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "Elena eventually spent more time on practical lessons than on theoretical ones.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "Elena had little problem with the theory test.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "Elena says having two examiners makes test takers nervous.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "The interviewer thinks not being allowed to complete the test is unfair.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a recording about the possibility of travelling through a wormhole and answer the questions. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "What can one do to connect two points on a paper?",
+            "answers": [
+              "fold space in half"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "What is the prerequisite for the wormhole solution?",
+            "answers": [
+              "huge warping of spacetime"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "How are black holes described, according to Hawking’s theory?",
+            "answers": [
+              "not eternal"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "What do two entangled black holes have in common?",
+            "answers": [
+              "quantum particles",
+              "the same quantum particles"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "According to one school of thought, what fills up a blackhole?",
+            "answers": [
+              "forever increasing density",
+              "a forever increasing density"
+            ]
+          }
+        ],
+        "start": 150
+      },
+      {
+        "instructions": "For questions 11-15, listen to two teachers, Tim and Jane, discussing a proposal to introduce computer games into the classroom and choose the answer (A, B, C or D) which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "Tim is of the opinion that _______.",
+            "options": [
+              "A. The interactive whiteboard can be utilized as a proper gaming device in the classroom.",
+              "B. Games need to serve educational requirements if they are to be useful in the classroom.",
+              "C. Children should play video games only when their friends are present.",
+              "D. Playing video games helps kids to strengthen their social relationships."
+            ],
+            "answers": [
+              "B. Games need to serve educational requirements if they are to be useful in the classroom."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "What is Jane’s view on the topic?",
+            "options": [
+              "A. The impacts of playing video games on children are negligible.",
+              "B. The introduction of games into schools may exacerbate an existing problem.",
+              "C. Children’s screen time has increased significantly over the years.",
+              "D. Child obesity is a long-standing phenomenon."
+            ],
+            "answers": [
+              "B. The introduction of games into schools may exacerbate an existing problem."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "Jane is not certain about the idea that _______.",
+            "options": [
+              "A. Computer games encourage children to play together instead of isolating them.",
+              "B. Children’s reading habit suffers as a consequence of computer games.",
+              "C. Games can be designed to facilitate the teaching of certain subjects.",
+              "D. Several criticisms on computer games are overstated."
+            ],
+            "answers": [
+              "D. Several criticisms on computer games are overstated."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "Which of the following is mentioned by Tim as a benefit of introducing game-making features into the classroom?",
+            "options": [
+              "A. Games can be more easily developed as viable educational tools.",
+              "B. Children are more likely to learn the importance of careful planning.",
+              "C. Children can be encouraged to partake in discourses.",
+              "D. Classmates are more likely to welcome their peers’ ideas."
+            ],
+            "answers": [
+              "C. Children can be encouraged to partake in discourses."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "What is Tim and Jane’s conclusion on the topic?",
+            "options": [
+              "A. The potential of gaming as an educational tool remains limited.",
+              "B. A clear strategy of how games will be used needs to be worked out.",
+              "C. Even with careful planning, games can cause education to deviate from its original purposes.",
+              "D. Games should not be integrated into the curriculum given the number of setbacks involved in such a process."
+            ],
+            "answers": [
+              "B. A clear strategy of how games will be used needs to be worked out."
+            ]
+          }
+        ],
+        "start": 297
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk about a comet called Borisov and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the space provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "pointed their instruments"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "outermost layer"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "sublimates into"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "twenty-six times",
+              "26 times"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "electromagnetic waves"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "heat signatures"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "millimeter-sized grains",
+              "millimetre-sized grains"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "stationary rock"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "gravitational stirring"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "interstellar objects"
+            ]
+          }
+        ],
+        "passage": "After receiving signals from the NASA’s Scout system, many astronomers hurriedly (16) ______ at Borisov to gather more insights about the comet.\nA coma occurs when comets shed their (17) ______. During such a process, fragments and dust separate themselves from the comet; and ice (18) ______ gas. Studies of these waste materials suggested that Borisov possesses up to (19) ______ more CO than comas previously studied.\nScientists from the Armagh Observatory and Planetarium relied on the (20) ______ to identify the comet’s physical characteristics.\nMeanwhile, researchers at the European Southern Observatory conducted another study that analyzed (21) ______ from Borisov’s coma. Their collaboration with VLT and ALMA also resulted in the discovery of (22) ______ that contained an abundance of CO and water.\nIn general, these studies suggested that Borisov did not look like a (23) ______, as it remained in motion until escaping the influence of heat or radiation.\nThe formation of our solar system is believed to resemble the effect of massive stars on Borisov, both undergoing the process of (24) ______.\nThe Vera C. Rubin Observatory is to carry out the mission of tracking (25) ______ while scouting the sky, aiming to find the answers to unresolved questions surrounding extraterrestrial bodies.",
+        "start": 501
+      }
+    ],
+    "seconds": 774
+  },
+  {
+    "test": 5,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a reporter interviewing a scientist who has just completed an experiment and decide whether these statements are True (T), False (F), or Not Given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Transcending the realm of possibilities is what motivates the scientist to undertake his current project.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "The jellyfish was created by the scientist using only synthetic parts.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "Creation of this jellyfish could provide humans with further insights into the field of space science.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "The scientist says the next step in his project is to test the experimental life form’s brain capacity and intelligence.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "Self-sustainability is one of the prerequisites for the jellyfish to be considered a new life form.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a recording about the air pollution issue in Delhi, and answer the following questions. Write NO MORE THAN THREE WORDS or NUMBERS taken from the recording for each answer.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "Who have been forced to work remotely to cope with the unprecedented levels of pollution in India?",
+            "answers": [
+              "civil servants"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "How would the idea of lockdowns be described before the advent of Covid-19?",
+            "answers": [
+              "absolutely draconian"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "What could face masks protect Delhi citizens from, besides Coronavirus?",
+            "answers": [
+              "foul, filthy air",
+              "foul filthy air"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "What is the name of the air pollutants that are causing critical health issues in Delhi?",
+            "answers": [
+              "PM 2.5",
+              "PM2.5"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "What did local farmers burn that could result in pollution from smoke?",
+            "answers": [
+              "crop stubble",
+              "their crop stubble"
+            ]
+          }
+        ],
+        "start": 75
+      },
+      {
+        "instructions": "For questions 11-15, listen to two people Georgina and Jack, talking about a business which their friend Amelia runs and choose the answer (A, B, C or D) which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "Jack is of the opinion that ______.",
+            "options": [
+              "A. Amelia should reconsider her decision of closing down her café.",
+              "B. Amelia needs to refocus her efforts to improve her profits.",
+              "C. Amelia should feel sorry for all the efforts she poured into her business.",
+              "D. Like Amelia, many café startups have struggled to make a profit."
+            ],
+            "answers": [
+              "B. Amelia needs to refocus her efforts to improve her profits."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "Georgina thinks that ______.",
+            "options": [
+              "A. Amelia is right to feel she has too much local competition.",
+              "B. Spending time in a café shop has recently become a luxury.",
+              "C. Amelia should copy the business strategy of a restaurant in Melbourne Street.",
+              "D. A competitive market necessitates a more confident attitude."
+            ],
+            "answers": [
+              "A. Amelia is right to feel she has too much local competition."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "Georgina and Jack agree that ______.",
+            "options": [
+              "A. Advice is best sought from experienced business people.",
+              "B. Amelia’s taste on decor is too old-fashioned to attract any customers.",
+              "C. Amelia should update some aspects of her business.",
+              "D. Customers may be unable to pinpoint problems with Amelia’s café decor."
+            ],
+            "answers": [
+              "C. Amelia should update some aspects of her business."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "Jack finds the irregularity in Amelia’s turnover ______.",
+            "options": [
+              "A. understandable",
+              "B. exemplary",
+              "C. unexpected",
+              "D. perplexing"
+            ],
+            "answers": [
+              "A. understandable"
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "In discussing Amelia’s attitude towards the status quo, Jack points out that ______.",
+            "options": [
+              "A. Amelia finds her current situation enjoyable.",
+              "B. Amelia’s personality is different from that of most people.",
+              "C. Amelia lacks the motivation to turn her business into a commercial success.",
+              "D. Amelia is able to cope with the current challenge her business presents."
+            ],
+            "answers": [
+              "D. Amelia is able to cope with the current challenge her business presents."
+            ]
+          }
+        ],
+        "start": 256
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk about why parrots can talk like human and supply the blanks with the missing information. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the space provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "upside down slingshot"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "voice box"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "vocal folds"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "span of pitches"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "lyrebird"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "captivity"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "wired for speech"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "manipulate their vocal tract"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "esophageal speech",
+              "oesophageal speech"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "beak opening"
+            ]
+          }
+        ],
+        "passage": "Birds and humans’ lower respiratory systems are somewhat similar in shape, likened to an 16. ______. However, birds’ 17. ______, called syrinx, is positioned in a different location from that in humans. Birds produce sounds by flexing syrinx muscles, whereas humans’ speech relies on the vibration of 18. ______.\nCardinals are capable of producing an amazing 19. ______, thanks to their ability to make a seamless switch between sides of the syrinx. A 20. ______, with skilled use of its syrinx, could mimic camera sound with excellent accuracy.\nParrots have an inclination to communicate both in nature and in 21. ______, given that their brains are innately 22. ______.  However, imitating human speech is much more complicated, requiring them to skillfully 23. ______. For instance, birds use a technique known as 24. ______ to pronounce plosives in the absence of lips. Likewise, producing vowels entails the combination of tongue movement and adjustment of their 25. ______.",
+        "start": 428
+      }
+    ],
+    "seconds": 690
+  },
+  {
+    "test": 6,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to an interview with a student called Jessica Harper and decide whether these statements are True (T), False (F), or Not given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Jessica becomes more acclimated to student life in her second year.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "Jessica no longer finds it problematic to adjust to being away from friends and family.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "Jessica says keeping in touch with loved ones takes a lot of time and energy.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "Jessica’s grandad struggled to contact her over the phone.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "Jessica believes too many people talking at once is an issue when using video calling.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a talk about Joe Biden’s environmental revolution and answer the questions. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "What is America’s annual amount of carbon dioxide emissions?",
+            "answers": [
+              "6.5 billion tonnes"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "What is believed to be the optimal shortcut to the US’s emissions reduction?",
+            "answers": [
+              "to decarbonise electricity",
+              "to decarbonize electricity"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "What reached a peak in 2018?",
+            "answers": [
+              "sales of plug-in cars"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "On getting to net zero, what two measures fail to achieve commercial-scale success?",
+            "answers": [
+              "clean hydrogen, carbon capture",
+              "clean hydrogen carbon capture"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "What will be accepted by the Senate with ten Republicans’ support?",
+            "answers": [
+              "far-reaching legislation"
+            ]
+          }
+        ],
+        "start": 211
+      },
+      {
+        "instructions": "For questions 11-15, listen to part of an interview with a sportswriter about football referees. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "Martin says that referees become concerned if",
+            "options": [
+              "A. they feel that other referees do not regard them highly.",
+              "B. they attract a lot of attention from strangers.",
+              "C. they cease to cause strong reactions.",
+              "D. they are no longer chosen for important matches."
+            ],
+            "answers": [
+              "C. they cease to cause strong reactions."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "Martin says that referees think they gain the respect of players by",
+            "options": [
+              "A. treating players with a certain amount of tolerance.",
+              "B. adopting different approaches with different players.",
+              "C. resorting to strict discipline when it is necessary.",
+              "D. showing that they do not care what players think of them."
+            ],
+            "answers": [
+              "A. treating players with a certain amount of tolerance."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "According to Martin, it would be wrong to believe that referees",
+            "options": [
+              "A. are poorly paid for their efforts.",
+              "B. are not passionately interested in football.",
+              "C. do not feel that they are performing a duty.",
+              "D. are largely motivated by their own vanity."
+            ],
+            "answers": [
+              "B. are not passionately interested in football."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "What does Martin say about the system for assessing referees ?",
+            "options": [
+              "A. it leads to inconsistencies in referees’ decisions.",
+              "B. it causes some referees to be indecisive.",
+              "C. it enables poor referees to be identified quickly.",
+              "D. it requires referees not to be sensitive people."
+            ],
+            "answers": [
+              "D. it requires referees not to be sensitive people."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "Martin says that a referee should deal with the bad behaviour of players by",
+            "options": [
+              "A. treating the worst offences with the greatest severity.",
+              "B. admitting to them when he has made a mistake under pressure.",
+              "C. deciding rapidly what a player’s real intention was.",
+              "D. informing them that they cannot influence his decisions."
+            ],
+            "answers": [
+              "C. deciding rapidly what a player’s real intention was."
+            ]
+          }
+        ],
+        "start": 385
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk about stages we go through after dying and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the spaces provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "post-mortem stain"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "stiffening"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "bacteria and insects"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "soil acidity"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "decorating of corpses"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "oldest monotheistic religions"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "cremation"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "skyscraper cemeteries"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "freeze-dries and pulverizes"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "ashes and cement",
+              "cement and ashes"
+            ]
+          }
+        ],
+        "passage": "- When a person’s heart stops functioning, the body will experience several phases before starting decomposing.\n- Shortly after death, the blood will settle in the lower portions of the body in a condition called (16) ______, also known as livor mortis, which results in the discoloration of the skin.\n- Initially, the muscles undergo primary relaxation, followed by the (17) ______ of muscles\n- The speed of decomposition, the process in which the body is taken apart by (18) ______, can depend on (19) ______ and the body’s exposure to air.\n- Throughout human history, cultures have approached burials in different ways. While rituals such as the colouring, positioning or (20) ______ were unique to the first Neanderthal burials, exposing dead bodies to scavenging birds and the Sun was distinct to believers of one of the (21) ______ - Zoroastrians.\n- Burials nowadays are expensive, even in the case of (22) ______, a common burial practice. .\n- However, alternatives to burials are adopted in several nations, such as vertical burials which take place in (23) ______ or promession, which (24)______ the body.\n- The concept of green burials is promoted by Coral reefs, creating marine habitats by mixing (25)______.",
+        "start": 804
+      }
+    ],
+    "seconds": 1075
+  },
+  {
+    "test": 7,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a talk about a chance to rethink the world and decide whether these statements are True (T), False (F) or Not Given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Slightly more than half of English population survived the Black Death after the first wave of the pandemic.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "The collapse of the exploitative feudal system could be attributed to the shortage of agricultural land as against increased labour force.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "Troop commuting and consumer goods factories provided a nesting ground for the spread of Spanish flu.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "In 1948, calls for a unified medical service poured out which led to the establishment of the Britain’s National Health Service.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "Online learning will replace traditional schooling in the wake of the Covid-19 pandemic.\\",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a talk about the sandwich's history and answer the questions. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "Besides cheese and meat, what is mentioned as the traditional component of a sandwich?",
+            "answers": [
+              "flatbread or yeasted loaves"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "In the early 19th century, what were sandwiches usually served on?",
+            "answers": [
+              "doilies"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "What were sandwiches dubbed by a writer?",
+            "answers": [
+              "mouth distorters"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "Who was most likely tempted by toast sandwiches?",
+            "answers": [
+              "invalids"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "What type of sandwich can bring enormous commercial opportunities?",
+            "answers": [
+              "non-soggy",
+              "non-soggy sandwich",
+              "a non-soggy",
+              "a non-soggy sandwich"
+            ]
+          }
+        ],
+        "start": 185
+      },
+      {
+        "instructions": "For questions 11-15, listen to part of a discussion about formality in the workplace. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "What does Sue think about open-plan offices?",
+            "options": [
+              "A. they are essential as companies demand a more open atmosphere.",
+              "B. they negatively affect her concentration but do not disrupt her work productivity.",
+              "C. today’s technology removes the need for them.",
+              "D. they help to strengthen workplace connections."
+            ],
+            "answers": [
+              "C. today’s technology removes the need for them."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "Regarding the subject of addressing co-workers, what do both Sue and Dominic agree on?",
+            "options": [
+              "A. employees should not call their colleagues by their first names.",
+              "B. company policy determines the level of formality required when dealing with others.",
+              "C. addressing co-workers by their last names breaks the ice and facilitates business deals.",
+              "D. employees must conform to polite informality at work."
+            ],
+            "answers": [
+              "B. company policy determines the level of formality required when dealing with others."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "According to Sue, there are similarities between",
+            "options": [
+              "A. the dress code policies applied at the modern workplace and the traditional workplace.",
+              "B. the atmosphere at school and at the workplace.",
+              "C. the equal treatment people receive at school and at the workplace.",
+              "D. attitudes towards dress at school and at the workplace."
+            ],
+            "answers": [
+              "D. attitudes towards dress at school and at the workplace."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "In Dominic’s view, some people",
+            "options": [
+              "A. need guidance as to what to wear.",
+              "B. should be commended on their appropriate work clothes.",
+              "C. despise comments made about their work attire.",
+              "D. must be criticized for violating dress code."
+            ],
+            "answers": [
+              "A. need guidance as to what to wear."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "Sue and Dominic both go along with the idea that",
+            "options": [
+              "A. wearing designer clothes at the workplace helps certain people to assert authority.",
+              "B. it is extremely important to  dress casually at work.",
+              "C. clothes can create artificial differences between work colleagues.",
+              "D. dressing down is inevitably unfavorable to people of lower ranks."
+            ],
+            "answers": [
+              "C. clothes can create artificial differences between work colleagues."
+            ]
+          }
+        ],
+        "start": 378
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk on the effects of sleep deprivation and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the spaces provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "moody and uncoordinated"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "hallucinating"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "sleep-inducing chemicals"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "minor inconvenience"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "inflammation"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "fatal familial insomnia"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "receptor pathways"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "clean-up mechanism"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "lymphatic vessels"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "slumber"
+            ]
+          }
+        ],
+        "passage": "In an experiment in 1965, Randy Garder didn’t sleep for 11 days, which resulted in his inability to focus his eyes and his lost sense of touch on the second day. The following day saw him (16) ______. He encountered various health issues by the last day, including the onset of (17) ______.\nSleep is influenced by both biological and environmental signals. The non-REM sleep in which our body recharges itself is the result of an increase in (18) ______. Rather than being a (19) ______, sleep deprivation causes adverse bodily damage. People who lose sleep may suffer from physical problems such as high blood pressure, diabetes, obesity and (20) ______; and mental problems such as cognitive impairment and unreal sensory experiences. A minority of the world’s population are the victim of  a rare genetic disorder called (21) ______which results in sleeping problems.\nDuring waking hours, the accumulated amount of adenosine, a byproduct of daily energy sources induces huge sleep pressure. In fact, caffeine could inhibit adenosine’s (22) ______, keeping us awake. Other byproducts also need clearance, otherwise, they overwhelm our brain and beget sleep deprivation.\nWhen a person is sleeping, the glymphatic system,  a (23) ______, counters the build-up of waste products by removing toxic waste with cerebrospinal fluids. (24)______, which act as the channels transporting immune cells, also aid in the removal of the brain's daily waste products.\nWhile the restorative mechanisms behind sleep should be further investigated, falling into (25)______ remains the best option to preserve our well-being.",
+        "start": 572
+      }
+    ],
+    "seconds": 837
+  },
+  {
+    "test": 8,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a talk about blockchain technology and decide whether these statements are True (T), False (F), or Not Given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Decentralization is inherent to a blockchain system that has higher security than a traditional bank.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "Blockchain features immutability which ensures the safety of the transaction data.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "Instead of relying on the third party, the validation of bitcoin transactions is confined to participants from certain places.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "Only by adopting blockchain technology can banks and companies keep up with the growth rate of fintech startups.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "Blockchain technology will prevent the government from abusing their power to disadvantage their citizens.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a talk on the future of cyber security and answer the questions. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "What will smart home gadgets be for cyber attackers?",
+            "answers": [
+              "easy pickings"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "While AI could facilitate the detection of imminent dangers, in what way could it be exploited by cyber-criminals?",
+            "answers": [
+              "unearth vulnerabilities",
+              "to unearth vulnerabilities"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "What does the speaker technically call deepfakes?",
+            "answers": [
+              "digital doppelgangers"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "What could possibly be superior to deepfakes?",
+            "answers": [
+              "constant verification systems"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "Who are responsible for maintaining the balance between cyber security and privacy?",
+            "answers": [
+              "policymakers and designers"
+            ]
+          }
+        ],
+        "start": 292
+      },
+      {
+        "instructions": "For questions 11-15, listen to part of a discussion between Tina and Harry about traffic congestion in their city. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "According to Tina’s personal experience,",
+            "options": [
+              "A. the new bus-lane system has been ineffective in reducing traffic congestion.",
+              "B. buses have taken precedence over cars on the road.",
+              "C. the new bus-lane system has helped her to go to work at the usual time.",
+              "D. buses are not a proper option for the rich."
+            ],
+            "answers": [
+              "A. the new bus-lane system has been ineffective in reducing traffic congestion."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "What does Harry imply about the bus-lane system?",
+            "options": [
+              "A. Public outrage failed to influence the decision to construct a bus-lane system.",
+              "B. It has already become a norm in a modern city.",
+              "C. It may eventually encourage increased use of the buses .",
+              "D. All future bus-lane projects need to be taken into consideration."
+            ],
+            "answers": [
+              "C. It may eventually encourage increased use of the buses ."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "Tina claims that",
+            "options": [
+              "A. people who do not travel by bus tend to be self-centered.",
+              "B. people resent the idea of losing the freedom that the motor car represents.",
+              "C. people should change their notion about personal autonomy.",
+              "D. people should be more willing to sacrifice their self-interest for the common good."
+            ],
+            "answers": [
+              "B. people resent the idea of losing the freedom that the motor car represents."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "What do both Tina and Harry agree on?",
+            "options": [
+              "A. People depend on their cars for similar reasons.",
+              "B. No one should be guided on how to lead their lives.",
+              "C. Problems of traffic congestion actually restrict certain types of personal freedom.",
+              "D. Any attempt to hinder people's autonomy should not be welcomed."
+            ],
+            "answers": [
+              "C. Problems of traffic congestion actually restrict certain types of personal freedom."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "At the end of the discussion, Harry says that",
+            "options": [
+              "A. kids tend to prefer travelling by bus rather than by car.",
+              "B. most adults opt to travel by cars without any consideration for possible traffic jams.",
+              "C. changing our lifestyles is not enough to stop our reliance on cars.",
+              "D. by organizing our everyday lives better, we would all cut down on car journeys."
+            ],
+            "answers": [
+              "D. by organizing our everyday lives better, we would all cut down on car journeys."
+            ]
+          }
+        ],
+        "start": 432
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk on the James Webb Telescope and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the spaces provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "incredible capabilities"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "predecessor"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "massive primary mirror"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "sunshield"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "higher observing efficiency"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "other celestial objects"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "exoplanets"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "methane"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "deep field"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "presence of life"
+            ]
+          }
+        ],
+        "passage": "Observation of faraway galaxies is, nowadays, clearer and more detailed. Recently, NASA published full-colored pictures using the James Webb telescope, which proves the optical instrument’s (16)______ of space observation.\nNamed after a former NASA administrator, the Webb telescope is more robust by 100 times than its (17) ______ - The Hubble - which has been in operation for over 30 years. The telescope’s power mostly lies in its (18) ______, giving it a larger light collecting area. Its one-million-mile distance from Earth affords crystal-clear views of objects while it is kept away from external energy sources by its (19)______. Webb’s operating much farther from Earth also helps maintain its (20)______ than Hubble.\nWebb also makes different observations in space. Whereas other telescopes are wired to capture a small range of light emitted from stars and (21) ______, Webb could cover the majority of the spectrum by capturing infrared light.\nWebb could aid in examining (22) ______  beyond our solar system in the hope of finding liveable planets, as scientists are particularly focused on the presence of (23) ______  or water in the atmosphere. Furthermore, scientists could track the development of space objects thanks to (24)______ images taken by Webb.\nScientists are optimistic that Webb will provide new knowledge of galaxies, stars, planets and possibly (25) ______.",
+        "start": 600
+      }
+    ],
+    "seconds": 844
+  },
+  {
+    "test": 9,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a man and a woman talking about leisure activities and decide whether these statements are True (T), False (F), or Not Given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "The man is concerned about the way he spends his free time.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "The man thinks there is a lack of reality on TV.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "The woman supposes that the man’s experience is out of the ordinary.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "The woman tends to lose herself when she reads a gripping book.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "The woman claims that people still keep their identity when they play Fantasy Football.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to a talk about the future of fashion and answer the questions. Write NO MORE THAN FOUR WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "What is capable of forecasting fashion trends with high precision?",
+            "answers": [
+              "cognitive computing"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "As evidenced by H&M's unsold clothes, what could have untold repercussions?",
+            "answers": [
+              "trendspotting mistakes"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "Besides superfluous production, what aspect of fashion could be diminished thanks to the adoption of machine learning?",
+            "answers": [
+              "environmental footprint"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "To create new clothes, what will Amazon’s AI designer be doing aside from duplicating well-known styles?",
+            "answers": [
+              "analyzing images"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "What is the ZOZO?",
+            "answers": [
+              "body measurement suit",
+              "a body measurement suit"
+            ]
+          }
+        ],
+        "start": 78
+      },
+      {
+        "instructions": "For questions 11-15, listen to part of a discussion between Norma Watkins and Tony Gilmore about human cloning. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "What is Norma’s thought on ethical issues associated with human cloning?",
+            "options": [
+              "A. cloning inevitably introduces defective humans into the world.",
+              "B. only experts are qualified to discuss ethical concerns.",
+              "C. cloning involves too many unknown factors, which is dangerous.",
+              "D. The lower classes are not entitled to human cloning."
+            ],
+            "answers": [
+              "C. cloning involves too many unknown factors, which is dangerous."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "In countering Norma’s opinion, Tony presents these arguments EXCEPT :",
+            "options": [
+              "A. Cloning would help science to break new grounds in gene therapy.",
+              "B. Cloning would allow families to have children free of genetic diseases.",
+              "C. Cloning could possibly give couples a better chance at having children.",
+              "D. Cloning could lift the normal restrictions on scientific research."
+            ],
+            "answers": [
+              "D. Cloning could lift the normal restrictions on scientific research."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "On the subject of individuality, Tony thinks that",
+            "options": [
+              "A. twins do not have a sense of being unique.",
+              "B. environment is more important than genetic makeup in shaping a person’s identity.",
+              "C. a clone would be a fully individual human being.",
+              "D. cloned people do not feel humiliated for being a duplicate."
+            ],
+            "answers": [
+              "C. a clone would be a fully individual human being."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "What do both Norma and Tony agree on?",
+            "options": [
+              "A. Cloning would not undermine our conventional sense of individuality.",
+              "B. Science should be prohibited from interfering in some aspects of human life.",
+              "C. Cloning might create a division among the scientific community.",
+              "D. Our notion of individuality has become obsolete."
+            ],
+            "answers": [
+              "B. Science should be prohibited from interfering in some aspects of human life."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "At the end of the discussion, Tony suggests that",
+            "options": [
+              "A. once people have got used to the idea of cloning, they will welcome it.",
+              "B. unlike some earlier scientific developments, cloning does not deserved to be criticized.",
+              "C. it is open to question whether cloning will be accepted or not.",
+              "D. cloning will be approved when society progresses further."
+            ],
+            "answers": [
+              "A. once people have got used to the idea of cloning, they will welcome it."
+            ]
+          }
+        ],
+        "start": 222
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk on the future of drones and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the spaces provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "heat-seeking technology"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "airborne antidote"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "contentious chemical attacks"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "track environmental changes"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "defibrillators"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "sirens"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "unblocking the gutters"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "400-foot flight ceiling"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "burglars and robbers"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "sunning yourself"
+            ]
+          }
+        ],
+        "passage": "-Far from being primarily used in the military area, drones are now deployed to:\nmonitor extreme weather events\ncreate 3D site models\napply (16)______ to detect survivors.\naddress poaching\n- Drones can access particular areas that are actively dangerous:\nIn an area with highly infectious diseases, drones could be employed to disperse a(n) (17)______ or distribute medicines.\nIn a place that is beset with unlawful (18)______ or a prevalent disease, the adoption of drones also proves effective.\n-There are specific situations that benefit from the technology of drones:\nResearchers in some Southeast Asian countries apply drones to  (19)______  that hold clues to the spread of malaria.\nFor future emergencies, there will probably be ambulance drones carrying (20)______ capable of reaching patients faster and increasing their survival rate. There might not be (21)______ attached to these types of drone.\nHome drones might come into existence, aiding us in (22)______, changing the lightbulb, bringing us coffee, or checking the roof.\n-  Drone technology could face several challenges:\nThere are regulations governing the use of drones, like the (23)______ issued by the Federal Aviation Administration. According to a report, while drones could be used to monitor (24)______, terrorists could manipulate them for malicious purposes.\nAnother risk is that drones could invade our privacy. While you could cherish the idea of drones picking up rubbish in your neighbourhood or delivering foods to your doorstep, you might despise being caught (25)______ in the garden or secretly picking up presents.",
+        "start": 392
+      }
+    ],
+    "seconds": 654
+  },
+  {
+    "test": 10,
+    "parts": [
+      {
+        "instructions": "For questions 1-5, listen to a talk about the science of motivation and decide whether these statements are True (T), False (F), or Not Given (NG). Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 1,
+            "prompt": "Given that the majority of people fall short of accomplishing their New Year’s resolutions just after one month, keeping one’s motivation can be deemed as a challenging task.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 2,
+            "prompt": "The study conducted by MIT suggests that rewards are more inclined to impair cognitive tasks than those requiring physical agility.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "TRUE"
+            ]
+          },
+          {
+            "num": 3,
+            "prompt": "When people are offered rewards for a previously unrewarded performance, changes in  their brain activities can be identified.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "NOT GIVEN"
+            ]
+          },
+          {
+            "num": 4,
+            "prompt": "Mental contrasting, the strategy that aims to wipe out negative concerns about impending setbacks, is the key to achieving goals.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          },
+          {
+            "num": 5,
+            "prompt": "The what-the-hell effect describes the feeling of being guilty and the willpower to correct the mistake after having overindulged.",
+            "options": [
+              "TRUE",
+              "FALSE",
+              "NOT GIVEN"
+            ],
+            "answers": [
+              "FALSE"
+            ]
+          }
+        ],
+        "start": 0
+      },
+      {
+        "instructions": "For questions 6-10, listen to an interview about the Monkeypox disease and answer the questions. Write NO MORE THAN FIVE WORDS taken from the recording for each answer in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 6,
+            "prompt": "Besides taking fuilds, what is mentioned as a common supportive treatment for Monkeypox?",
+            "answers": [
+              "taking some painkillers",
+              "taking some painkillers if needed"
+            ]
+          },
+          {
+            "num": 7,
+            "prompt": "What are TWO groups of people more susceptible to Monkeypox?",
+            "answers": [
+              "immuno-suppressed individuals, young children",
+              "immuno-suppressed individuals young children"
+            ]
+          },
+          {
+            "num": 8,
+            "prompt": "What type of report cannot be confirmed by the doctor in the interview?",
+            "answers": [
+              "individual patients",
+              "individual reports on individual patients"
+            ]
+          },
+          {
+            "num": 9,
+            "prompt": "If peope develop a rash, where should they contact, besides their GP, to seek health care?",
+            "answers": [
+              "sexual health clinic",
+              "a sexual health clinic"
+            ]
+          },
+          {
+            "num": 10,
+            "prompt": "What are vesicles also known as?",
+            "answers": [
+              "little blister-type lesions"
+            ]
+          }
+        ],
+        "start": 238
+      },
+      {
+        "instructions": "For questions 11-15, listen to part of a conversation between Gordon and Martha  about current issues in education. Choose A, B, C or D. Write your answers in the corresponding numbered boxes provided.",
+        "questions": [
+          {
+            "num": 11,
+            "prompt": "What does Gordon think about the Guthries’ educational method?",
+            "options": [
+              "A. He is upset about the amount of contact the children could get with their friends.",
+              "B. He contends that homeschooling has become the norm.",
+              "C. He does not embrace the Guthries’ wish to protect their children.",
+              "D. He thinks educating children at home is a very positive move."
+            ],
+            "answers": [
+              "D. He thinks educating children at home is a very positive move."
+            ]
+          },
+          {
+            "num": 12,
+            "prompt": "What does Martha suggest about children’s development?",
+            "options": [
+              "A. Schools tend to teach children more theoretical knowledge than practical.",
+              "B. Parents should not overly protect their children.",
+              "C. It is important for children to learn to deal with difficulties.",
+              "D. Survival of the fittest does not hold true for children’s development."
+            ],
+            "answers": [
+              "C. It is important for children to learn to deal with difficulties."
+            ]
+          },
+          {
+            "num": 13,
+            "prompt": "In countering Martha’s opinion, Gordon says that",
+            "options": [
+              "A. Juvenile delinquency has become a more critical issue nowadays.",
+              "B. Several problems in the community are linked to negative learning experiences at school.",
+              "C. The law of the jungle is not a valid way to address youth crime.",
+              "D. Curriculum overload makes traditional schools a less preferable option."
+            ],
+            "answers": [
+              "B. Several problems in the community are linked to negative learning experiences at school."
+            ]
+          },
+          {
+            "num": 14,
+            "prompt": "What do both Gordon and Martha agree on?",
+            "options": [
+              "A. It would be much easier to organize different activities for just a few children.",
+              "B. Large state schools should emulate the model home schools are operating in.",
+              "C. Traditional schools should  take  advantage of the local community to enhance their students’ learning experiences. .",
+              "D. Dividing schools into smaller units is a feasible approach."
+            ],
+            "answers": [
+              "A. It would be much easier to organize different activities for just a few children."
+            ]
+          },
+          {
+            "num": 15,
+            "prompt": "At the end of the discussion, Gordon claims that",
+            "options": [
+              "A. Most new theories in education just lead to an increased burden for teachers.",
+              "B. Change should be a crucial part of education.",
+              "C. Restructuring is the key to effective school management.",
+              "D. More comprehensible educational theories will be put forward."
+            ],
+            "answers": [
+              "A. Most new theories in education just lead to an increased burden for teachers."
+            ]
+          }
+        ],
+        "start": 452
+      },
+      {
+        "instructions": "For questions 16-25, listen to a talk about 5 Singapore startups taking innovation to the next and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the space provided.",
+        "questions": [
+          {
+            "num": 16,
+            "prompt": "Blank 16",
+            "answers": [
+              "simple mechanical squeezing"
+            ]
+          },
+          {
+            "num": 17,
+            "prompt": "Blank 17",
+            "answers": [
+              "cellulosic material"
+            ]
+          },
+          {
+            "num": 18,
+            "prompt": "Blank 18",
+            "answers": [
+              "dengue"
+            ]
+          },
+          {
+            "num": 19,
+            "prompt": "Blank 19",
+            "answers": [
+              "pupae separation system"
+            ]
+          },
+          {
+            "num": 20,
+            "prompt": "Blank 20",
+            "answers": [
+              "aging population",
+              "ageing population"
+            ]
+          },
+          {
+            "num": 21,
+            "prompt": "Blank 21",
+            "answers": [
+              "rehabilitation"
+            ]
+          },
+          {
+            "num": 22,
+            "prompt": "Blank 22",
+            "answers": [
+              "kerosene lamps"
+            ]
+          },
+          {
+            "num": 23,
+            "prompt": "Blank 23",
+            "answers": [
+              "LFP batteries",
+              "LFP battery"
+            ]
+          },
+          {
+            "num": 24,
+            "prompt": "Blank 24",
+            "answers": [
+              "laser communication device"
+            ]
+          },
+          {
+            "num": 25,
+            "prompt": "Blank 25",
+            "answers": [
+              "connectivity"
+            ]
+          }
+        ],
+        "passage": "EcoWorth Tech\n- make use of an environmentally-friendly sponge for the sustainable treatment of wastewater\n- provide a breakthrough solution for removing and recuperating organic contaminants by adopting a (16) ______\n- produce the sponge by putting a large quantity of a (17) ______ into a furnace before heating up the furnace.\n- expect to apply the technology to oil spill clean-up\nOrinno Technology\n- curb (18) ______ transmissions by producing their own mosquitoes and infecting them with the Wolbachia bacteria so they cannot reproduce\n- come up with the larvae counter and the (19) ______ that facilitate the process of counting larvae and sorting the sexes respectively\n- hope more industries to adopt their technology\nRoceso Technologies\n- offer a useful solution to stroke patients, who are increasing in numbers as a result of the (20) ______\n- create a hand device, which allows neurologically affected patients with hand impairments to conduct hand (21) ______ training\n- witness positive results from both mild and serious patients\nThird Wave Power\n- produce solar lanterns as an alternative to (22) ______, which are used widely in regions without proper access to electricity\n- adopt the technology labeled (23)______ as a vital part of this application\n- be optimistic about the future of solar power applications\nTranscelestial Technologies\n- introduce a (24) ______ called The Centauri One which can bring people high-speed internet access\n- aim to enhance global (25)______ by devising a network of satellites",
+        "start": 647
+      }
+    ],
+    "seconds": 981
+  }
+]

@@ -1,0 +1,1410 @@
+{
+  "id": "hsgqg-2019-20",
+  "kind": "hsg-paper",
+  "examId": "hsg",
+  "tier": "quoc_gia",
+  "source": "Bộ Giáo dục và Đào tạo · Kỳ thi chọn học sinh giỏi quốc gia THPT · Tiếng Anh · 2019–2020",
+  "title": "HSGQG 2019–2020",
+  "sections": [
+    {
+      "id": "listening-part-1",
+      "template": "reading-split",
+      "shortLabel": "Listening 1",
+      "title": "I. Listening · Part 1",
+      "instructions": "For questions 1–5, listen to part of a radio program about online dating and decide whether the statements are True (T) or False (F). Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "Online dating",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q1",
+          "num": 1,
+          "type": "tfng",
+          "prompt": "There are nearly 395 million online dating service users worldwide.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "F"
+        },
+        {
+          "id": "q2",
+          "num": 2,
+          "type": "tfng",
+          "prompt": "The dating service app named Momo has the greatest number of subscribers in China.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "T"
+        },
+        {
+          "id": "q3",
+          "num": 3,
+          "type": "tfng",
+          "prompt": "70% of interracial marriages in the U.S. result from online dating services.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "F"
+        },
+        {
+          "id": "q4",
+          "num": 4,
+          "type": "tfng",
+          "prompt": "The app Bumble is unconventional in that women can take a proactive role there.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "T"
+        },
+        {
+          "id": "q5",
+          "num": 5,
+          "type": "tfng",
+          "prompt": "Britain has witnessed a great increase in the number of sexual predators.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "F"
+        }
+      ]
+    },
+    {
+      "id": "listening-part-2",
+      "template": "reading-split",
+      "shortLabel": "Listening 2",
+      "title": "I. Listening · Part 2",
+      "instructions": "For questions 6–10, listen to part of a news report about a natural disaster in Venice and answer the questions. Write NO MORE THAN TWO WORDS taken from the recording for each answer.",
+      "passageTitle": "A natural disaster in Venice",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q6",
+          "num": 6,
+          "type": "completion",
+          "prompt": "In addition to people's residences, what were damaged by the three record-high tides?",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "churches, businesses",
+          "acceptedAnswers": [
+            "churches and businesses"
+          ]
+        },
+        {
+          "id": "q7",
+          "num": 7,
+          "type": "completion",
+          "prompt": "Except for the sidewalks, what parts of St Mark's Basilica were also soaked in saltwater?",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "frescoes"
+        },
+        {
+          "id": "q8",
+          "num": 8,
+          "type": "completion",
+          "prompt": "What are put between the wet book pages to absorb the water?",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "paper towels"
+        },
+        {
+          "id": "q9",
+          "num": 9,
+          "type": "completion",
+          "prompt": "What does the Moses project construct to hold back the tide?",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "moveable floodgates",
+          "acceptedAnswers": [
+            "movable floodgates"
+          ]
+        },
+        {
+          "id": "q10",
+          "num": 10,
+          "type": "completion",
+          "prompt": "What factor besides human incapability has accounted for the delays in the Moses project?",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "foul play",
+          "acceptedAnswers": [
+            "criminal activity",
+            "foul play / criminal activity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "listening-part-3",
+      "template": "reading-split",
+      "shortLabel": "Listening 3",
+      "title": "I. Listening · Part 3",
+      "instructions": "For questions 11–15, listen to an interview with Kevin Langtree, who has just been voted Best Young Chef of the Year and choose the answer A, B, C or D which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "Interview with Kevin Langtree",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q11",
+          "num": 11,
+          "type": "mc",
+          "prompt": "How does Kevin account for his success?",
+          "options": [
+            "A. He tries to love every minute of the work.",
+            "B. He learns a lot from the diversity of food and people he meets.",
+            "C. He envisions how takeaway meals will become in the future.",
+            "D. He learns to stop being unkind towards fast food."
+          ],
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "B"
+        },
+        {
+          "id": "q12",
+          "num": 12,
+          "type": "mc",
+          "prompt": "What is Kevin's opinion about fish and chips?",
+          "options": [
+            "A. He is ambivalent about having them every day.",
+            "B. He finds them indispensable in Britons' diet.",
+            "C. He thinks they do not bring the diversity that he loves.",
+            "D. He wants to incorporate them into food from different countries."
+          ],
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "C"
+        },
+        {
+          "id": "q13",
+          "num": 13,
+          "type": "mc",
+          "prompt": "What does Kevin think about restaurants and takeaways in Britain?",
+          "options": [
+            "A. Finding a parking slot to have meals is a major problem.",
+            "B. They should be restructured to display more variety.",
+            "C. Too many of them are from India and China.",
+            "D. They're all very difficult to get to without a car."
+          ],
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "B"
+        },
+        {
+          "id": "q14",
+          "num": 14,
+          "type": "mc",
+          "prompt": "What does Kevin say about the American fast-food outlets?",
+          "options": [
+            "A. They target children and young people.",
+            "B. They are cheaper than the other restaurants.",
+            "C. They make every customer look cool.",
+            "D. They are slowly taking over other fast-food outlets."
+          ],
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "A"
+        },
+        {
+          "id": "q15",
+          "num": 15,
+          "type": "mc",
+          "prompt": "On mentioning root vegetables, what point does Kevin want to make?",
+          "options": [
+            "A. British people are becoming more and more xenophobic.",
+            "B. There is greater choice, but imported foodstuffs are expensive.",
+            "C. The root vegetables produced in Britain in the past were best.",
+            "D. Cosmopolitan food reflects a generally less insular society."
+          ],
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "listening-part-4",
+      "template": "reading-split",
+      "shortLabel": "Listening 4",
+      "title": "I. Listening · Part 4",
+      "instructions": "For questions 16–25, listen to a radio presenter named Finbarr Baird discussing reports in the news about first-born children being the smartest siblings and complete the sentences. Write NO MORE THAN THREE WORDS taken from the recording in each blank.",
+      "passageTitle": "First-born children",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q16",
+          "num": 16,
+          "type": "completion",
+          "prompt": "Baird is not happy with deceptive ______ appearing in the news this week.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "headlines"
+        },
+        {
+          "id": "q17",
+          "num": 17,
+          "type": "completion",
+          "prompt": "According to research, the reason for first-borns' superior performance lies in more parental care taken of them, rather than their ______.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "higher innate intelligence"
+        },
+        {
+          "id": "q18",
+          "num": 18,
+          "type": "completion",
+          "prompt": "Baird suggests it is natural for parents to feel ______ on the birth of their second child and subsequent children.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "slightly more relaxed"
+        },
+        {
+          "id": "q19",
+          "num": 19,
+          "type": "completion",
+          "prompt": "The research confirmed that first-borns get ______ in the early days of childhood and this gives them an advantage, which is evident from as early as one year of age.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "extra focus"
+        },
+        {
+          "id": "q20",
+          "num": 20,
+          "type": "completion",
+          "prompt": "Such advantage is repeatedly manifested in ______.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "IQ tests"
+        },
+        {
+          "id": "q21",
+          "num": 21,
+          "type": "completion",
+          "prompt": "The research accounts for what scientists term ______, which sees children born later into a family being more likely to earn and achieve less.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "birth order effect"
+        },
+        {
+          "id": "q22",
+          "num": 22,
+          "type": "completion",
+          "prompt": "As a matter of fact, it is only ______ that is missing for younger siblings at times;",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "intellectual stimulation"
+        },
+        {
+          "id": "q23",
+          "num": 23,
+          "type": "completion",
+          "prompt": "the ______ they enjoy is more or less the same as that for first-borns.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "emotional support"
+        },
+        {
+          "id": "q24",
+          "num": 24,
+          "type": "completion",
+          "prompt": "The conclusions drawn from the research make sense to Baird as ______ from parents for each of their kids is disproportionate to the number of children they have.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "time and effort"
+        },
+        {
+          "id": "q25",
+          "num": 25,
+          "type": "completion",
+          "prompt": "Much as Baird finds the research interesting and useful in confirming our intuitions, he is annoyed by the ______, which is why he wants to explain the findings clearly.",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "answer": "shabby reporting",
+          "acceptedAnswers": [
+            "the shabby reporting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lexico-mcq",
+      "template": "mcq-sheet",
+      "shortLabel": "Lexico-Grammar",
+      "title": "II. Lexico-Grammar · Part 1",
+      "instructions": "For questions 26–40, choose the correct answer A, B, C, or D to each of the following questions. Write your answers in the corresponding numbered boxes provided.",
+      "items": [
+        {
+          "id": "q26",
+          "num": 26,
+          "stem": "The Egyptian archaeologists discovered an enormous quantity of ______ in the tombs of the Pharaohs, including dainty gold and silver cups.",
+          "options": [
+            "A. bequests",
+            "B. legacies",
+            "C. heirlooms",
+            "D. artefacts"
+          ],
+          "answer": "A. bequests",
+          "explanation": ""
+        },
+        {
+          "id": "q27",
+          "num": 27,
+          "stem": "He ______ a gift out of his suitcase and handed it to his son.",
+          "options": [
+            "A. demonstrated",
+            "B. embraced",
+            "C. produced",
+            "D. exhibited"
+          ],
+          "answer": "B. embraced",
+          "explanation": ""
+        },
+        {
+          "id": "q28",
+          "num": 28,
+          "stem": "The older generation find contemporary art utterly ______.",
+          "options": [
+            "A. impenetrable",
+            "B. unreformable",
+            "C. impassable",
+            "D. inveterate"
+          ],
+          "answer": "C. impassable",
+          "explanation": ""
+        },
+        {
+          "id": "q29",
+          "num": 29,
+          "stem": "The detective is ______ at straws since there's almost no clue to the identity of the killer.",
+          "options": [
+            "A. clutching",
+            "B. clinging",
+            "C. clustering",
+            "D. clasping"
+          ],
+          "answer": "C. clustering",
+          "explanation": ""
+        },
+        {
+          "id": "q30",
+          "num": 30,
+          "stem": "The road is packed with vehicles! That's ______ at rush hour!",
+          "options": [
+            "A. a going concern",
+            "B. a hue and cry",
+            "C. par for the course",
+            "D. part and parcel"
+          ],
+          "answer": "fits and starts",
+          "explanation": ""
+        },
+        {
+          "id": "q31",
+          "num": 31,
+          "stem": "As Jerry hasn't put any effort into his work, he doesn't seem ______ worried about his prospects.",
+          "options": [
+            "A. scandalously",
+            "B. lavishly",
+            "C. unduly",
+            "D. worthlessly"
+          ],
+          "answer": "A. scandalously",
+          "explanation": ""
+        },
+        {
+          "id": "q32",
+          "num": 32,
+          "stem": "The candidate was ______ by furious advocates of his opponents when delivering a speech yesterday.",
+          "options": [
+            "A. heckled",
+            "B. scrutinized",
+            "C. dissected",
+            "D. extolled"
+          ],
+          "answer": "A. heckled",
+          "explanation": ""
+        },
+        {
+          "id": "q33",
+          "num": 33,
+          "stem": "He has just finished a ______ of compulsory military service.",
+          "options": [
+            "A. bout",
+            "B. stint",
+            "C. patch",
+            "D. spurt"
+          ],
+          "answer": "B. stint",
+          "explanation": ""
+        },
+        {
+          "id": "q34",
+          "num": 34,
+          "stem": "It's no good constantly complaining but at the same time being totally ______. You have to do something to help yourself.",
+          "options": [
+            "A. idle",
+            "B. apathetic",
+            "C. worried",
+            "D. enraged"
+          ],
+          "answer": "C. worried",
+          "explanation": ""
+        },
+        {
+          "id": "q35",
+          "num": 35,
+          "stem": "I ______ it to him that he was lying to me, but he persisted in denying it.",
+          "options": [
+            "A. talked",
+            "B. got",
+            "C. laid",
+            "D. put"
+          ],
+          "answer": "C. laid",
+          "explanation": ""
+        },
+        {
+          "id": "q36",
+          "num": 36,
+          "stem": "The defence counsel convincingly ______ the evidence against the accusation of the state prosecutor.",
+          "options": [
+            "A. saw about",
+            "B. vouched for",
+            "C. set forth",
+            "D. seized on"
+          ],
+          "answer": "B. vouched for",
+          "explanation": ""
+        },
+        {
+          "id": "q37",
+          "num": 37,
+          "stem": "The professor's research made a great contribution to community, ______ that it was funded by the government.",
+          "options": [
+            "A. as far as",
+            "B. so long as",
+            "C. even so",
+            "D. so much so"
+          ],
+          "answer": "C. even so",
+          "explanation": ""
+        },
+        {
+          "id": "q38",
+          "num": 38,
+          "stem": "They say he was a ______ dictator, but the list of human rights abuses during his reign speaks volumes about the contradiction to this.",
+          "options": [
+            "A. benevolent",
+            "B. vicious",
+            "C. callous",
+            "D. depraved"
+          ],
+          "answer": "B. vicious",
+          "explanation": ""
+        },
+        {
+          "id": "q39",
+          "num": 39,
+          "stem": "I think it would be better for your grandfather to get to the same clinic he was in the previous time; the physiotherapist is compassionate and besides, he ______ there.",
+          "options": [
+            "A. takes the lead",
+            "B. passes the buck",
+            "C. does wonders",
+            "D. knows the ropes"
+          ],
+          "answer": "C. does wonders",
+          "explanation": ""
+        },
+        {
+          "id": "q40",
+          "num": 40,
+          "stem": "Having messed around for a lengthy period of time, he eventually made up his mind to put his ______ to the wheel.",
+          "options": [
+            "A. hand",
+            "B. shoulder",
+            "C. knee",
+            "D. foot"
+          ],
+          "answer": "D. foot",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "lexico-word-form",
+      "template": "word-form-sentences",
+      "shortLabel": "Word Formation",
+      "title": "II. Lexico-Grammar · Part 2",
+      "instructions": "For questions 41–45, write the correct form of each bracketed word in each sentence in the numbered space provided in the column on the right.",
+      "items": [
+        {
+          "id": "q41",
+          "num": 41,
+          "sentence": "Mia's teachers said her behaviour had been so {{blank}} lately that we might have to take her out of school.",
+          "rootWord": "ERRANT",
+          "answer": "defendants",
+          "explanation": ""
+        },
+        {
+          "id": "q42",
+          "num": 42,
+          "sentence": "Johnny is such a {{blank}} chap. It's a delight to spend time with him.",
+          "rootWord": "COMPANY",
+          "answer": "unlawful",
+          "explanation": ""
+        },
+        {
+          "id": "q43",
+          "num": 43,
+          "sentence": "The museum boasts a superb collection of World War II {{blank}}.",
+          "rootWord": "MEMORY",
+          "answer": "overruled",
+          "explanation": ""
+        },
+        {
+          "id": "q44",
+          "num": 44,
+          "sentence": "The overnight attack of the police took the criminals {{blank}}; they were all arrested.",
+          "rootWord": "AWARE",
+          "answer": "criminals",
+          "explanation": ""
+        },
+        {
+          "id": "q45",
+          "num": 45,
+          "sentence": "Breeding animals in captivity can help to avoid the genetic dangers of {{blank}} small populations of endangered species.",
+          "rootWord": "BREED",
+          "answer": "imprisonment",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-womens-rights",
+      "template": "inline-cloze",
+      "shortLabel": "Reading · Part 1",
+      "title": "III. Reading · Part 1",
+      "instructions": "For questions 46–55, read the text below and decide which answer A, B, C or D best fits each gap. Write your answers in the corresponding numbered boxes provided. No matching answer key was available for this passage; answers are intentionally blank.",
+      "clozeMode": "guided",
+      "passageTitle": "WOMEN'S RIGHTS",
+      "passageParagraphs": [
+        "It is fewer than 100 years since women were finally and fully {{q46}} in the United Kingdom. Women over the age of 30 were allowed to vote in 1918, provided they had {{q47}} qualifications. In other words, if they didn't own or part-own a house or flat, for example, they would not be {{q48}} the vote. It was not until 1928 that women were given the same rights as men, {{q49}} to vote from the age of 21. The voting age was then {{q50}} for both men and women in the U.K. in 1969, which was around the time when many women had begun fighting for equality with men in the home and in the workplace. The Women's Liberation Movement began in the 1960s and was {{q51}} with issues such as equal opportunities, equal pay and domestic violence. Traditionally, it had been almost impossible for women to be {{q52}}, especially if they were married and had children. They were usually financially dependent on their husbands. Things had only begun to change for women towards the end of the nineteenth century when they were allowed to keep any money they earned with the introduction of the first Married Women's Property Act in 1870. Women gained a little more independence in 1964 when this act was {{q53}} and women were allowed to keep half of any savings they might have made from the money their husbands gave them for housekeeping. Today, women in countries like the U.K. have the same rights as men {{q54}} the law. This, however, is not the case for a great many other women all over the world for whom the {{q55}} for female emancipation goes on."
+      ],
+      "items": [
+        {
+          "id": "q46",
+          "num": 46,
+          "options": [
+            "A. liberated",
+            "B. enfranchised",
+            "C. emancipated",
+            "D. freed"
+          ],
+          "explanation": "",
+          "answer": "B. enfranchised"
+        },
+        {
+          "id": "q47",
+          "num": 47,
+          "options": [
+            "A. formal",
+            "B. proper",
+            "C. property",
+            "D. material"
+          ],
+          "explanation": "",
+          "answer": "C. property"
+        },
+        {
+          "id": "q48",
+          "num": 48,
+          "options": [
+            "A. granted",
+            "B. approved",
+            "C. offered",
+            "D. accepted"
+          ],
+          "explanation": "",
+          "answer": "A. granted"
+        },
+        {
+          "id": "q49",
+          "num": 49,
+          "options": [
+            "A. being allowed",
+            "B. allowing",
+            "C. having allowed",
+            "D. having been allowed"
+          ],
+          "explanation": "",
+          "answer": "A. being allowed"
+        },
+        {
+          "id": "q50",
+          "num": 50,
+          "options": [
+            "A. plunged",
+            "B. declined",
+            "C. fallen",
+            "D. reduced"
+          ],
+          "explanation": "",
+          "answer": "D. reduced"
+        },
+        {
+          "id": "q51",
+          "num": 51,
+          "options": [
+            "A. dealt",
+            "B. interfered",
+            "C. associated",
+            "D. concerned"
+          ],
+          "explanation": "",
+          "answer": "D. concerned"
+        },
+        {
+          "id": "q52",
+          "num": 52,
+          "options": [
+            "A. emancipated",
+            "B. entitled",
+            "C. self-sufficient",
+            "D. self-complacent"
+          ],
+          "explanation": "",
+          "answer": "C. self-sufficient"
+        },
+        {
+          "id": "q53",
+          "num": 53,
+          "options": [
+            "A. corrected",
+            "B. revised",
+            "C. improved",
+            "D. abolished"
+          ],
+          "explanation": "",
+          "answer": "B. revised"
+        },
+        {
+          "id": "q54",
+          "num": 54,
+          "options": [
+            "A. according",
+            "B. in terms of",
+            "C. over",
+            "D. under"
+          ],
+          "explanation": "",
+          "answer": "D. under"
+        },
+        {
+          "id": "q55",
+          "num": 55,
+          "options": [
+            "A. combat",
+            "B. struggle",
+            "C. competition",
+            "D. fighting"
+          ],
+          "explanation": "",
+          "answer": "B. struggle"
+        }
+      ]
+    },
+    {
+      "id": "reading-critical-thinking",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 2",
+      "title": "III. Reading · Part 2 · Critical Thinking",
+      "instructions": "Read the following passage and do the tasks that follow. For questions 56–61, decide whether the following statements are True (T), False (F) or Not Given (NG). For questions 62–68, match each opinion with the correct letter A, B or C. You may use each of the letters more than once.",
+      "passageTitle": "CRITICAL THINKING",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Society has long cherished the ability to think beyond the ordinary, and in a world where knowledge is revered and innovation equals progress, those able to bring forth greater insight and understanding are destined to make their mark. ‘Critical thinking’ as an attitude is embedded in Western culture. There is a belief that argument is the way to finding truth,’ observes Adrian West, research director at the Edward de Bono Foundation U.K., and a former computer science lecturer at the University of Manchester."
+        },
+        {
+          "label": "B",
+          "text": "Although there's little debate that information technology complements – and often enhances – the human mind in the quest to retain information and process an ever-growing tangle of bits and bytes, there's increasing concern that the same technology is changing the way we approach complex problems and conundrums, and making it more difficult to really think. ‘We're exposed to greater amounts of poor yet charismatic thinking, the fads of intellectual fashion, opinion, and mere assertion,’ says West. ‘The wealth of communications and information can easily overwhelm our reasoning abilities.’ What's more, it's ironic that ever-growing piles of data and information do not equate to greater knowledge and better decision-making. What's remarkable, West says, is just ‘how little this has affected the quality of our thinking.’"
+        },
+        {
+          "label": "C",
+          "text": "According to the National Endowment for the Arts, literary reading has declined 10 percentage points, and the rate of decline is accelerating. Many, including Patricia Greenfield, a UCLA distinguished professor of psychology and director of the Children's Digital Media Center, Los Angeles, believe that a greater focus on visual media exacts a toll. ‘A drop-off in reading has possibly contributed to a decline in critical thinking,’ she says. ‘There is a greater emphasis on real-time media and multitasking rather than focusing on a single thing.’ Nevertheless, the verdict isn't in and a definitive answer about how technology affects critical thinking is not yet available. Instead, critical thinking lands in a mushy swamp somewhere between perception and reality; measurable and incomprehensible."
+        },
+        {
+          "label": "D",
+          "text": "Arriving at a clear definition for critical thinking is tricky. One source describes it as ‘purposeful and reflective judgment about what to believe or what to do in response to observations, experience, verbal or written expressions, or arguments.’ Overlay technology and that's where things get complex. ‘We can do the same critical-reasoning operations without technology as we can with it – just at different speeds,’ West says."
+        },
+        {
+          "label": "E",
+          "text": "Moreover, while it's tempting to view computers, video games, and the Internet in a largely good or bad way, the reality is that they may be both, and different technologies, systems, and uses yield entirely different results. For example, a computer game may promote critical thinking or detract from it. Reading on the Internet may ratchet up one's ability to analyze while chasing an endless array of hyperlinks may undercut deeper thought."
+        },
+        {
+          "label": "F",
+          "text": "Exposure to technology fundamentally changes the way people think, says Greenfield, who recently analyzed more than 50 studies on learning and technology, including research on multitasking and the use of computers, the Internet, and video games. As visual media have exploded, noticeable changes have resulted, she notes. ‘Reading enhances thinking and engages the imagination in a way that visual media such as video games and television do not,’ Greenfield explains. ‘It develops imagination, induction, reflection, and critical thinking, as well as vocabulary.’ However, she has found that visual media actually improve some types of information processing. Unfortunately, ‘most visual media are real-time media that do not allow time for reflection, analysis, or imagination,’ she says. The upshot? Many people – particularly those who are younger – wind up not realizing their intellectual potential."
+        },
+        {
+          "label": "G",
+          "text": "How society views technology has a great deal to do with how it forms perceptions about critical thinking. And nowhere is the conflict more apparent than at the intersection of video games and cognition. James Paul Gee, a professor of educational psychology and author of What Video Games Have to Teach Us about Learning and Literacy, points out that things aren't always as they appear. ‘There is a strong undercurrent of opinion that video games aren't healthy for kids,’ he says. ‘The reality is that they are not only a major form of entertainment, they often provide a very good tool for learning.’ In fact, an expanding body of evidence indicates that joysticks can go a long way toward helping children get better at reasoning skills. Games such as Sim City and Civilization extend beyond rote memorization, and teach decision-making and analytical skills in immersive, virtual environments that resemble the real world, Gee says. Moreover, these games – and some virtual worlds – give participants freedom to explore ideas and concepts that might otherwise be inaccessible or off limits."
+        },
+        {
+          "label": "H",
+          "text": "It's certain that in the digital age, critical thinking is a topic that's garnering increasing attention. As reading and math scores decline on standardized tests, many observers argue that it's time to take a closer look at technology and understand the subtleties of how it affects thinking and analysis."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q56",
+          "num": 56,
+          "type": "tfng",
+          "prompt": "People able to think out of the box are highly likely to make great changes to the society.",
+          "answer": "NG",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q57",
+          "num": 57,
+          "type": "tfng",
+          "prompt": "Many people view visual media as a culprit for the decline in literary reading.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q58",
+          "num": 58,
+          "type": "tfng",
+          "prompt": "The task of finding the definition of critical thinking has been greatly facilitated by technology.",
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q59",
+          "num": 59,
+          "type": "tfng",
+          "prompt": "Computer games are deemed a mixed blessing to one's capacity for thinking critically.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q60",
+          "num": 60,
+          "type": "tfng",
+          "prompt": "Reading online can be beneficial if readers are judicious about following hyperlinks.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q61",
+          "num": 61,
+          "type": "tfng",
+          "prompt": "The level of exposure to technology is disproportionate to one's performance in standardized tests.",
+          "answer": "NG",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q62",
+          "num": 62,
+          "type": "completion",
+          "prompt": "Computer games can serve both recreational and educational purposes.",
+          "options": [
+            "A. Adrian West",
+            "B. Patricia Greenfield",
+            "C. James Paul Gee"
+          ],
+          "answer": "financial reward",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q63",
+          "num": 63,
+          "type": "completion",
+          "prompt": "People's exposure to more information doesn't correlate with their acquisition of knowledge.",
+          "options": [
+            "A. Adrian West",
+            "B. Patricia Greenfield",
+            "C. James Paul Gee"
+          ],
+          "answer": "social well-being",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q64",
+          "num": 64,
+          "type": "completion",
+          "prompt": "There is currently an emphasis on doing more than one thing at once rather than focusing on individual jobs.",
+          "options": [
+            "A. Adrian West",
+            "B. Patricia Greenfield",
+            "C. James Paul Gee"
+          ],
+          "answer": "flexibility",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q65",
+          "num": 65,
+          "type": "completion",
+          "prompt": "How quickly people are able to think critically can be affected by the use of technology.",
+          "options": [
+            "A. Adrian West",
+            "B. Patricia Greenfield",
+            "C. James Paul Gee"
+          ],
+          "answer": "departments",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q66",
+          "num": 66,
+          "type": "completion",
+          "prompt": "Unlike reading, real-time visual media prohibit people from utilising their imagination.",
+          "options": [
+            "A. Adrian West",
+            "B. Patricia Greenfield",
+            "C. James Paul Gee"
+          ],
+          "answer": "too specialized",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q67",
+          "num": 67,
+          "type": "matching",
+          "prompt": "The virtual worlds can be conducive to novel ideas that would otherwise be far-fetched in the real world.",
+          "options": [
+            "A. Adrian West",
+            "B. Patricia Greenfield",
+            "C. James Paul Gee"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q68",
+          "num": 68,
+          "type": "matching",
+          "prompt": "People are surrounded with vogue of shallow yet trendy thinking.",
+          "options": [
+            "A. Adrian West",
+            "B. Patricia Greenfield",
+            "C. James Paul Gee"
+          ],
+          "answer": "H",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-social-media",
+      "template": "gapped-text",
+      "shortLabel": "Reading · Part 3",
+      "title": "III. Reading · Part 3 · Gapped Text",
+      "instructions": "In the passage below, seven paragraphs have been removed. For questions 69–75, read the passage and choose from paragraphs A–H the one which fits each gap. There is ONE extra paragraph which you do not need to use. Write your answers in the corresponding numbered boxes provided.",
+      "articleTitle": "THE SOCIAL MEDIA PRODUCT PLACEMENT JUGGERNAUT",
+      "segments": [
+        {
+          "kind": "paragraph",
+          "text": "Social media is the air that celebrities breathe. No other platforms can keep them so relevant in the cut-throat business of fame. But beyond satisfying their need to connect with the public, social media is also helping to fill bank accounts. To maintain their fabulous lifestyle, celebrities can turn to social media where the world of Instagram and influencer marketing awaits. And what a lucrative world it is."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q69"
+        },
+        {
+          "kind": "paragraph",
+          "text": "So what do we know about specific rates for social media posts? Mid-level reality TV stars can earn anywhere from $1,000 to $20,000 for a brand sponsored Instagram post. This can go as high as $50,000 for a TV sitcom star. That's a lot of money, but relatively low compared to the current crop of It-girl model who can command up to $300,000 for a single Instagram post, or an A-list actor who can receive up to $500,000."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q70"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Although celebrity endorsements have been around for as long as advertising itself, their foray into social media is new territory. Traditional print and TV advertising is replete with famous faces pushing products we doubt they use or consume, but there is an understanding that we accept the falsehood because we know the game, we know they've been paid. The pseudo-ads posted as selfies on Instagram or Twitter, however, usually contain no clear indication that money has changed hands, despite the fact that, in many cases, it's legally required to do so."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q71"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Beginning enthusiastically with \"OMG\", the original post was liked online by hundreds of thousands of followers. There was no doubt that she had actually used the medication, as it had been prescribed by her doctor. But had she included the mandatory information, it would have given the very distinct, and true, impression that it was a promotion. Ever mindful of her public image, she was aware this may not go down well with her followers. For her sins, she was forced to remove her gushing reviews from Instagram, Twitter and Facebook, and repost with a huge risk of disclaimer."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q72"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Celebrities love social media because it helps them to build some semblance of authenticity and social intimacy with fans. First they create an image of openness and honesty with their online followers and then they exploit it in their sponsored posts. One star, for example, recently confided that her \"secret\" to staying trim was a certain weight loss tea. A photo of her looking slim and healthy, holding a cup of the miraculous fat-melting infusion was there for all to see. No mention was made of frequent, gruelling sessions with a well-paid personal trainer. A clearly sponsored post – though honest – would have dismantled her credibility."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q73"
+        },
+        {
+          "kind": "paragraph",
+          "text": "As advertising professionals will tell you, that is exactly the goal of any ad – to sell an idea or a desirable lifestyle, and it doesn't even have to be true or attainable. The personality vouching for the product isn't even required to actually use it. All that needs to happen is for consumers to want some glamour and coolness to rub off on them. That is how advertising works. But this sneaky new form of celebrity endorsement, with its camouflaged product promotions requires consumers to completely suspend belief in order to place their trust in someone with an agenda."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q74"
+        },
+        {
+          "kind": "paragraph",
+          "text": "As such, the language has to be just right, peppered with the kinds of casual terms friends use with each other. Celebrities 'swear by' a new skincare product, are 'in love with' a new coconut water, 'can't live without' a new protein shake. The more cynical among us might question the true author of these snappy captions – is it the paid influencer or has the brand's marketing department come up with the text and tailored it to the target audience? Because the audience is what it's all about. Keeping it is important, but first it has to be found."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q75"
+        },
+        {
+          "kind": "paragraph",
+          "text": "So far, it's been a very successful strategy, and as long as a supply of famous faces are willing to accept cash for comments, the use of social media as a unique advertising tool won't be going away any time soon."
+        }
+      ],
+      "slots": [
+        {
+          "id": "q69",
+          "num": 69,
+          "answer": "F",
+          "explanation": ""
+        },
+        {
+          "id": "q70",
+          "num": 70,
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q71",
+          "num": 71,
+          "answer": "G",
+          "explanation": ""
+        },
+        {
+          "id": "q72",
+          "num": 72,
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q73",
+          "num": 73,
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q74",
+          "num": 74,
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q75",
+          "num": 75,
+          "answer": "B",
+          "explanation": ""
+        }
+      ],
+      "bank": [
+        {
+          "letter": "A",
+          "text": "Make no mistake – they are raking in it. Even those who are no longer as famous as they once were can be offered tantalizing amount by companies to promote products on the main personal social media platforms – Instagram, Twitter, and Facebook. The uber – famous with the largest followings are making money hand over fist, and the amounts are staggering."
+        },
+        {
+          "letter": "B",
+          "text": "Besides failing to list the downsides of the product, the celebrity fell foul of the law by not being explicit about the fact that she was paid to make the post. There are rules about this sort of thing, too. Celebrities receiving payment to promote a product on their platforms are required to tag the post #ad or #sponsored – something to indicate that a monetary transaction has taken place in return for their endorsement. So what's preventing them from adding those few letters?"
+        },
+        {
+          "letter": "C",
+          "text": "The beauty of influencer marketing for brands is that they don't have to build their target audience from scratch – something which is costly and time-consuming as it involves extensive market research. Once the influencer has been chosen, it is just a matter of getting the followers to support the brand, talk about it themselves to others, and buy the products."
+        },
+        {
+          "letter": "D",
+          "text": "For that kind of money, celebrities are happy to plug a product hard. Juice cleaners, meal replacement regimes, weight-loss teas, waist shapers, teeth whitening kits – they comprise a range of categories that are perfectly suited to the highly narcissistic nature of the medium that is social media, requiring nothing more than a love of selfies and a complete lack of shame. The questionable efficacy of the products is no deterrent to the blatant money-grab."
+        },
+        {
+          "letter": "E",
+          "text": "But what makes people susceptible to such influence? When asked, consumers said they trusted celebrities over brands. The problem with branded marketing content is that it is biased; influencer marketing, on the other hand, does not come across as an overt marketing attempt. Instead, it looks like a recommendation from a trusted friend."
+        },
+        {
+          "letter": "F",
+          "text": "Advertisers have a major responsibility to inform celebrities, bloggers and anyone else they're paying to push a product that appropriate disclosures need to be made. Advertising should be advertising so that consumers know when they're hearing a marketing pitch versus an independent viewpoint."
+        },
+        {
+          "letter": "G",
+          "text": "Advertising is powerful and its manipulation runs deep when consumers are gullible to such marketing ploys. The endorsements – casually slipped in between a candid photo with a beloved pet and a carefree snap with a close friend, for example – make unwitting followers feel that this product is simply a part of the celebrity's daily life, and that they should make it a part of theirs too. They want it, and at that point, they're hooked."
+        },
+        {
+          "letter": "H",
+          "text": "Disclosure with regards to medication is one of these instances. An American celebrity got into hot water with the U.S. Food and Drug Administration for promoting a medication without providing information about possible side effects. The FDA, which is responsible for protecting public health through the regulation and supervision of a range of products including dietary supplements, prescription and over-the-counter medications, took a very dim view of this."
+        }
+      ]
+    },
+    {
+      "id": "reading-super-humans",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 4",
+      "title": "III. Reading · Part 4 · Super Humans",
+      "instructions": "For questions 76–85, read an article on super humans and choose the answer A, B, C or D which you think fits best according to the text. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "SUPER HUMANS",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "Sit down with an anthropologist to talk about the nature of humans, and you are likely to hear this pearl of wisdom: ‘Well, you have to remember that 99 percent of human history was spent on the open savanna in small bands of hunter-gatherers.’ It's a classic scientific cliché, and it's true. Indeed, those millions of ancestral years produced many of our hallmark traits – upright walking and big brains, for instance. Of course, those useful evolutionary innovations come at a price: aching backs from our bipedal stance and existential despair from our large, self-contemplative cerebral cortex."
+        },
+        {
+          "label": "B",
+          "text": "Compounding the challenges of those trade-offs, the world we have invented is dramatically different from the one to which our bodies and minds are adapted. Have your dinner delivered to you instead of chasing it down on foot; log in to Facebook to interact with your nearest and dearest instead of spending most of the day with them. But this is where the utility of the anthropologist's cliché for explaining the human condition ends."
+        },
+        {
+          "label": "C",
+          "text": "The reason for this mismatch between the setting we evolved to live in and the situations we encounter in our modern era derives from another defining characteristic of our kind, arguably the most important one: our impulse to push beyond the limitations evolution imposed on us by developing tools to make us faster, smarter and longer-lived. Science is one such tool – an invention that requires us to break out of our Stone Age seeing-is-believing mindset so that we can clearly see the next hurdle we have to overcome, be it a pandemic flu or climate change. You could call it the ultimate expression of humanity's singular drive to aspire to be better than we are."
+        },
+        {
+          "label": "D",
+          "text": "To understand how natural selection moulded us into the unique primates we have become, let us return to the ancestral savanna. There the sun was hotter and nutritious plant foods were scarcer. In response, our predecessors lost their hair and their molars dwindled as they abandoned a tough vegetarian diet for one focused in part on meat from grassland grazers. Meanwhile, the selective demands of food scarcities sculpted our distant forebears into having a body that was extremely thrifty and good at storing calories. Now, having inherited that same metabolism, we hunt and gather burgers as diabetes becomes a worldwide scourge. Or consider how our immune systems evolved in a world where one hardly ever encountered someone carrying a novel pathogen. Today, if you sneeze near someone in an airport, your rhinovirus could be set free 12 time zones away by the next day."
+        },
+        {
+          "label": "E",
+          "text": "As regards behavior, our abilities abound. We can follow extraordinarily complex scenarios of social interaction and figure out if a social contract has been violated. And we are peerless when it comes to facial recognition; we even have an area of the cortex in the fusiform gyrus that specializes in this activity."
+        },
+        {
+          "label": "F",
+          "text": "The selective advantages of evolving a highly social brain are obvious. It paved the way for us to finetune our capabilities for reading one another's mental states, to excel at social manipulation and to deceive and attract mates and supporters. Among Americans, the extent of social intelligence in youth is a better predictor of adult success in the occupational world than are academic scores. Indeed, when it comes to social intelligence in primates, humans reign supreme. The social brain hypothesis of primate evolution is built on the fact that across primate species the percentage of the brain devoted to the neocortex correlates with the average size of the social group of that species. This correlation is more dramatic in humans than in any other primate species."
+        },
+        {
+          "label": "G",
+          "text": "The fact that we have created this world proves a point – namely, that it is in our nature to be unconstrained by our nature. Science is one of the strangest, newest domains where we challenge our hominid limits. It also tests our sense of what is the norm, what counts as better than well and it challenges our sense of who we are. Thanks to science, human life expectancy keeps extending, our average height increases, our intelligence test scores improve and we eventually break every world record. But when it comes to humans becoming, on average, smarter, taller and better at athletics, there is a problem: Who cares about the average? As individuals, we want to be better than other individuals. Our brain is invidious, comparative and more interested in contrasts, a state that begins with sensory systems that do not normally tell us about the quality of a stimulus but instead about the quality relative to the stimuli around it."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q76",
+          "num": 76,
+          "type": "mc",
+          "prompt": "According to the writer, the anthropological cliché to explain the nature of mankind ______.",
+          "options": [
+            "A. needs some slight modifications",
+            "B. requires little analysis",
+            "C. should be considered paradoxical",
+            "D. is limited in scope"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q77",
+          "num": 77,
+          "type": "mc",
+          "prompt": "Humankind will only be able to use science to progress if ______.",
+          "options": [
+            "A. ethical considerations are ignored",
+            "B. we discard an outdated approach to acquiring knowledge",
+            "C. our drive to eliminate barriers continues",
+            "D. the philosophy we adopt can be widely understood"
+          ],
+          "answer": "B",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q78",
+          "num": 78,
+          "type": "mc",
+          "prompt": "Our ancient ancestors lived in a world where ______.",
+          "options": [
+            "A. the necessity to hunt for food led to good health",
+            "B. it was vitally important to have a balanced diet",
+            "C. isolation allowed them to develop immunity from disease",
+            "D. their restricted movement protected them from illness"
+          ],
+          "answer": "A",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q79",
+          "num": 79,
+          "type": "mc",
+          "prompt": "The word peerless (Para. 5, Line 2) in the passage is closest in meaning to ______.",
+          "options": [
+            "A. friendless",
+            "B. unsurpassed",
+            "C. uncompetitive",
+            "D. flawless"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q80",
+          "num": 80,
+          "type": "mc",
+          "prompt": "Having a highly social brain ______.",
+          "options": [
+            "A. allows us to create groups with more members",
+            "B. prevents us from being misunderstood",
+            "C. causes us to be more devious",
+            "D. helps us to read other people's minds"
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q81",
+          "num": 81,
+          "type": "mc",
+          "prompt": "The way we tend to think ______.",
+          "options": [
+            "A. forces us to overlook our shortcomings",
+            "B. has enhanced our understanding of sense perception",
+            "C. distorts our perception of the notion of average",
+            "D. makes us less likely to be concerned with absolutes"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q82",
+          "num": 82,
+          "type": "mc",
+          "prompt": "The word invidious (Para. 7, Line 3 from bottom) in the passage mostly means ______.",
+          "options": [
+            "A. prejudiced",
+            "B. preordained",
+            "C. unfathomable",
+            "D. attitudinal"
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q83",
+          "num": 83,
+          "type": "mc",
+          "prompt": "Which of the following square brackets [A], [B], [C], or [D] best indicates where in the paragraph the sentence “We are no strangers to going out of bounds.” can be inserted?",
+          "options": [
+            "A. [A]",
+            "B. [B]",
+            "C. [C]",
+            "D. [D]"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q84",
+          "num": 84,
+          "type": "mc",
+          "prompt": "It can be inferred from the passage that ______.",
+          "options": [
+            "A. there are no limits to human capabilities",
+            "B. we will be able to adapt to harsh environments",
+            "C. humankind's evolutionary path will not be smooth",
+            "D. our knowledge of the past is crucial to our future"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q85",
+          "num": 85,
+          "type": "mc",
+          "prompt": "Which of the following is the main idea of the passage?",
+          "options": [
+            "A. Social intelligence enables Americans to be both academically and professionally successful.",
+            "B. Science helps prolong human life and improve human intelligence to break all world records.",
+            "C. Our evolutionary limits can be exceeded and that's what sets us apart from other species.",
+            "D. A highly evolved social brain paved the way for humans to be able to read and distort others' thinking."
+          ],
+          "answer": "A",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-be-prepared",
+      "template": "multiple-matching",
+      "shortLabel": "Reading · Part 5",
+      "title": "III. Reading · Part 5 · Be Prepared",
+      "instructions": "The passage below consists of five paragraphs marked A, B, C, D and E. For questions 86–95, read the passage and do the tasks that follow. In which paragraph is each of the following mentioned?",
+      "passageTitle": "BE PREPARED · Cooked: A natural history of transformation",
+      "sections": [
+        {
+          "letter": "A",
+          "text": "In the half dozen years since The Omnivore's Dilemma became the benchmark argument for knowing where the stuff you eat comes from, Pollan has ascended to the top of the locavore food chain. He's now arguably the most respected, and certainly one of the most visible, proponents of locally grown and sourced food. Alice Waters may have been doing it longer and Eric Schlosser louder, but Pollan's influence on how we eat and what we think about it has been widespread and profound enough to reach the ear of our current commander in chief and to spark a spate of serious activism around farm legislation. Waters coined a verb – ‘Pollanise’ – for what happens to your relationship with food after reading his work – and the result has meant many people changing the way they eat, or at least trying to."
+        },
+        {
+          "letter": "B",
+          "text": "Pollan has always been quick to point out that he is, in fact, a science journalist whenever an interviewer pegs him as a food writer, and readers of The Omnivore's Dilemma will recall the arduousness, the anxiety and the trepidation with which he approached the preparation of his ‘perfect meal’ in the final chapter. (Plus, he burned the top of his cherry galette.) Even when he's championing his ethical concerns, Pollan is a researcher, a prodigious gatherer of vast reams of information. Having thoroughly scrutinised every other link in the food chain, he finally turns his skills to the one link missing from his repertoire and, in the process, learned to cook."
+        },
+        {
+          "letter": "C",
+          "text": "Cooked, perhaps his most personal and engaging book, reaffirms why Pollan is such a phenomenal success at selling his message, much of which involves explaining subject matter that might otherwise be stultifying and pressing points that, in lesser hands, would sound unbearably strident. He is a breathtakingly fine writer and a mesmerising storyteller. Even when he draws material from other sources – works of science, history and anthropology, all generously cited – his skill at weaving those separate strands into a forceful narrative is singular and has rarely been equalled by any of the multitude of food critics, celebrity chefs, and nutrition-obsessed crusaders. Pollan's writing conjures an eminently reasonable, fair-minded persona, the gently inquisitive guide who cares more for the truth than for any particular agenda, even when he passionately argues for his agenda with every elegant sentence."
+        },
+        {
+          "letter": "D",
+          "text": "That he's thoroughly versed in the most recent evidence from evolutionary science makes it pretty difficult to refute his claims. That his research is seamlessly wedded to his own intrepid adventures in cooking makes for surprisingly thrilling reading. In each chapter, Pollan takes the reader on a dizzying tour of the very particular science behind cooking: what happens, for instance, to an onion when you chop it up – the inherent sweetness of its liquid defensively exploding into a volatile compound of sulphurous acids on penetration – as well as the magical permutations of taste that evolve from the slow excretion of flavours as you sweat the humble vegetable into a sauce. He caps that with a personal reflection on how the boredom of chopping onions becomes an opportunity to contemplate what Pollan elsewhere calls the ‘mystery, doubt, uncertainty’ that accompany waiting for the results."
+        },
+        {
+          "letter": "E",
+          "text": "Cooking requires, Pollan asserts again and again, a yielding of control, the very thing that manufacturers of ready-made packaged food attempt to elide with the certainty of efficiency and speed. But, he argues, that efficiency is an illusion. In a scene that approaches slapstick, the author describes an evening meal that he, his wife and their teenage son ‘prepared’ from an assortment of frozen dinners, an experiment designed to test the advantages of yielding the job of cooking to the corporation, as so many harried consumers are wont to do. Juggling the various times required and the stubborn limitation of being able to prepare only one microwave entrée at a time, Pollan and his family found not only that ‘convenience’ prohibited sitting down together for a meal, but also that it was far more costly – both in time and expense – than throwing together a simple repast out of real food. Of course, the latter approach is healthier, too. It may seem paradoxical, but Pollan uncovers evidence that people who cook are thinner than those who rely on convenience foods for sustenance."
+        }
+      ],
+      "statements": [
+        {
+          "id": "q86",
+          "num": 86,
+          "statement": "the compelling use of contemporary research",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q87",
+          "num": 87,
+          "statement": "rectifying a genre-related misconception",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q88",
+          "num": 88,
+          "statement": "the far-reaching effects of the author's work",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q89",
+          "num": 89,
+          "statement": "a sequence of events that is almost comical",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q90",
+          "num": 90,
+          "statement": "a line of reasoning regarded as being a standard for others to follow",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q91",
+          "num": 91,
+          "statement": "a knack for holding readers' attention to potentially uninteresting topics",
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q92",
+          "num": 92,
+          "statement": "a finding that is possibly unexpected to many",
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q93",
+          "num": 93,
+          "statement": "the apprehension caused by having to undertake a particular task",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q94",
+          "num": 94,
+          "statement": "an approach of disclosing facts that is bewildering to readers",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q95",
+          "num": 95,
+          "statement": "a capability of doing interdisciplinary synthesis",
+          "answer": "A",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "writing-summary",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 1",
+      "title": "IV. Writing · Part 1 · Summary",
+      "instructions": "Read the following extract and use your own words to summarize it. Your summary should be between 100 and 120 words.",
+      "passageTitle": "Productive vocabulary and receptive vocabulary",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "The terms “productive vocabulary” and “receptive vocabulary” perhaps need explanation. The distinction between them is certainly essential for teaching purposes. Native speakers and foreign language learners alike recognize and understand more words than they actually use. The words they recognize but do not use are the items by which their receptive vocabularies exceed their productive ones. The native speaker normally hears and sees a word many times in many slightly differing contexts and collocations before he begins to use it. It is recorded in his mind before it comes to the tip of his tongue or pen. In early life when the language is first being learnt, the incubation period is very lengthy. The eminent British foreign language teaching methodologist H. E. Palmer tells the story of a boy brought up by bilingual parents in Alsace who spoke French in the home; six months before the child began to speak, they moved into Germany and switched the home language to German. The baby's first words six months afterwards were none the less French."
+        },
+        {
+          "label": "B",
+          "text": "As greater mastery of the language is achieved, words pass more rapidly and easily from receptive knowledge to productive use when the need arises, and in teaching English to native English-speakers no sharp distinction between receptive and productive use is normally made. The foreign language learner, however, wishes to reach general fluency as rapidly as possible and if he can do so within a limited vocabulary which is nevertheless satisfactory for all general purposes, time will be saved. Moreover, if the active vocabulary is also a good foundation for reading unsimplified English, he will be able to go on learning new words for himself, and the natural process of movement at need from receptive to productive use can be allowed to take place unforced and, as far as the student is concerned, almost unperceived."
+        },
+        {
+          "label": "Official answer-key rubric",
+          "text": "Contents: 10 points\nThe summary MUST cover the following points:\n- The teacher bears the responsibility of making her students understand and realize their potential\n- The education journey of the students should be linked to vision and self-perception, thus no longer being laborious\n- Students' potential, or men's in general, is limited to the confines of social and historical misconceptions\n- The impact of misconceptions is reflected through the deeply entrenched slavery mindset, preventing humans from fulfilling their utmost.\nThe summary MUST NOT contain personal opinions\nLanguage use: 5 points\nThe summary:\n- should show attempts to convey the main ideas of the original text by means of paraphrasing (structural and lexical use)\n- should demonstrate the correct use of grammatical structures, vocabulary and mechanics (spelling, punctuation)\n- should maintain coherence, cohesion, unity throughout (by means of linkers and transitional devices)"
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "writing-task-2",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 2",
+      "title": "IV. Writing · Part 2 · Table Report",
+      "instructions": "The tables below show consumers' average income and spending and changes in expenses by age groups in the country of Fantasia in 2016. Describe the information by selecting and reporting the main features, and make comparisons where relevant. You should write about 150 words.",
+      "passageTitle": "Average Income and Spending by Age Groups · Changes in Expenses by Age Groups",
+      "paragraphs": [
+        {
+          "label": "Table 1",
+          "text": "Average Income and Spending by Age Groups\nAge | Income | Spending\n31–40 | $36,321 | $39,752\n41–50 | $41,585 | $38,667\n51–60 | $50,846 | $41,891\n61–70 | $35,850 | $40,745"
+        },
+        {
+          "label": "Table 2",
+          "text": "Changes in Expenses by Age Groups\nAge | Accommodation | Transportation | Health Care | Food, Entertainment & Others\n31–40 | 34.1% | 28.5% | 10.6% | 26.8%\n41–50 | 30.4% | 30.6% | 14.4% | 24.6%\n51–60 | 25.3% | 29.2% | 23.8% | 21.7%\n61–70 | 21.3% | 24.6% | 35.8% | 18.3%"
+        },
+        {
+          "label": "Official answer-key rubric",
+          "text": "Part 2: 15 points\nContents: 10 points\nThe report MUST cover the following points:\n- Introduce the charts (2 points) and state the overall trends and striking features (2 points)\n- Describe main features with relevant data from the charts and make relevant comparrisons ( 6 points)\nThe report MUST NOT contain personal opinion ( a penalty of 1 point to2 2 points will be given to personal opinions found in the answer)\nLanguage Use: 5 points\nThe report:\n- should demonstrate a wide variety of lexico and grammatical structures.\n- should have correct use of words (verb tenses, word forms, voice,..); and mechanics (spelling, punctuations,...)"
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "writing-essay",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 3",
+      "title": "IV. Writing · Part 3 · Essay",
+      "instructions": "Write an essay of 350 words on the following topic.",
+      "passageTitle": "Learning several languages",
+      "paragraphs": [
+        {
+          "label": "Prompt",
+          "text": "In the circumstances of the present-day world, children should be given every encouragement to regard the learning of several languages as normal; to suggest the contrary seems both prejudiced and harmful. Discuss this statement and give your opinion."
+        },
+        {
+          "label": "Official answer-key rubric",
+          "text": "Part 3: 30 points\nThe mark given to part 3 is based on the following criteria:\n1. Task achievement: 10 points\na. All requirements of the task are suficiently addressed\nb. Ideas are adequately supported and elaborated with relevant explanations, examples, evidence, personal experience, etc.\n2. Organization: 10 points\na. Ideas are well organised and presented with coherence, cohesion, and unity.\nb. The essay is well-structured:\n- Introduction is presented with clear thesis statement.\n- Body paragraphs are written with unity, coherence and cohesion. Each body para must have a topic sentence and supporting details and examples when necessary.\n- Conclusion summaries the main points and offers personal opinions (prediction, recommendation, consideration,...) on the issue\n3. Language use: 5 points\na. Demonstration of a variety of topic-related vocabulary.\nb. Excellent use of control of grammatical structures.\n4. Punctuation, spelling and handwriting : 5 points\na. Correct punstuation and no spelling mistakes.\nb. Legible handwriting."
+        }
+      ],
+      "questions": []
+    }
+  ]
+}

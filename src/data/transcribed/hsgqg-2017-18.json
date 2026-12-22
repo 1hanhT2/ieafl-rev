@@ -1,0 +1,1383 @@
+{
+  "id": "hsgqg-2017-18",
+  "kind": "hsg-paper",
+  "examId": "hsg",
+  "tier": "quoc_gia",
+  "source": "Kỳ thi chọn học sinh giỏi quốc gia THPT 2017–2018 · Tiếng Anh · Đề thi chính thức",
+  "title": "HSGQG 2017–2018",
+  "sections": [
+    {
+      "id": "listening-part-1",
+      "template": "reading-split",
+      "shortLabel": "Listening · Part 1",
+      "title": "I. Listening · Part 1 · Questions 1–5",
+      "instructions": "For questions 1-5, listen to a telephone conversation between a passenger and an official at the land transport information service at Toronto Airport and decide whether the statements are True (T) or False (F). Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q1",
+          "num": 1,
+          "type": "tfng",
+          "prompt": "Milton is about 150 miles southwest of the airport.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "acceptedAnswers": [
+            "T"
+          ]
+        },
+        {
+          "id": "q2",
+          "num": 2,
+          "type": "tfng",
+          "prompt": "The woman can afford to get to Milton by taxi.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "acceptedAnswers": [
+            "F"
+          ]
+        },
+        {
+          "id": "q3",
+          "num": 3,
+          "type": "tfng",
+          "prompt": "The Greyhound bus departs only once a day at 11:30 AM.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "acceptedAnswers": [
+            "F"
+          ]
+        },
+        {
+          "id": "q4",
+          "num": 4,
+          "type": "tfng",
+          "prompt": "A return ticket for the Shuttle bus costs $69.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "acceptedAnswers": [
+            "F"
+          ]
+        },
+        {
+          "id": "q5",
+          "num": 5,
+          "type": "tfng",
+          "prompt": "The Shuttle bus can be reserved through the official.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "acceptedAnswers": [
+            "T"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "listening-part-2",
+      "template": "inline-cloze",
+      "shortLabel": "Listening · Part 2",
+      "title": "I. Listening · Part 2 · Questions 6–13",
+      "instructions": "For questions 5-13, listen to a report on the Industrial Revolution 4.0 and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the space provided.",
+      "clozeMode": "open",
+      "passageTitle": "REVOLUTION 4.0",
+      "items": [
+        {
+          "id": "q6",
+          "num": 6,
+          "answer": "pervasive environment",
+          "explanation": "",
+          "acceptedAnswers": [
+            "pervasive environment"
+          ]
+        },
+        {
+          "id": "q7",
+          "num": 7,
+          "answer": "acutely",
+          "explanation": "",
+          "acceptedAnswers": [
+            "acutely"
+          ]
+        },
+        {
+          "id": "q8",
+          "num": 8,
+          "answer": "trailblazers",
+          "explanation": "",
+          "acceptedAnswers": [
+            "trailblazers"
+          ]
+        },
+        {
+          "id": "q9",
+          "num": 9,
+          "answer": "silo driven development",
+          "explanation": "",
+          "acceptedAnswers": [
+            "silo driven development"
+          ]
+        },
+        {
+          "id": "q10",
+          "num": 10,
+          "answer": "proactive integration",
+          "explanation": "",
+          "acceptedAnswers": [
+            "proactive integration"
+          ]
+        },
+        {
+          "id": "q11",
+          "num": 11,
+          "answer": "act bold",
+          "explanation": "",
+          "acceptedAnswers": [
+            "act bold"
+          ]
+        },
+        {
+          "id": "q12",
+          "num": 12,
+          "answer": "status quo",
+          "explanation": "",
+          "acceptedAnswers": [
+            "status quo"
+          ]
+        },
+        {
+          "id": "q13",
+          "num": 13,
+          "answer": "value chain",
+          "explanation": "",
+          "acceptedAnswers": [
+            "value chain"
+          ]
+        }
+      ],
+      "passageParagraphs": [
+        "The advancement of Industry 4.0 will be driven by a smart interconnected {{q6}}.",
+        "The opportunities for disruption are huge and those left behind will feel it {{q7}}.",
+        "KPMG has conducted research on what the {{q8}} were doing in their factories and their offices and it revealed some thought-provoking findings:",
+        "The major players are moving away from isolated {{q9}} to large-scale and {{q10}} across their enterprise and among customers.",
+        "It’s important for the players to: think big, {{q11}} and nurture innovation; develop disruptive thought processes aimed at devastating the {{q12}}; look for opportunities in every element of their {{q13}} during the production process."
+      ]
+    },
+    {
+      "id": "listening-part-3",
+      "template": "reading-split",
+      "shortLabel": "Listening · Part 3",
+      "title": "I. Listening · Part 3 · Questions 14–18",
+      "instructions": "For questions 14-18, listen to a discussion on the subject of attitudes to work and choose the correct answer A, B, C, or D which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q14",
+          "num": 14,
+          "type": "mc",
+          "prompt": "Lois agrees with John's point that _______.",
+          "options": [
+            "A. the psychological effects of unemployment can be overstated",
+            "B. some people are better equipped to deal with unemployment than others",
+            "C. problems arise when unemployment coincides with other traumatic events",
+            "D. most people dread the prospect of unemployment"
+          ],
+          "answer": "D. most people dread the prospect of unemployment",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q15",
+          "num": 15,
+          "type": "mc",
+          "prompt": "Lois agrees with the listener who suggested that _______.",
+          "options": [
+            "A. people should prepare for redundancy as they would for retirement",
+            "B. voluntary work may be more rewarding than paid work",
+            "C. not everybody can expect a high level of job satisfaction",
+            "D. work is only one aspect of a fulfilling life"
+          ],
+          "answer": "D. work is only one aspect of a fulfilling life",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q16",
+          "num": 16,
+          "type": "mc",
+          "prompt": "What Is John’s attitude towards people who see work as a \"means to an end\"?",
+          "options": [
+            "A. He accepts that they have made a valid choice.",
+            "B. He feels they may be missing out on something important",
+            "C. He doubts their level of commitment to the job.",
+            "D. He fears it will lead to difficulties for them later."
+          ],
+          "answer": "A. He accepts that they have made a valid choice.",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q17",
+          "num": 17,
+          "type": "mc",
+          "prompt": "When asked about so-called \"slackers\" at work, John points out that _______.",
+          "options": [
+            "A. their views are unacceptable in a free labour market",
+            "B. such an attitude has become increasingly unacceptable",
+            "C. people often jump to unfair conclusions about them",
+            "D. they accept the notion that work is a necessary evil"
+          ],
+          "answer": "B. such an attitude has become increasingly unacceptable",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q18",
+          "num": 18,
+          "type": "mc",
+          "prompt": "Lois quotes the psychologist Freud in order to _______.",
+          "options": [
+            "A. provide a contrast to the ideas of Bertrand Russell",
+            "B. question the idea that a desire to work is a natural thing",
+            "C. show how intellectual ideas have shifted over time",
+            "D. lend weight to John's ideas about increased social mobility"
+          ],
+          "answer": "B. question the idea that a desire to work is a natural thing",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "listening-part-4",
+      "template": "inline-cloze",
+      "shortLabel": "Listening · Part 4",
+      "title": "I. Listening · Part 4 · Questions 19–25",
+      "instructions": "For questions 18-25. listen to a radio news report on \"Google\". a popular search engine and fill in the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the space provided.",
+      "clozeMode": "open",
+      "passageTitle": "",
+      "items": [
+        {
+          "id": "q19",
+          "num": 19,
+          "answer": "such honor",
+          "explanation": "",
+          "acceptedAnswers": [
+            "such honor"
+          ]
+        },
+        {
+          "id": "q20",
+          "num": 20,
+          "answer": "word of mouth",
+          "explanation": "",
+          "acceptedAnswers": [
+            "word of mouth"
+          ]
+        },
+        {
+          "id": "q21",
+          "num": 21,
+          "answer": "obscure questions",
+          "explanation": "",
+          "acceptedAnswers": [
+            "obscure questions"
+          ]
+        },
+        {
+          "id": "q22",
+          "num": 22,
+          "answer": "service provider",
+          "explanation": "",
+          "acceptedAnswers": [
+            "service provider"
+          ]
+        },
+        {
+          "id": "q23",
+          "num": 23,
+          "answer": "archive",
+          "explanation": "",
+          "acceptedAnswers": [
+            "archive"
+          ]
+        },
+        {
+          "id": "q24",
+          "num": 24,
+          "answer": "sampling",
+          "explanation": "",
+          "acceptedAnswers": [
+            "sampling"
+          ]
+        },
+        {
+          "id": "q25",
+          "num": 25,
+          "answer": "laymen",
+          "explanation": "",
+          "acceptedAnswers": [
+            "laymen"
+          ]
+        }
+      ],
+      "passageParagraphs": [
+        "Influential as Bill Gates might be, he was unable to turn a product into a common word. It was Google that earned {{q19}}.",
+        "For its success, Google relied on {{q20}} which is a particularly old-fashioned way to market a product.",
+        "Google has been the default tool for people looking for anything they want to find online, from {{q21}} to brass lambs.",
+        "Google is now the official search engine for top global {{q22}} America Online.",
+        "The professor mentioned by the reporter was searching the {{q23}} in a relaxed manner looking for things to interest him.",
+        "The verb \"to google\" literally means searching for what is of use to you through a vast quantity of information, which is another kind of {{q24}}.",
+        "Little did the mathematician know that in the early 21st century, the use of the term “Google\" would become ubiquitous among professionals and {{q25}} alike."
+      ]
+    },
+    {
+      "id": "lexico-grammar-mcq",
+      "template": "mcq-sheet",
+      "shortLabel": "Lexico-Grammar · Part 1",
+      "title": "II. LEXICO-GRAMMAR · Part 1 · Questions 26–40",
+      "instructions": "For questions 26-40, choose the correct answer A, B, C, or D to each of the following questions. Write your answers in the corresponding numbered boxes provided.",
+      "items": [
+        {
+          "id": "q26",
+          "num": 26,
+          "stem": "In this day and age, it is almost impossible to keep _______ of the latest developments in computing.",
+          "options": [
+            "A. afloat",
+            "B. afresh",
+            "C. abreast",
+            "D. afield"
+          ],
+          "answer": "C. abreast",
+          "explanation": ""
+        },
+        {
+          "id": "q27",
+          "num": 27,
+          "stem": "We do expect to meet your new manager - you've been _______ his praises ever since he arrived.",
+          "options": [
+            "A. calling",
+            "B. shouting",
+            "C. singing",
+            "D. crying"
+          ],
+          "answer": "C. singing",
+          "explanation": ""
+        },
+        {
+          "id": "q28",
+          "num": 28,
+          "stem": "Hands _______, the dancers were circling to the right and left In an impressive manner.",
+          "options": [
+            "A. held high",
+            "B. were held highly",
+            "C. high holding",
+            "D. having highly held"
+          ],
+          "answer": "A. held high",
+          "explanation": ""
+        },
+        {
+          "id": "q29",
+          "num": 29,
+          "stem": "When a show is popular, everyone is content but if its popularity _______ . It is likely to be scrapped.",
+          "options": [
+            "A. subsides",
+            "B. dims",
+            "C. fades",
+            "D. weakens"
+          ],
+          "answer": "C. fades",
+          "explanation": ""
+        },
+        {
+          "id": "q30",
+          "num": 30,
+          "stem": "At _______ last, the disabled girl won an Oscar for her performance against all odds.",
+          "options": [
+            "A. dim",
+            "B. long",
+            "C. distant",
+            "D. far"
+          ],
+          "answer": "B. long",
+          "explanation": ""
+        },
+        {
+          "id": "q31",
+          "num": 31,
+          "stem": "Few people can do creative work unless they are in the right _______ of mind.",
+          "options": [
+            "A. trend",
+            "B. frame",
+            "C. attitude",
+            "D. tendency"
+          ],
+          "answer": "B. frame",
+          "explanation": ""
+        },
+        {
+          "id": "q32",
+          "num": 32,
+          "stem": "Stuart went to great _______ to complete a high quality presentation on the company's new products.",
+          "options": [
+            "A. torment",
+            "B. pains",
+            "C. efforts",
+            "D. difficulty"
+          ],
+          "answer": "B. pains",
+          "explanation": ""
+        },
+        {
+          "id": "q33",
+          "num": 33,
+          "stem": "His room was _______ decorated in gold and silver, whereas his brother's was extremely plain and dowdy.",
+          "options": [
+            "A. ostentatiously",
+            "B. tantalisingly",
+            "C. Simplistically",
+            "D. benevolently"
+          ],
+          "answer": "A. ostentatiously",
+          "explanation": ""
+        },
+        {
+          "id": "q34",
+          "num": 34,
+          "stem": "His application was _______ because he didn’t have necessary qualifications for the job.",
+          "options": [
+            "A. turned off",
+            "B. turned down",
+            "C. sent off",
+            "D. thrown down"
+          ],
+          "answer": "B. turned down",
+          "explanation": ""
+        },
+        {
+          "id": "q35",
+          "num": 35,
+          "stem": "I hadn't seen Stephen for years, then one day our paths crossed while I was on a _______ to New York.",
+          "options": [
+            "A. road",
+            "B. trip",
+            "C. track",
+            "D. way"
+          ],
+          "answer": "B. trip",
+          "explanation": ""
+        },
+        {
+          "id": "q36",
+          "num": 36,
+          "stem": "The mayor failed to deliver key promises in his manifesto, but to give him his _______ he tried his best to improve the city's infrastructure.",
+          "options": [
+            "A. account",
+            "B. view",
+            "C. owing",
+            "D.due"
+          ],
+          "answer": "D.due",
+          "explanation": ""
+        },
+        {
+          "id": "q37",
+          "num": 37,
+          "stem": "The voyage has been _______ with danger, waves swamped the ship and the navigation system broke.",
+          "options": [
+            "A. imminent",
+            "B. packed",
+            "C. thick",
+            "D. fraught"
+          ],
+          "answer": "D. fraught",
+          "explanation": ""
+        },
+        {
+          "id": "q38",
+          "num": 38,
+          "stem": "I feel it must be too late to apologize to my piano teacher, but at least I've got it off my _______.",
+          "options": [
+            "A. chest",
+            "B. heart",
+            "C. stomach",
+            "D.soul"
+          ],
+          "answer": "A. chest",
+          "explanation": ""
+        },
+        {
+          "id": "q39",
+          "num": 39,
+          "stem": "Every time the government meets their demands, the union leaders move the _______.",
+          "options": [
+            "A. lamp posts",
+            "B. bus stops",
+            "C. goalposts",
+            "D. roadblocks"
+          ],
+          "answer": "C. goalposts",
+          "explanation": ""
+        },
+        {
+          "id": "q40",
+          "num": 40,
+          "stem": "Soaring prices mean that many prospective buyers will reach the end of their _______ as they can no longer afford to buy their wanted properties.",
+          "options": [
+            "A. wit",
+            "B. rope",
+            "C. line",
+            "D. road"
+          ],
+          "answer": "B. rope",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "lexico-grammar-wordform",
+      "template": "word-form-passage",
+      "shortLabel": "Lexico-Grammar · Part 2",
+      "title": "II. LEXICO-GRAMMAR · Part 2 · Questions 41–45",
+      "instructions": "For questions 41-45, write the correct form of each bracketed word in the numbered space provided in the column on the right. 0 has been done as an example.",
+      "items": [
+        {
+          "id": "q41",
+          "num": 41,
+          "sentence": "Levels of (0. LITERATE) _______ and innumeracy remain startlingly high in the developing world, and will continue to be so until the West provides or sponsors new education initiatives, {{blank}} also getting directly involved.",
+          "rootWord": "PREFER",
+          "answer": "preferably",
+          "explanation": ""
+        },
+        {
+          "id": "q42",
+          "num": 42,
+          "sentence": "Education initiatives for young people as well as lifelong learning programs will also help to breach the gulf that separates the working classes from their ruling elite, a privileged few who enjoy the {{blank}} of Western wealth and the lifestyle that goes with it",
+          "rootWord": "TRAP",
+          "answer": "trappings",
+          "explanation": ""
+        },
+        {
+          "id": "q43",
+          "num": 43,
+          "sentence": "while those in their midst are completely {{blank}} with the daily struggle for survival.",
+          "rootWord": "OCCUPY",
+          "answer": "preoccupied",
+          "explanation": ""
+        },
+        {
+          "id": "q44",
+          "num": 44,
+          "sentence": "Furthermore, we must promote a culture of intolerance of corruption, and help to create a new generation for whom education rather than a(n) {{blank}} nature will reap the true rewards.",
+          "rootWord": "SCRUPLE",
+          "answer": "unscrupulous",
+          "explanation": ""
+        },
+        {
+          "id": "q45",
+          "num": 45,
+          "sentence": "The impoverished slums and shanty towns are a hotbed of religious and political {{blank}}, but hopefully education will serve to create a better sense of understanding between the peoples of the world, irrespective of background.",
+          "rootWord": "EXTREME",
+          "answer": "extremism",
+          "explanation": "",
+          "acceptedAnswers": [
+            "extremism",
+            "extremists"
+          ]
+        }
+      ],
+      "passageTitle": "",
+      "passageParagraphs": [
+        "Levels of (0. LITERATE) illiteracy and innumeracy remain startlingly high in the developing world, and will continue to be so until the West provides or sponsors new education initiatives, {{q41}} also getting directly involved. A better education is a prerequisite should the impoverished masses of Africa ever wish to hold any genuine hope of gaining their emancipation from the metaphorical shackles of poverty. Education initiatives for young people as well as lifelong learning programs will also help to breach the gulf that separates the working classes from their ruling elite, a privileged few who enjoy the {{q42}} of Western wealth and the lifestyle that goes with it while those in their midst are completely {{q43}} with the daily struggle for survival. Furthermore, we must promote a culture of intolerance of corruption, and help to create a new generation for whom education rather than a(n) {{q44}} nature will reap the true rewards. Education will also help to bridge another gap; that of the cultural one which separates the West from its brethren in the developing world. The impoverished slums and shanty towns are a hotbed of religious and political {{q45}}, but hopefully education will serve to create a better sense of understanding between the peoples of the world, irrespective of background."
+      ]
+    },
+    {
+      "id": "reading-cloze",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 1",
+      "title": "III. READING · Part 1 · Questions 46–55",
+      "instructions": "For questions 46-55, fill each of the following numbered blanks with ONE suitable word. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "DIAGNOSING DYSLEXIA",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "Approximately five percent of the population suffer from dyslexia. The cause of the disorder is unknown and it is commonly found in people of (46) _______ normal intellectual ability. The condition is characterized by severe reading difficulties, (47) _______ dyslexics confusing letters or words. They may, for example, read or write letters, words or sentences in the wrong order. Although the problem can be overcome with intensive instruction, sufferers usually continue to read and write (48) _______ throughout their lives."
+        },
+        {
+          "label": "2",
+          "text": "Traditionally, diagnosis has been made by reading experts, which means that many cases are not formally (49) _______ up until a child is around ten years of age. Now, however, a group of psychologists in the United States believe that they have found a way of identifying in their first days of life children who will develop dyslexia. This is exciting news as early identification and intervention (50) _______ early instruction possible, perhaps avoiding (61) _______ problems altogether. The research team has identified distinct differences between the brain wave patterns of dyslexics and (52)_______ of better readers. Attaching electrodes to the heads of babies just 36 hours old, they measured the size and speed of their brain responses to selected (53) _______. The children were monitored and given IQ and comprehension tests every two years. At eight, reading tests were administered to identify those who were dyslexic. More than 90 percent diagnosed as dyslexic could have been singled out at (54)_______."
+        },
+        {
+          "label": "3",
+          "text": "This research is still in its (55) _______ but may result in a future in which dyslexia no longer causes lifelong distress."
+        }
+      ],
+      "headingsList": [],
+      "questions": [
+        {
+          "id": "q46",
+          "num": 46,
+          "type": "completion",
+          "prompt": "(46) _______ normal intellectual ability.",
+          "answer": "otherwise",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q47",
+          "num": 47,
+          "type": "completion",
+          "prompt": "(47) _______ dyslexics confusing letters or words.",
+          "answer": "with",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q48",
+          "num": 48,
+          "type": "completion",
+          "prompt": "sufferers usually continue to read and write (48) _______ throughout their lives.",
+          "answer": "poorly",
+          "evidenceParagraph": "",
+          "explanation": "",
+          "acceptedAnswers": [
+            "poorly",
+            "badly"
+          ]
+        },
+        {
+          "id": "q49",
+          "num": 49,
+          "type": "completion",
+          "prompt": "many cases are not formally (49) _______ up until a child is around ten years of age.",
+          "answer": "picked",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q50",
+          "num": 50,
+          "type": "completion",
+          "prompt": "early identification and intervention (50) _______ early instruction possible",
+          "answer": "make",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q51",
+          "num": 51,
+          "type": "completion",
+          "prompt": "perhaps avoiding (61) _______ problems altogether.",
+          "answer": "later",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q52",
+          "num": 52,
+          "type": "completion",
+          "prompt": "brain wave patterns of dyslexics and (52)_______ of better readers.",
+          "answer": "those",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q53",
+          "num": 53,
+          "type": "completion",
+          "prompt": "they measured the size and speed of their brain responses to selected (53) _______.",
+          "answer": "stimuli",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q54",
+          "num": 54,
+          "type": "completion",
+          "prompt": "The children were monitored and given IQ and comprehension tests every two years. At eight, reading tests were administered to identify those who were dyslexic. More than 90 percent diagnosed as dyslexic could have been singled out at (54)_______. ",
+          "answer": "birth",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q55",
+          "num": 55,
+          "type": "completion",
+          "prompt": "This research is still in its (55) _______ but may result in a future in which dyslexia no longer causes lifelong distress.",
+          "answer": "infancy",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-matching-and-summary",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 2",
+      "title": "III. READING · Part 2 · Questions 56–66",
+      "instructions": "Questions 56-60: There are six paragraphs marked A-F in the passage. In which paragraph is the following mentioned? Write your answers in the corresponding numbered boxes provided. Questions 61-66: Complete the following summary. Choose NO MORE THAN THREE WORDS from the passage for each answer. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "ACQUIRING THE PRINCIPLES OF MATHEMATICS AND SCIENCE",
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "It has been pointed out that learning mathematics and science is not so much learning facts as learning ways of thinking. It has also been emphasised that in order to learn science, people often have to change the way they think in ordinary situations. For example, in order to understand even simple concepts such as heat and temperature, ways of thinking of temperature as a measure of heat must be abandoned and a distinction between ‘temperature’ and ‘heat’ must be learned. These changes in ways of thinking are often referred to as conceptual changes. But how do conceptual changes happen? How do young people change their ways of thinking as they develop and as they learn in school?"
+        },
+        {
+          "label": "B",
+          "text": "Traditional instruction based on telling students how modern scientists think does not seem to be very successful. Students may learn the definitions, the formulae, the terminology, and yet still maintain their previous conceptions. This difficulty has been illustrated many times, for example, when instructed students are interviewed about heat and temperature. It is often identified by teachers as a difficulty in applying the concepts learned in the classroom; students may be able to repeat a formula but fail to use the concept represented by the formula when they explain observed events."
+        },
+        {
+          "label": "C",
+          "text": "The psychologist Piaget suggested an interesting hypothesis relating to the process of cognitive change in children. Cognitive change was expected to result from the pupils’ own intellectual activity. When confronted with a result that challenges their thinking - that is, when faced with conflict - pupils realise that they need to think again about their own ways of solving problems, regardless of whether the problem is one in mathematics or in science. He hypothesised that conflict brings about disequilibrium, and then triggers equilibration processes that ultimately produce cognitive change. For this reason, according to Piaget and his colleagues, in order for pupils to progress in their thinking they need to be actively engaged in solving problems that will challenge their current mode of reasoning. However, Piaget also pointed out that young children do not always discard their ideas in the face of contradictory evidence. They may actually discard the evidence and keep their theory."
+        },
+        {
+          "label": "D",
+          "text": "Piaget’s hypothesis about how cognitive change occurs was later translated into an educational approach which is now termed ‘discovery learning’. Discovery learning initially took what is now considered the “lone learner’ route. The role of the teacher was to select situations that challenged the pupils’ reasoning; and the pupils’ peers had no real role in this process. However, it was subsequently proposed that interpersonal conflict, especially with peers, might play an important role in promoting cognitive change. This hypothesis, originally advanced by Perret-Clermont (1980) and Doise and Mugny (1984), has been investigated in many recent studies of science teaching and learning."
+        },
+        {
+          "label": "E",
+          "text": "Christine Howe and her colleagues, for example, have compared children’s progress in understanding several types of science concepts when they are given the opportunity to observe relevant events. In one study, Howe compared the progress of 8 to 12-year-old children in understanding what influences motion down a slope. In order to ascertain the role of conflict in group work, they created two kinds of groups according to a pre-test: one in which the children had dissimilar views, and a second in which the children had similar views. They found support for the idea that children in the groups with dissimilar views progressed more after their training sessions than those who had been placed in groups with similar views. However, they found no evidence to support the idea that the children worked out their new conceptions during their group discussions, because progress was not actually observed in a post-test immediately after the sessions of group work, but rather in a second test given around four weeks after the group work."
+        },
+        {
+          "label": "F",
+          "text": "In another study, Howe set out to investigate whether the progress obtained through pair work could be a function of the exchange of ideas. They investigated the progress made by 12-15-year-old pupils in understanding the path of falling objects, a topic that usually involves conceptual difficulties. In order to create pairs of pupils with varying levels of dissimilarity in their initial conceptions, the pupils’ predictions and explanations of the path of falling objects were assessed before they were engaged in pair work. The work sessions involved solving computer-presented problems, again about predicting and explaining the paths of falling objects. A post-test, given to individuals, assessed the progress made by pupils in their conceptions of what influenced the path of falling objects."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q56",
+          "num": 56,
+          "type": "completion",
+          "prompt": "a claim that a perceived contradiction can assist mental development",
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q57",
+          "num": 57,
+          "type": "completion",
+          "prompt": "the problem of superficial understanding",
+          "answer": "B",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q58",
+          "num": 58,
+          "type": "completion",
+          "prompt": "evidence of delayed benefits of disagreement between pupils",
+          "answer": "E",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q59",
+          "num": 59,
+          "type": "completion",
+          "prompt": "an experiment to assess the merits of exchanging views with a partner",
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q60",
+          "num": 60,
+          "type": "completion",
+          "prompt": "a rejection of a widely held theory",
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q61",
+          "num": 61,
+          "type": "completion",
+          "prompt": "The instructional approach presently referred to as \"discovery learning\" was based on Piaget’s hypothesis that changes in a child's mind were brought about by his/her own _________.",
+          "answer": "intellectual activity",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q62",
+          "num": 62,
+          "type": "completion",
+          "prompt": "Progress in learning, therefore, requires pupils' active engagement in solving problems that contradict their existing ____________.",
+          "answer": "mode of reasoning",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q63",
+          "num": 63,
+          "type": "completion",
+          "prompt": "However, Piaget also drew attention to the possibility that a child might __________ the conflicting evidence and maintain his/her preconceived idea.",
+          "answer": "discard",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q64",
+          "num": 64,
+          "type": "completion",
+          "prompt": "While Piaget's hypothesis played down the roles of peers in the \"lone learner\" route, later studies put forward the importance of ___________ among friends in developing cognitive change.",
+          "answer": "interpersonal conflict",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q65",
+          "num": 65,
+          "type": "completion",
+          "prompt": "In an effort to ___________ the significance of conflict in group work,",
+          "answer": "ascertain",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q66",
+          "num": 66,
+          "type": "completion",
+          "prompt": "Christina Howe and her colleagues collected findings In support of the claim that children In the group with ___________ made better progress.",
+          "answer": "dissimilar views",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-gapped-text",
+      "template": "gapped-text",
+      "shortLabel": "Reading · Part 3",
+      "title": "III. READING · Part 3 · Questions 67–73",
+      "instructions": "In the passage below, seven paragraphs have been removed. For questions 67-73, read the passage and choose from the paragraphs A-H the one which fits each gap. There is ONE extra paragraph which you do not need to use. Write your answers in the corresponding numbered boxes provided.",
+      "articleTitle": "BLOOMS WITH A VIEW",
+      "segments": [
+        {
+          "kind": "paragraph",
+          "text": "Mike Herd explores the fynbos, a region of South Africa that shows a way forward when an eco-system is fragile"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For five days and nights in February 2006, the fire blazed a 50-mile trail from the outskirts of Cape Town down towards Africa's southernmost point. Then, unexpectedly, the wind changed direction – meaning workers and fire staff at the Grootbos Private Nature Reserve stood no chance against the flames. Conference guests had to be hurriedly evacuated before the lodge complex was completely engulfed.So how come Grootbos's chief botanist, Sean Privett, is smiling as he recalls that dramatic night? \"Hey, they were just buildings, they could be rebuilt,\" he says with a grin. \"But that fire was also a whole new opportunity for rare plant species to germinate and flourish. We found something like 70 new species here in the months after the blaze.\""
+        },
+        {
+          "kind": "gap",
+          "slotId": "q67"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Sean, we discover, is not the only person around here who is fanatical about flowers. This beautiful stretch of South Africa's Western Cape, known as the Overberg, may be a prime spot for watching whales and great white sharks, but for many of its landowners the priority is protecting the proteas, orchids, ericas and carniverous sundew plants (to name but four of the region's floral families) which make up the fynbos, shrubland with as rich an array of plant species as you'll find anywhere on the planet. Grootbos's conservation efforts began 20 years ago, when Heiner Lutzeyer and his son Michael bought the original 123-hectare farm, and Heiner started photographing and documenting its indigenous flora. These days, the reserve stretches to some 1,750 hectares. And while guests are treated to the height of five-star luxury – including what may be the world's finest view direct from a bathtub – it is clear that conservation, including a strong commitment to educating and employing workers from the poorest local communities, remains the primary concern in what the Grootbos website calls this \"botanic wonderland\"."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q68"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Fortunately, in addition to beach horse riding and whale watching, Grootbos also lays on a trademark \"flower safari\" to introduce guests to the most striking flora on the reserve. And today we're lucky enough to have Sean and his battered old Jeep guiding us. First question, then: what's the floral equivalent of seeing a lion?"
+        },
+        {
+          "kind": "gap",
+          "slotId": "q69"
+        },
+        {
+          "kind": "paragraph",
+          "text": "As we try to follow Sean's identifying yells, bright flashes of colour and scent assault us from all directions. Among them delicate pinks and yellows of little erica plants, heather-like flowers that at the right times of year bathe whole valleys in a pink, yellow or white wash. No two neighbouring plants, it seems, are ever allowed to hail from the same species. It's as if the fynbos has been designed by a mad botanist who's been overdoing it on the organic fertiliser."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q70"
+        },
+        {
+          "kind": "paragraph",
+          "text": "By the end of the safari, I've lost count of how many weird and wonderful species we have encountered – from spectacular crimson candelabra flowers that detach and roll along with the wind, to the orange-flowered and not-at-all-potent wild marijuana plants. In danger of joining the ranks of the florally obsessed myself, I ponder out loud why there should be quite so many different species of plant here."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q71"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These conditions are also proving increasingly attractive to winemakers, who reckon tricky soils produce more interesting wines because the grapes have to work harder. But rather than proving an irritant to local conservationists, the neighbouring Lomond wine estate belongs to the region's pioneering \"biodiversity and wine initiative\", which pledges to protect rare and endangered plant species by only using sustainable farming methods."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q72"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Almost everyone, it seems, understands the fragility of the ecosystem here – and with good reason. One recent report counted the Cape Floristic Region as among the 10 places in the world most threatened by climate change: a predicted temperature rise of 1.8C over the next 40 years would spark a dramatic increase in the number of wildfires like the one that did so much damage in 2006. The eco equation says the fynbos needs fire to flourish – but not too often, or it will be wiped out entirely."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q73"
+        }
+      ],
+      "slots": [
+        {
+          "id": "q67",
+          "num": 67,
+          "answer": "F",
+          "explanation": ""
+        },
+        {
+          "id": "q68",
+          "num": 68,
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q69",
+          "num": 69,
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q70",
+          "num": 70,
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q71",
+          "num": 71,
+          "answer": "H",
+          "explanation": ""
+        },
+        {
+          "id": "q72",
+          "num": 72,
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q73",
+          "num": 73,
+          "answer": "A",
+          "explanation": ""
+        }
+      ],
+      "bank": [
+        {
+          "letter": "A",
+          "text": "All very admirable too, but there's just one thing ... I daren't mention this to Sean but, following our hour-and-a-half's drive down from Cape Town through dustbowl-dry arable fields, I'm feeling a little confused. We have been greeted by a stunning mountainous coastline, certainly – but not quite the explosion of floral colour I'd been expecting. Rather, it's a plainish green moorland. Can we really be in the heart of the smallest but most precious of the world's six designated floral kingdoms, with – according to my guidebook – species far outnumbering those found in the entire Amazon rainforest?"
+        },
+        {
+          "letter": "B",
+          "text": "Likewise, the nearby Flower Valley Farm, which grows indigenous fynbos plants for the cut-flower trade, is run by a public conservation trust which ensures that neither the fynbos nor local workers are exploited for profit."
+        },
+        {
+          "letter": "C",
+          "text": "Graciously, Sean offers no hint that this inquiry might be unworthy of one of South Africa's foremost botanical experts. Instead, at the highest point of the Grootbos reserve, he yanks on the handbrake and bounds off into the middle of the knee-high shrubland. I have to admit, though, that what appears uniformly green from a distance is anything but when you are in the thick of it."
+        },
+        {
+          "letter": "D",
+          "text": "Of the six completely new species that have since been discovered here, two - Lachenalia lutzeyeri and Capnophyllum - have been named after him ... not bad for a man with purely amateur interest in botany."
+        },
+        {
+          "letter": "E",
+          "text": "\"It’s hard to put your finger on it,\" Sean says, disarmingly. \"There are so many factors … the lack of any ice ages; all the different types of nutrient-poor soil; the weather systems rolling up from Antarctica; and the fact this region has never been farmed intensively. It's just a really unusual mix.\""
+        },
+        {
+          "letter": "F",
+          "text": "Then, like a proud parent, he opens his arms to the dense shrubland around him: \"With the exception of our ancient milkwood forest, you can say that all the plants here were born on the same day.\""
+        },
+        {
+          "letter": "G",
+          "text": "But it isn’t always the case. One such species, the Moraea lurida iris, only ever appears here immediately after fire has cleared the landscape of all the other, more bullish, plant species. Sean delights in showing us these beautiful, deep purple flowers emerging across the hillside - and describing the scent of rotting meat they give off to attract flies for pollination."
+        },
+        {
+          "letter": "H",
+          "text": "Suddenly there’s a yell from deep in the underground which sends birds scattering into the sky. \"Over here!\" Sean shouts, pointing at a large and slightly sun-withered white flower guarded by tall, bright pink spikes. \"King Protea, the biggest of all the Protea family and the national flower of South Africa … here's that defining moment you were after.\""
+        }
+      ],
+      "articleSubtitle": "Mike Herd explores the fynbos, a region of South Africa that shows a way forward when an eco-system is fragile"
+    },
+    {
+      "id": "reading-language-mcq",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 4",
+      "title": "III. READING · Part 4 · Questions 74–83",
+      "instructions": "For questions 74-83, read an extract from an article on language and choose the answer A, B, C or D which you think fits best according to the text. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "YOU ARE WHAT YOU SPEAK",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "Does the language you speak influence the way you think? Does it help define your world view? Anyone who has tried to master a foreign tongue has at least considered the possibility. As have those who have ever had a close foreign friend."
+        },
+        {
+          "label": "2",
+          "text": "At first glance, the idea that language influences thought seems perfectly plausible. Conveying even simple messages requires that you make completely different observations depending on your language. Imagine being asked to count some pens on a table. Let’s say there are eleven. But a Russian also has to consider what gender the pens are (neuter) and then use the neuter form of the word for eleven. And a Japanese speaker has to take into account their shape (long and cylindrical) as well, and use the word for eleven designated for items of that form."
+        },
+        {
+          "label": "3",
+          "text": "On the other hand, surely pens are just pens, no matter what your language compels you to specify about them. Little linguistic peculiarities, though amusing, don't change the objective world we are describing. So how can they alter the way we think?"
+        },
+        {
+          "label": "4",
+          "text": "Scientists and philosophers have been grappling with this thorny question for centuries. There have always been those who argue that our picture of the universe depends on our native tongue. Since the 1960s, however, with the ascent of thinkers like Noam Chomsky and a host of cognitive scientists, the consensus has been that linguistic differences don't really matter, that language is a universal human trait and that our ability to talk to one another owes more to our shared genetics than to our varying cultures. But now the pendulum is beginning to swing the other way as psychologists re-examine the question."
+        },
+        {
+          "label": "5",
+          "text": "The new generation of scientists is not convinced that language is innate and hard-wired into our brain. “Language is not just notation.” says Dan Slobin of the University of California. “The brain is shaped by experience.\" Slobin and others say that small, even apparently insignificant differences between languages do effect the way speakers perceive the world. “Some people argue that language just changes what you attend to,” says Lera Boroditsky of the Massachusetts Institute of Technology. “But what you attend to changes what you encode and remember.”"
+        },
+        {
+          "label": "6",
+          "text": "This is what Slobin calls ‘thinking for speaking' and he argues that it can have a huge impact on what we deem important. For instance, about a third of the world's languages describe location in 'absolute' terms: speakers of many Pacific Island languages would say 'north of the tree' or ‘seaward from the tree' rather than ‘beside the tree', as we might in English. In these languages, you always need to know where you are in relation to fixed external reference points, says Slobin. “Even when you are in a dark windowless room, or travelling on a bus in the dark.” he says, \"you must know your location relative to the fixed points in order to talk about events and locations.” So, even if you didn’t use the word 'north' in conversation, you would always know where it was."
+        },
+        {
+          "label": "7",
+          "text": "Whether your language emphasises an object's shape, substance or function also seems to effect your relationship with the world, according to John Lucy, a researcher at the Max Planck Institute for Psycholinguistics. He has compared American English with Yucatec Maya, spoken in Mexico’s Yucatan Peninsula. Among the many differences between the two languages is the way objects are classified. In English, shape is implicit in many nouns. We think in terms of discrete objects; and it is only when we want to quantify amorphous things like sugar that we employ units such as ’cube’ or 'cup'. But in Yucatec, objects tend to be defined by separate words that describe shape. So, for example, a 'short flat leather’ is a wallet. Likewise, 'long banana' describes the fruit, while 'flat banana' means banana leaf and a 'seated banana' is a banana tree."
+        },
+        {
+          "label": "8",
+          "text": "Boroditsky also argues that even artificial classification systems, such as gender, can be important. The word ‘sun’ is neuter in Russian, feminine in German and masculine in Spanish. Some psychologists claim that these inconsistencies suggest gender is just a meaningless tag, but Boroditsky disagrees. “To construct sentences in these languages,” she says. “involves thinking about gender - even if it’s arbitrary - thousands of times every day.” To test how this affects the way people think, she presented Spanish and German-Speaking volunteers with nouns that happened to have opposite genders in their native tongues. 'Key', for instance, is feminine in Spanish and masculine in German and 'bridge' is masculine in Spanish and feminine in German. Boroditsky asked the volunteers to come up with adjectives - in English - to describe these items. German speakers described keys as ‘awkward’, 'worn', ‘jagged’ and ‘serrated’, while Spanish speakers saw them as 'little’, 'lovely', 'magic' and 'intricate'. To Germans, bridges were 'awesome', 'fragile', ‘beautiful’ and 'elegant’, whereas Spanish speakers considered them 'big', 'solid', ‘dangerous’, 'strong' and ‘sturdy’."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q74",
+          "num": 74,
+          "type": "mc",
+          "prompt": "A positive answer to the questions in the first paragraph would most probably be given by _______",
+          "options": [
+            "A. a student at an advanced stage of foreign language learning",
+            "B. a person who has worked abroad but has not learned a second language",
+            "C. a person who has been involved in an intimate relationship with a foreigner",
+            "D. a foreigner who has many close friends"
+          ],
+          "answer": "A. a student at an advanced stage of foreign language learning",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q75",
+          "num": 75,
+          "type": "mc",
+          "prompt": "Which of the following square brackets [A], [B], [C], or [D] best indicates where in the paragraph the sentence “As an English speaker, you only have to count them and give the number.”can be inserted?",
+          "options": [
+            "A. [A]",
+            "B. [B]",
+            "C. [C]",
+            "D. [D]"
+          ],
+          "answer": "C. [C]",
+          "evidenceParagraph": "2",
+          "explanation": ""
+        },
+        {
+          "id": "q76",
+          "num": 76,
+          "type": "mc",
+          "prompt": "Which of the following sentences best expresses the meaning of the sentence in bold in paragraph 3?",
+          "options": [
+            "A. Objective as it may seem, the world we are depicting is almost susceptible to intriguing linguistic subtleties.",
+            "B. No matter how intriguing they are, minor peculiar linguistic features have no impacts on the objective world depicted.",
+            "C. The objective world being described is too amusing to be altered by any peculiar linguistic features.",
+            "D. However amusing it is, the world being depicted is not subject to any impacts of little linguistic peculiarities."
+          ],
+          "answer": "B. No matter how intriguing they are, minor peculiar linguistic features have no impacts on the objective world depicted.",
+          "evidenceParagraph": "3",
+          "explanation": ""
+        },
+        {
+          "id": "q77",
+          "num": 77,
+          "type": "mc",
+          "prompt": "The question in paragraph 4 is described as thorny because _______.",
+          "options": [
+            "A. nobody knows the answer",
+            "B. the answer varies according to the language analysed",
+            "C. it is difficult to answer",
+            "D. it has only recently been considered important"
+          ],
+          "answer": "C. it is difficult to answer",
+          "evidenceParagraph": "4",
+          "explanation": ""
+        },
+        {
+          "id": "q78",
+          "num": 78,
+          "type": "mc",
+          "prompt": "What is the purpose of the reference to the pendulum? (paragraph 4)",
+          "options": [
+            "A. to show that genetic differences among races are insignificant",
+            "B. to suggest that Chomsky’s theory is no longer accepted as correct",
+            "C. to suggest that human speech patterns are hereditary",
+            "D. to state that cultural differences account for linguistic differences"
+          ],
+          "answer": "B. to suggest that Chomsky’s theory is no longer accepted as correct",
+          "evidenceParagraph": "4",
+          "explanation": ""
+        },
+        {
+          "id": "q79",
+          "num": 79,
+          "type": "mc",
+          "prompt": "According to Lera Boroditsky, what a person pays closest attention to reflects their_______.",
+          "options": [
+            "A. linguistic prowess",
+            "B. thought processes",
+            "C. powers of observation",
+            "D. intellectual abilities"
+          ],
+          "answer": "B. thought processes",
+          "evidenceParagraph": "5",
+          "explanation": ""
+        },
+        {
+          "id": "q80",
+          "num": 80,
+          "type": "mc",
+          "prompt": "In a typical Pacific Island language _______.",
+          "options": [
+            "A. orientation is vitally important",
+            "B. recognition of every type of vegetation is essential",
+            "C. descriptions of journeys are relatively brief",
+            "D. north is always the point of reference"
+          ],
+          "answer": "A. orientation is vitally important",
+          "evidenceParagraph": "6",
+          "explanation": ""
+        },
+        {
+          "id": "q81",
+          "num": 81,
+          "type": "mc",
+          "prompt": "According to John Lucy, English speakers think of objects as_______.",
+          "options": [
+            "A. needing units of measurement",
+            "B. not having a dear shape",
+            "C. separate and distinct",
+            "D. masculine or feminine"
+          ],
+          "answer": "C. separate and distinct",
+          "evidenceParagraph": "7",
+          "explanation": ""
+        },
+        {
+          "id": "q82",
+          "num": 82,
+          "type": "mc",
+          "prompt": "An amorphous object in paragraph 7 is one which has _______.",
+          "options": [
+            "A. an indefinite shape",
+            "B. an indistinct smell",
+            "C. a strong flavor",
+            "D. a dense texture"
+          ],
+          "answer": "A. an indefinite shape",
+          "evidenceParagraph": "7",
+          "explanation": ""
+        },
+        {
+          "id": "q83",
+          "num": 83,
+          "type": "mc",
+          "prompt": "The presence of gender in a language _______.",
+          "options": [
+            "A. leads to confusion for native English speakers",
+            "B. determines the way complex sentences are constructed",
+            "C. affects the way objects are perceived",
+            "D. determines the order in which adjectives appear"
+          ],
+          "answer": "C. affects the way objects are perceived",
+          "evidenceParagraph": "8",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-multiple-matching",
+      "template": "multiple-matching",
+      "shortLabel": "Reading · Part 5",
+      "title": "III. READING · Part 5 · Questions 84–95",
+      "instructions": "The passage below consists of four paragraphs marked A, B, C, and D. For questions 84-95, read the passage and do the task that follows. Write your answers in the corresponding numbered boxes provided.\nWhich paragraph mentions someone who ________",
+      "passageTitle": "THE PORTFOLIO CAREER",
+      "sections": [
+        {
+          "letter": "A",
+          "text": "If you ever get home late from the office and collapse onto the sofa, wondering what happened to your social life, or sit in meetings dreaming about more flexible working hours, you might need an extra job or two. On the face of it, that sounds like the last way to redress your work-life balance, but you shouldn’t necessarily reject the idea out of hand, according to Matt Pearson of recruitment group APOS. Here’s how it works. Scaling back time spent on a \"main\" career gives freedom to develop other strings to your bow, as you spread your well-honed skills across different part-time roles. As Matt says, \"Because you're at the helm of your own bespoke career, you can structure your work around your lifestyle, taking time out when you need it.” On those terms, a compilation career suddenly sounds pretty appealing. It’s certainly worked for Sarah Dillon, 30. \"Traditional careers all seemed to be about specializing yourself into a silo until you could do your job with your eyes closed,\" says the translator/teacher/event manager/web designer, who swapped office life in London for a laptop in Brisbane. \"I couldn't get excited about that. There were so many things I was interested in pursuing, and they were all important\" For Sarah, taking control of her own day-to-day career direction has been both challenging and rewarding. \"I definitely work harder now, and the hours can be longer, but I have the best possible balance between paying my bills and being fulfilled. I’m glad I didn't wait until I burnt out or retired to make the change.\""
+        },
+        {
+          "letter": "B",
+          "text": "This shift is no surprise to management experts. As early as 1982, management guru Charles Handy was suggesting that in the 21st century, more than fifty percent of all jobs would be conducted on a part-time, freelance or self-employed basis as people develop a more pick-and-choose attitude to work. It turns out he was spot on. So what’s behind this rise? Marci Alboher, bestselling author of One Person/Multiple Careers: A New Model for Work/Life Success describes herself as a \"slash careerist - as in lawyer/journalist/author/writing coach.\" Her research reveals that, while recession-proofing and maternity planning can play apart the most common trigger for adopting a portfolio career is personal fulfilment. \"They allow people a certain amount of stability while giving them the freedom to follow something they feel close to,\" she says. “I’ve met computer programmer/theatre directors, lawyer/ministers and longshoreman/filmmakers. All of these combined careers are ultimately about figuring out ways to make room for everything we want to be in our lives.\""
+        },
+        {
+          "letter": "C",
+          "text": "For some, it’s less of a conscious decision. Thirty-three-year-old Anita Westmorland's portfolio career built itself. The professional actor is now also a director/event manager/set stylist/interior designer. \"All these different careers came from the same root,” she explains. \"I started out acting, but it was hard to support myself. As I was working for small theatre companies with no budget for a stylist, I took the opportunity to learn new skills that would give me the chance to earn extra income elsewhere. Before long I knew how to manage lots of aspects of staging, so events management evolved as a natural fourth strand. Now all four careers pay quite well - and they're all things I love.\" Your choice of second and third careers is as crucial as your first, says Anita. \"Some actor friends have gone for \"steady\" second careers in law or accounting.\" she says. \"Slowly and surely, that’s taken over, and they don’t act much now, or enjoy their day jobs. I wanted to avoid that.” \"You do need to keep your eye on the ball,\" agrees advertising planner/wedding photographer/honey producer Ben Bowies, 46. “There'll be times when you're staring at a gap in one or more of your careers, calling around and hoping something comes up.\""
+        },
+        {
+          "letter": "D",
+          "text": "Some are more suited to a portfolio career than others, suggests Jenny Ungless, a life coach for Monster.co.uk. \"Portfolio careers are great if you’re adept at multi-tasking and communicating. And for many, a portfolio career can be the solution to balancing work and home life. Working mums can set up an office at home and work on a wide variety of jobs when the children are at school or after they've gone to sleep.\" The experts agree, though, that a portfolio career isn’t for everybody. \"People who are optimistic by nature seem to be better protected against the strains of a portfolio-working lifestyle.\" claims Peter Totterdell, senior research fellow at the Institute of work Psychology. He identifies \"autonomy, uncertainty and social isolation\" as the big impacts on any portfolio careerist’s lifestyle. \"Organization is the key,\" agrees Ungless, \"It’s a challenge. But if you can keep control of your schedule, and have skills that can be transferred to a variety of jobs, a portfolio career really can offer the best of all worlds.\""
+        }
+      ],
+      "statements": [
+        {
+          "id": "q84",
+          "num": 84,
+          "statement": "admits to seeking self-fulfilment in a mounting workload?",
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q85",
+          "num": 85,
+          "statement": "can be considered farsighted in projecting advances of this kind?",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q86",
+          "num": 86,
+          "statement": "has diversified without straying far from an original career path?",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q87",
+          "num": 87,
+          "statement": "identifies necessary personality traits to overcome demerits of this working style?",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q88",
+          "num": 88,
+          "statement": "has studied the impetus for the phenomenon?",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q89",
+          "num": 89,
+          "statement": "feels no remorse for abandoning a single career in preference for new challenges?",
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q90",
+          "num": 90,
+          "statement": "pinpoints the employment sector most likely to benefit from maintaining a portfolio of varied careers?",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q91",
+          "num": 91,
+          "statement": "anticipates fluctuations in demands for certain skills offered in a portfolio?",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q92",
+          "num": 92,
+          "statement": "has coined an alternative term for someone with a portfolio of different careers?",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q93",
+          "num": 93,
+          "statement": "is aware that that pursuing certain types of career strand is potentially counter-productive?",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q94",
+          "num": 94,
+          "statement": "mentions a sense of personal satisfaction as the main motive for maintaining a portfolio of different careers?",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q95",
+          "num": 95,
+          "statement": "units a portfolio career to the optimal aspects across the jobs?",
+          "answer": "D",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "hsgqg-2017-18-writing-summary",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 1",
+      "title": "IV. Writing · Part 1",
+      "instructions": "Read the following extract and use your own words to summarise it. Your summary should be between 100 and 120 words long.",
+      "passageTitle": "",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "Stress is the term used to describe the physical and emotional rigours our bodies undergo when we adapt to changes in our lives. Contrary to popular belief, stress can produce positive responses as well as the well-documented adverse symptoms. Positive stress, as it is known, can spur us on to greater heights by increasing awareness which, in turn, helps us to lead a fuller, more satisfying life. Unfortunately, though, any benefits that stress may bring very often give way to the darker effects of negative stress."
+        },
+        {
+          "label": "2",
+          "text": "Far from producing a feeling of well-being, negative stress induces a range of unpleasant mental, behavioral and physiological reactions: Basically, its victims suffer from tow self-esteem due to an inability to achieve set goals. This results primarily in a fear of further failure. Outwardly, people exposed to extremely stressful situations display distinct patterns of behavior. They become increasingly impulsive, more heavily dependent on nicotine, drugs or alcohol and excessively prone to overeating. The upshot of all this is that unrelieved stress causes sweating, an increased heartbeat rate, sleeping problems and inexplicable tiredness."
+        },
+        {
+          "label": "3",
+          "text": "This list alone is enough to heighten anxiety even if you are not stressed out, but advice is not in short supply for those who are. Although what they advise is not equally applicable to every person negatively affected by stress, there are some useful standard recommendations. Any strategy for tackling stress should begin with actually recognizing there is a problem rather than denying it. When the root of the problem has been identified, it is time to react. This involves pinpointing ways of modifying or changing the factors responsible for it. Finally, action needs to be taken to reduce the intensity of the stressors. There is a host of tactics available at this stage, each of which is designed to alleviate stress to differing degrees. These include shortening exposure to stressors, moderating physical reactions to them and building physical reserves which can provide protection against them through regular exercise."
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "hsgqg-2017-18-writing-table",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 2",
+      "title": "IV. Writing · Part 2",
+      "instructions": "The table below gives information on sales of five car brands in part of world market from 2012 to 2016. Describe the information in the table and make comparisons where relevant. You should write about 150 words.",
+      "passageTitle": "",
+      "paragraphs": [
+        {
+          "label": "Table",
+          "text": "Year | Toyota | Mercedes | Kia | Ford | Rolls-Royce\n2012 | 14.800 | 15,800 | 18,500 | 19.600 | 15.100\n2013 | 14.000 | 11.700 | 23,700 | 17.600 | 10,500\n2014 | 14.500 | 15,300 | 27,300 | 15.600 | 7,600\n2015 | 14.500 | 17.400 | 29,600 | 22.400 | 6.700\n2016 | 14,500 | 18.500 | 32.500 | 26.100 | 5.400"
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "hsgqg-2017-18-writing-essay",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 3",
+      "title": "IV. Writing · Part 3",
+      "instructions": "Write an essay of 350 words on the following topic:",
+      "passageTitle": "",
+      "paragraphs": [
+        {
+          "label": "Topic",
+          "text": "More and more children are performing their talents on reality shows. Some people welcome this as a way to nurture young talents; others are worried that rising to fame at such an early age may disrupt children’s personal development. Present argumentation to highlight your opinion on this matter. Give reasons and specific examples to support your opinion(s)."
+        }
+      ],
+      "questions": []
+    }
+  ]
+}

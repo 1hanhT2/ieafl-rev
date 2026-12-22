@@ -1,0 +1,2369 @@
+{
+  "papers": [
+    {
+      "paperNum": 30,
+      "school": "THPT Chuyên Lê Khiết (Quảng Ngãi)",
+      "year": 2024,
+      "tier": "dhbb",
+      "listeningId": "dhbb24-30-l",
+      "lexicoId": "dhbb24-30-lg",
+      "readingId": "dhbb24-30-read",
+      "writingId": "dhbb24-30-w"
+    }
+  ],
+  "listeningTests": [
+    {
+      "id": "dhbb24-30-l",
+      "examId": "hsg",
+      "sectionKey": "listening",
+      "source": "DHBB 2024 · THPT Chuyên Lê Khiết (Quảng Ngãi)",
+      "partLabel": "Part I · Listening (4 Parts · 25 Questions)",
+      "title": "Part I · Listening (THPT Chuyên Lê Khiết (Quảng Ngãi))",
+      "instructions": "Listen to the 4 parts (each played twice) and answer Questions 1–25.",
+      "durationSec": 1800,
+      "audioFile": "dhbb24-30-le-khiet.m4a",
+      "audioUrl": "/audio/dhbb24-30-le-khiet.m4a",
+      "sections": [
+        {
+          "id": "dhbb24-30-l-p1",
+          "shortLabel": "Part 1 · True / False (1–5)",
+          "title": "Part 1 · Depression Among Students (Questions 1–5)",
+          "instructions": "Part 1. For questions 1-5, listen to a talk about depression among students and decide whether these statements are True (T) or False (F) according to what you hear. Write your answers in the corresponding numbered boxes provided. (10 pts)",
+          "cues": [
+            {
+              "speaker": "Narrator",
+              "voiceRole": "lecturer",
+              "text": "Rates of depression among college students have surged in the past decade. A new study from Boston University reports that the number of students experiencing anxiety or depression more than doubled between 2013 and 2021. They found that the number of students suffering from anxiety jumped by 110 per cent. The number of students with depression skyrocketed by 135 per cent over the eight-year period of the study. In 2021, over 60 per cent of students met the criteria for having some form of mental illness. This is double the rate from eight years ago. Alarm bells are now ringing among mental health therapists. However, the number of students seeking therapy has fallen by 18 per cent."
+            },
+            {
+              "speaker": "Narrator",
+              "voiceRole": "lecturer",
+              "text": "Rates of depression among students had been on an upward trend even before 2013. Researcher Dr Sarah Lipson said: \"College is a key developmental time. The age of onset for lifetime mental health problems also directly coincides with traditional college years.\" She said: \"Living in a new setting, and away from home, can often create overwhelming and stressful circumstances.\" She added that 75 per cent of lifetime mental health problems will be present in people by the age of 24. Dr Lipson cited the COVID-19 pandemic, the loneliness of lockdowns, and school closures as factors that exacerbated this mental health crisis. Many students fear for their future, which they see as being increasingly full of uncertainty."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dhbb24-30-l-q1",
+              "num": 1,
+              "type": "mc",
+              "prompt": "The number of students with anxiety increased by 135% in eight years.",
+              "options": [
+                "TRUE",
+                "FALSE"
+              ],
+              "answers": [
+                "FALSE"
+              ],
+              "explanation": "Official key: FALSE (F). Verified against the audio script for Part 1."
+            },
+            {
+              "id": "dhbb24-30-l-q2",
+              "num": 2,
+              "type": "mc",
+              "prompt": "College students experiencing several mental health problems doubled by over 60%.",
+              "options": [
+                "TRUE",
+                "FALSE"
+              ],
+              "answers": [
+                "TRUE"
+              ],
+              "explanation": "Official key: TRUE (T). Verified against the audio script for Part 1."
+            },
+            {
+              "id": "dhbb24-30-l-q3",
+              "num": 3,
+              "type": "mc",
+              "prompt": "According to Dr Lipson, traditional college years, a key developmental time, coincides with the age of onset for lifelong mental illnesses.",
+              "options": [
+                "TRUE",
+                "FALSE"
+              ],
+              "answers": [
+                "TRUE"
+              ],
+              "explanation": "Official key: TRUE (T). Verified against the audio script for Part 1."
+            },
+            {
+              "id": "dhbb24-30-l-q4",
+              "num": 4,
+              "type": "mc",
+              "prompt": "Most people suffering from their mental health crises will have them after 24.",
+              "options": [
+                "TRUE",
+                "FALSE"
+              ],
+              "answers": [
+                "FALSE"
+              ],
+              "explanation": "Official key: FALSE (F). Verified against the audio script for Part 1."
+            },
+            {
+              "id": "dhbb24-30-l-q5",
+              "num": 5,
+              "type": "mc",
+              "prompt": "In the COVID-19 pandemic, lockdowns and school closures have resulted in many students worrying about their uncertain future.",
+              "options": [
+                "TRUE",
+                "FALSE"
+              ],
+              "answers": [
+                "TRUE"
+              ],
+              "explanation": "Official key: TRUE (T). Verified against the audio script for Part 1."
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-l-p2",
+          "shortLabel": "Part 2 · Short Answer (6–10)",
+          "title": "Part 2 · Google Search Engine (Questions 6–10)",
+          "instructions": "Part 2. For questions 6 –10, you will hear a radio news report about ‘Google’, a popular Internet search engine. Listen and answer the questions. Use NO MORE THAN FIVE WORDS for each answer in the corresponding numbered boxes provided. (10 pts)",
+          "cues": [
+            {
+              "speaker": "Presenter",
+              "voiceRole": "host",
+              "text": "Internet browsing is not conceivable without search engines – the various web pages which help us find our way around the stupendous amount of cyber-locations in the World- Wide Web. And, since the early nineties, hundreds of search engines have come and gone. One, however, has achieved a kind of success that even New-Tech giants Microsoft are envious of: its name has become synonymous with the verb “search”. Anna Mills has the report."
+            },
+            {
+              "speaker": "Woman",
+              "voiceRole": "guest",
+              "text": "He may seem the most powerful man on the planet, but Bill Gates has not yet managed the ultimate achievement in the New Technology industry: turning a product into a common word. The first such honour is falling to Google, the Internet search engine devised by two Stanford PhD nerds, Larry Page and Sergey Brin. The success of Google has come about through the most timeless form of marketing: word of mouth. The site has for some time been the default tool for millions of people looking for anything they want to find online, from obscure quotations to brass lamps. And there are increasing signs that the business is growing a commercial sharpness to match the blade it uses to cut through Internet junk. Last week, Google secured a place as the Internet search engine for America Online, the world's largest service provider, capping its stealthy rise to the top."
+            },
+            {
+              "speaker": "Woman",
+              "voiceRole": "guest",
+              "text": "But its success stretches far beyond the world of the Internet. In these dog days of the long university summer break, I was up in the nearly deserted university library when I heard one professor say to another, \"Me, I'm just googling around\". I knew what he meant. It wasn't that he was totally idle, but he wasn't really engaged in sharply focused research, either. He was following leads from one source to another, happily wandering through the archive, not knowing quite what he would find next."
+            },
+            {
+              "speaker": "Woman",
+              "voiceRole": "guest",
+              "text": "Google – the search engine favoured by most academics – seems destined to be one of those proprietary labels that becomes a word, a brand (like Hoover) that loses its initial capital letter. And the word itself is, slowly but surely, replacing the verb \"to browse\", the paper-based metaphor that electronic catalogues use, as if you were fingering the spines at some antiquarian bookstall. \"Googling\" is a different kind of sampling, coming across relevant findings amongst an impossibly huge amount of information."
+            },
+            {
+              "speaker": "Woman",
+              "voiceRole": "guest",
+              "text": "The company name is a corruption of \"googol\", spelt g- double o-g-o-l, the word apparently coined by the nine-year-old nephew of American mathematician Edward Kasner to refer to the number represented by one followed by 100 zeros, back in the 1940s. Little did he know that in the early 21st century, the use of the term would become so commonplace amongst academics and laymen alike."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dhbb24-30-l-q6",
+              "num": 6,
+              "type": "completion",
+              "wordLimit": "NO MORE THAN FIVE WORDS",
+              "prompt": "What way did Google rely on to market its product?",
+              "answers": [
+                "word of mouth",
+                "by word of mouth"
+              ],
+              "explanation": "Official key: word of mouth / by word of mouth."
+            },
+            {
+              "id": "dhbb24-30-l-q7",
+              "num": 7,
+              "type": "completion",
+              "wordLimit": "NO MORE THAN FIVE WORDS",
+              "prompt": "What position did Google achieve last week as the Internet search engine for America  Online?",
+              "answers": [
+                "the world's largest service provider",
+                "world's largest service provider",
+                "world largest service provider"
+              ],
+              "explanation": "Official key: the world's largest service provider / world's largest service provider / world largest service provider."
+            },
+            {
+              "id": "dhbb24-30-l-q8",
+              "num": 8,
+              "type": "completion",
+              "wordLimit": "NO MORE THAN FIVE WORDS",
+              "prompt": "What group of people was mentioned to favor Google as a search engine?",
+              "answers": [
+                "academics"
+              ],
+              "explanation": "Official key: academics."
+            },
+            {
+              "id": "dhbb24-30-l-q9",
+              "num": 9,
+              "type": "completion",
+              "wordLimit": "NO MORE THAN FIVE WORDS",
+              "prompt": "What verb is the word ‘google’ said to be replacing?",
+              "answers": [
+                "browse",
+                "to browse"
+              ],
+              "explanation": "Official key: browse / to browse."
+            },
+            {
+              "id": "dhbb24-30-l-q10",
+              "num": 10,
+              "type": "completion",
+              "wordLimit": "NO MORE THAN FIVE WORDS",
+              "prompt": "Who invented the original term ‘googol’?",
+              "answers": [
+                "A mathematician’s nephew",
+                "An American mathematician’s nephew",
+                "A nine-year-old boy",
+                "A nephew of a mathematician"
+              ],
+              "explanation": "Official key: A mathematician’s nephew / An American mathematician’s nephew / A nine-year-old boy / A nephew of a mathematician."
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-l-p3",
+          "shortLabel": "Part 3 · Multiple Choice (11–15)",
+          "title": "Part 3 · Indoor Climbing (Questions 11–15)",
+          "instructions": "Part 3. For questions 11–15, you will hear part of a radio discussion about the sport of Indoor Climbing. Listen and select the best answer A, B, C or D. (10 pts)",
+          "cues": [
+            {
+              "speaker": "Interviewer",
+              "voiceRole": "host",
+              "text": "Today we're looking at the sport of indoor climbing and with me here in the studio I have the American climber Tom Lake and the London-based sports Journalist Amy Styles. Tom, indoor wall climbing in the USA is on the up, isn't it? What type of person does it appeal to?"
+            },
+            {
+              "speaker": "Tom",
+              "voiceRole": "guest",
+              "text": "Well, according to a recent survey, nearly nine million Americans now go indoor climbing each year, and even if the number of climbing gyms in the US doubled, we reckon it still wouldn't have reached saturation point. Indoor climbers are different from traditional climbers. The style is more explosive, more athletic. And the sport seems to be particularly attractive to 13- to 21-year-olds. Maybe that's because it feels more egalitarian than outdoor climbing, with the regulars in most gyms offering advice and encouragement, rather than trying to outdo anybody. I mean, there's no race to get to the top in indoor climbing."
+            },
+            {
+              "speaker": "Interviewer",
+              "voiceRole": "host",
+              "text": "But there are games you can play on the wall, aren't there, Amy?"
+            },
+            {
+              "speaker": "Amy",
+              "voiceRole": "guest",
+              "text": "Oh yes, games on the climbing wall are fun and create interest and usually extend the length of the workout. For example one popular game is called 'add on' and basically two climbers of similar ability - you know, it could be two novices or two old-hands - begin by agreeing on the first sequence of moves. The first climber gets on the wall and climbs this sequence of moves. When he finishes, though, he then adds one more move to the sequence, so the next person has a bit more to do, and so on. You mark the moves with chalk or memorise them if that's part of the game. It's a great game for learning sequences, and that's the real point of it actually because that's something all indoor climbers have to do."
+            },
+            {
+              "speaker": "Interviewer",
+              "voiceRole": "host",
+              "text": "So what type of people are we talking about in London, Amy?"
+            },
+            {
+              "speaker": "Amy",
+              "voiceRole": "guest",
+              "text": "At the climbing wall I go to in London - which I think is fairly typical - the climbers are mostly of student age. And let's face it, climbing indoors is cheaper and less time-consuming than venturing outdoors at weekends with expensive equipment, and that's a big part of the appeal. To me they seem to be, like, the well-educated big brothers and sisters of the inner-city teenage skateboard crowd - it kind of picks up on that scene and all that goes with it. So it's quite a rough-and-ready environment really, and the atmosphere is also kind of sociable - but people take the climbing pretty seriously for all that."
+            },
+            {
+              "speaker": "Interviewer",
+              "voiceRole": "host",
+              "text": "But can climbing up a wall really be compared with climbing up a rock face, Tom?"
+            },
+            {
+              "speaker": "Tom",
+              "voiceRole": "guest",
+              "text": "The lack of natural rock isn't necessarily a problem. I mean it's not a blank wall, there are plastic hand and foot holds and plastic obstacles to negotiate too. You're never more than a couple of metres off the ground, but even at that height the focus on staying glued to the wall can be intense. As any climber will tell you, just because it's indoors, doesn't mean it's tame. And if you're really committed, it can be just as arduous. There's the fear, however irrational, that you might get hurt, even though there are crash mats below you."
+            },
+            {
+              "speaker": "Amy",
+              "voiceRole": "guest",
+              "text": "Yes because you've also got to remember that it's also a good mental workout, forcing you to solve all sorts of problems while striving not to fall off. You need a lot of core strength - so it's good for stomach muscles and for arm and leg strength - but 'I was OK until I started thinking' is a common complaint amongst indoor wall climbers, because the challenge is as much mental as physical. And that's another reason why it's become so popular, it demands far more than the usual gym-based workout. On top of that, regular climbers develop an enviable lean physique; second only to surfers really."
+            },
+            {
+              "speaker": "Interviewer",
+              "voiceRole": "host",
+              "text": "Tom, you climb both on walls indoors and on mountains outdoors. Which do you actually prefer?"
+            },
+            {
+              "speaker": "Tom",
+              "voiceRole": "guest",
+              "text": "Well, to my mind indoor climbing is every bit as valid as the outdoor variety and I really can't go along with people who say that the only real climbing is scaling up the side of Mount Everest or wherever. But having said that, for me you can't beat outdoor climbing, perhaps because that's what I came to first, who knows? But I don't feel any need to put down the indoor sport in any way - why should I? It's just a different experience and I get a great deal of enjoyment from both."
+            },
+            {
+              "speaker": "Interviewer",
+              "voiceRole": "host",
+              "text": "Tom, Amy, thank you very much for joining me today."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dhbb24-30-l-q11",
+              "num": 11,
+              "type": "mc",
+              "prompt": "According to Tom, young people are attracted to indoor climbing in the USA because",
+              "options": [
+                "A. they have been specifically targeted by gyms.",
+                "B. there has been a growth in available facilities.",
+                "C. it isn't regarded as a highly competitive activity.",
+                "D. it offers a grounding in traditional climbing techniques."
+              ],
+              "answers": [
+                "C. it isn't regarded as a highly competitive activity."
+              ],
+              "explanation": "Official key: C. it isn't regarded as a highly competitive activity."
+            },
+            {
+              "id": "dhbb24-30-l-q12",
+              "num": 12,
+              "type": "mc",
+              "prompt": "What does Amy see as the main benefit of the game she describes?",
+              "options": [
+                "A. It gives climbers of varying abilities the chance to climb together.",
+                "B. It helps climbers remember specific moves they have to make.",
+                "C. It keeps more experienced climbers focused on a clear goal.",
+                "D. It allows novice climbers to build up their strength."
+              ],
+              "answers": [
+                "B. It helps climbers remember specific moves they have to make."
+              ],
+              "explanation": "Official key: B. It helps climbers remember specific moves they have to make."
+            },
+            {
+              "id": "dhbb24-30-l-q13",
+              "num": 13,
+              "type": "mc",
+              "prompt": "Tom is keen to point out that in his experience, indoor climbing",
+              "options": [
+                "A. is just as demanding as traditional outdoor rock climbing.",
+                "B. offers the thrill of outdoor climbing in a safer environment.",
+                "C. lacks the element of fear present in traditional rock climbing.",
+                "D. requires a higher level of concentration than outdoor climbing."
+              ],
+              "answers": [
+                "A. is just as demanding as traditional outdoor rock climbing."
+              ],
+              "explanation": "Official key: A. is just as demanding as traditional outdoor rock climbing."
+            },
+            {
+              "id": "dhbb24-30-l-q14",
+              "num": 14,
+              "type": "mc",
+              "prompt": "Amy feels that compared with other kinds of workout, indoor climbing",
+              "options": [
+                "A. focuses on one particular group of muscles.",
+                "B. does not require such a regular commitment.",
+                "C. represents more than solely a physical challenge.",
+                "D. offers a more appropriate form of training for other sports."
+              ],
+              "answers": [
+                "C. represents more than solely a physical challenge."
+              ],
+              "explanation": "Official key: C. represents more than solely a physical challenge."
+            },
+            {
+              "id": "dhbb24-30-l-q15",
+              "num": 15,
+              "type": "mc",
+              "prompt": "When asked which type of climbing he prefers, Tom is",
+              "options": [
+                "A. keen to stress that he enjoys both types equally.",
+                "B. careful to avoid saying which he actually favors.",
+                "C. reluctant to admit that he likes outdoor climbing better.",
+                "D. critical of people who feel a need to take sides on the issue."
+              ],
+              "answers": [
+                "D. critical of people who feel a need to take sides on the issue."
+              ],
+              "explanation": "Official key: D. critical of people who feel a need to take sides on the issue."
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-l-p4",
+          "shortLabel": "Part 4 · Note Completion (16–25)",
+          "title": "Part 4 · Victor Hugo’s House on Guernsey (Questions 16–25)",
+          "instructions": "Part 4.For questions 16–25, listen to a piece of news and fill in the missing information. Write ONE WORD taken from the recording for each answer in the spaces provided. (20 pts)",
+          "cues": [
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "The person I’ve chosen to talk about is the French writer Victor Hugo – many people have heard of him because his novel, Les Miserables, which he wrote in 1862, is famous around the world. It became a stage musical in the 1980s, and a film version was also released in 2012. So, some of us, I’m sure, have a pretty general idea of the plot, but we know much less about the author. Today, I’m going to provide a little more insight into this talented man and I’m going to talk particularly about the home he had on the island of Guernsey in the British Channel Islands."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "But first, his early career … as I’ve said, he was a writer, he was at the height of his career in Paris and he was very highly regarded by his colleagues. As far as literature was concerned, he was the leading figure of the Romantic movement. However, as well as being a literary genius, he also gave many speeches about issues like the level of poverty in his society. He felt very strongly about this and about other areas where change was needed, like education. This kind of outspoken criticism was not well liked by the rulers of France and, eventually, the emperor – Napoleon III – told Victor Hugo to leave Paris and not return; in other words, he sent him into exile."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "So Victor Hugo was forced to reside in other parts of Europe. Guernsey was actually his third place of exile and he landed there in 1855. He produced a lot while on Guernsey – including Les Miserables – and to do this, he had to spend a great deal of time in the home that he had there. This was a property that he bought using the money he’d made in France from the publication of a collection of his poetry. It was the only property he ever owned, and he was very proud of it."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "The property Victor Hugo bought on Guernsey was a large, five-storey house in the capital town of St Peter Port and he lived there for 15 years, returning to France in 1870 when Napoleon’s Empire collapsed. He decorated and furnished each level, or floor, of the house in unique and wonderful ways, and many people consider the inside of the house to be a ‘work of art’. Today it’s a museum that attracts 200,000 visitors a year."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "He lived in the house with his family … and portraits of its members still hang in rooms on the ground floor, along with drawings that he did during his travels that he felt were important to him. In other ground-floor rooms, there are huge tapestries that he would have designed and loved. The walls are covered in dark wood panelling that Victor Hugo created himself using wooden furniture that he bought in the market. The items were relatively inexpensive, and he used them to create intricate carvings. They gave an atmosphere on the lower level that was shadowy and rather solemn."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "On the next level of the house there are two impressive lounges, where he entertained his guests. One lounge has entirely red furnishings, such as sofas and wall coverings, and the other blue. There’s a strong Chinese influence in these areas in things like the wallpaper pattern and the lamps – which he would have made himself by copying original versions."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "His library, where he left many of his favourite books, forms the hallway to the third floor and was a comfortable area where he could relax and enjoy his afternoons. And then, at the very top of the house, there’s a room called the Lookout – called that because it looks out over the harbour. In contrast to the rather dark lower levels, it’s full of light and was like a glass office where he would write until lunchtime- often at his desk."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "So, Victor Hugo was a man of many talents, but he was also true to his values. While living in his house on Guernsey, he entertained many other famous writers, but he also invited a large group of local children from the deprived areas of the island to dinner once a week. What’s more, he served them their food, which was an extraordinary gesture for the time period."
+            },
+            {
+              "speaker": "Speaker",
+              "voiceRole": "lecturer",
+              "text": "In 1927, the house was owned by his relatives, and they decided to donate it to the city of Paris. It has since been restored using photographs from the period and, as I mentioned earlier, is now a museum that is open to the public."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dhbb24-30-l-q16",
+              "num": 16,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "We know more about its overall (16)___________ than about its author.",
+              "answers": [
+                "plot"
+              ],
+              "explanation": "Official key: plot."
+            },
+            {
+              "id": "dhbb24-30-l-q17",
+              "num": 17,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "He spoke publicly about social issues, such as (17)___________ and education.",
+              "answers": [
+                "poverty"
+              ],
+              "explanation": "Official key: poverty."
+            },
+            {
+              "id": "dhbb24-30-l-q18",
+              "num": 18,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "Victor Hugo had to live elsewhere in (18)___________",
+              "answers": [
+                "Europe"
+              ],
+              "explanation": "Official key: Europe."
+            },
+            {
+              "id": "dhbb24-30-l-q19",
+              "num": 19,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "He used his income from the sale of some (19)___________ he had written to buy a house on Guernsey.",
+              "answers": [
+                "poetry"
+              ],
+              "explanation": "Official key: poetry."
+            },
+            {
+              "id": "dhbb24-30-l-q20",
+              "num": 20,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "The ground floor contains portraits, (20)___________and tapestries that he valued.",
+              "answers": [
+                "drawings"
+              ],
+              "explanation": "Official key: drawings."
+            },
+            {
+              "id": "dhbb24-30-l-q21",
+              "num": 21,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "He bought cheap (21)___________ made of wood and turned this into beautiful wall carvings.",
+              "answers": [
+                "furniture"
+              ],
+              "explanation": "Official key: furniture."
+            },
+            {
+              "id": "dhbb24-30-l-q22",
+              "num": 22,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "The first floor consists of furnished areas with wallpaper and (22)___________ that have a Chinese design.",
+              "answers": [
+                "lamps"
+              ],
+              "explanation": "Official key: lamps."
+            },
+            {
+              "id": "dhbb24-30-l-q23",
+              "num": 23,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "He wrote in a room at the top of the house that had a view of the (23)___________",
+              "answers": [
+                "harbour",
+                "harbor"
+              ],
+              "explanation": "Official key: harbour / harbor."
+            },
+            {
+              "id": "dhbb24-30-l-q24",
+              "num": 24,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "He entertained other writers as well as poor (24)___________ in his house.",
+              "answers": [
+                "children"
+              ],
+              "explanation": "Official key: children."
+            },
+            {
+              "id": "dhbb24-30-l-q25",
+              "num": 25,
+              "type": "completion",
+              "wordLimit": "ONE WORD",
+              "prompt": "Victor Hugo’s (25)___________ gave ownership of the house to the city of Paris in 1927.",
+              "answers": [
+                "relatives"
+              ],
+              "explanation": "Official key: relatives."
+            }
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "speaker": "Narrator",
+          "voiceRole": "lecturer",
+          "text": "Rates of depression among college students have surged in the past decade. A new study from Boston University reports that the number of students experiencing anxiety or depression more than doubled between 2013 and 2021. They found that the number of students suffering from anxiety jumped by 110 per cent. The number of students with depression skyrocketed by 135 per cent over the eight-year period of the study. In 2021, over 60 per cent of students met the criteria for having some form of mental illness. This is double the rate from eight years ago. Alarm bells are now ringing among mental health therapists. However, the number of students seeking therapy has fallen by 18 per cent."
+        },
+        {
+          "speaker": "Narrator",
+          "voiceRole": "lecturer",
+          "text": "Rates of depression among students had been on an upward trend even before 2013. Researcher Dr Sarah Lipson said: \"College is a key developmental time. The age of onset for lifetime mental health problems also directly coincides with traditional college years.\" She said: \"Living in a new setting, and away from home, can often create overwhelming and stressful circumstances.\" She added that 75 per cent of lifetime mental health problems will be present in people by the age of 24. Dr Lipson cited the COVID-19 pandemic, the loneliness of lockdowns, and school closures as factors that exacerbated this mental health crisis. Many students fear for their future, which they see as being increasingly full of uncertainty."
+        },
+        {
+          "speaker": "Presenter",
+          "voiceRole": "host",
+          "text": "Internet browsing is not conceivable without search engines – the various web pages which help us find our way around the stupendous amount of cyber-locations in the World- Wide Web. And, since the early nineties, hundreds of search engines have come and gone. One, however, has achieved a kind of success that even New-Tech giants Microsoft are envious of: its name has become synonymous with the verb “search”. Anna Mills has the report."
+        },
+        {
+          "speaker": "Woman",
+          "voiceRole": "guest",
+          "text": "He may seem the most powerful man on the planet, but Bill Gates has not yet managed the ultimate achievement in the New Technology industry: turning a product into a common word. The first such honour is falling to Google, the Internet search engine devised by two Stanford PhD nerds, Larry Page and Sergey Brin. The success of Google has come about through the most timeless form of marketing: word of mouth. The site has for some time been the default tool for millions of people looking for anything they want to find online, from obscure quotations to brass lamps. And there are increasing signs that the business is growing a commercial sharpness to match the blade it uses to cut through Internet junk. Last week, Google secured a place as the Internet search engine for America Online, the world's largest service provider, capping its stealthy rise to the top."
+        },
+        {
+          "speaker": "Woman",
+          "voiceRole": "guest",
+          "text": "But its success stretches far beyond the world of the Internet. In these dog days of the long university summer break, I was up in the nearly deserted university library when I heard one professor say to another, \"Me, I'm just googling around\". I knew what he meant. It wasn't that he was totally idle, but he wasn't really engaged in sharply focused research, either. He was following leads from one source to another, happily wandering through the archive, not knowing quite what he would find next."
+        },
+        {
+          "speaker": "Woman",
+          "voiceRole": "guest",
+          "text": "Google – the search engine favoured by most academics – seems destined to be one of those proprietary labels that becomes a word, a brand (like Hoover) that loses its initial capital letter. And the word itself is, slowly but surely, replacing the verb \"to browse\", the paper-based metaphor that electronic catalogues use, as if you were fingering the spines at some antiquarian bookstall. \"Googling\" is a different kind of sampling, coming across relevant findings amongst an impossibly huge amount of information."
+        },
+        {
+          "speaker": "Woman",
+          "voiceRole": "guest",
+          "text": "The company name is a corruption of \"googol\", spelt g- double o-g-o-l, the word apparently coined by the nine-year-old nephew of American mathematician Edward Kasner to refer to the number represented by one followed by 100 zeros, back in the 1940s. Little did he know that in the early 21st century, the use of the term would become so commonplace amongst academics and laymen alike."
+        },
+        {
+          "speaker": "Interviewer",
+          "voiceRole": "host",
+          "text": "Today we're looking at the sport of indoor climbing and with me here in the studio I have the American climber Tom Lake and the London-based sports Journalist Amy Styles. Tom, indoor wall climbing in the USA is on the up, isn't it? What type of person does it appeal to?"
+        },
+        {
+          "speaker": "Tom",
+          "voiceRole": "guest",
+          "text": "Well, according to a recent survey, nearly nine million Americans now go indoor climbing each year, and even if the number of climbing gyms in the US doubled, we reckon it still wouldn't have reached saturation point. Indoor climbers are different from traditional climbers. The style is more explosive, more athletic. And the sport seems to be particularly attractive to 13- to 21-year-olds. Maybe that's because it feels more egalitarian than outdoor climbing, with the regulars in most gyms offering advice and encouragement, rather than trying to outdo anybody. I mean, there's no race to get to the top in indoor climbing."
+        },
+        {
+          "speaker": "Interviewer",
+          "voiceRole": "host",
+          "text": "But there are games you can play on the wall, aren't there, Amy?"
+        },
+        {
+          "speaker": "Amy",
+          "voiceRole": "guest",
+          "text": "Oh yes, games on the climbing wall are fun and create interest and usually extend the length of the workout. For example one popular game is called 'add on' and basically two climbers of similar ability - you know, it could be two novices or two old-hands - begin by agreeing on the first sequence of moves. The first climber gets on the wall and climbs this sequence of moves. When he finishes, though, he then adds one more move to the sequence, so the next person has a bit more to do, and so on. You mark the moves with chalk or memorise them if that's part of the game. It's a great game for learning sequences, and that's the real point of it actually because that's something all indoor climbers have to do."
+        },
+        {
+          "speaker": "Interviewer",
+          "voiceRole": "host",
+          "text": "So what type of people are we talking about in London, Amy?"
+        },
+        {
+          "speaker": "Amy",
+          "voiceRole": "guest",
+          "text": "At the climbing wall I go to in London - which I think is fairly typical - the climbers are mostly of student age. And let's face it, climbing indoors is cheaper and less time-consuming than venturing outdoors at weekends with expensive equipment, and that's a big part of the appeal. To me they seem to be, like, the well-educated big brothers and sisters of the inner-city teenage skateboard crowd - it kind of picks up on that scene and all that goes with it. So it's quite a rough-and-ready environment really, and the atmosphere is also kind of sociable - but people take the climbing pretty seriously for all that."
+        },
+        {
+          "speaker": "Interviewer",
+          "voiceRole": "host",
+          "text": "But can climbing up a wall really be compared with climbing up a rock face, Tom?"
+        },
+        {
+          "speaker": "Tom",
+          "voiceRole": "guest",
+          "text": "The lack of natural rock isn't necessarily a problem. I mean it's not a blank wall, there are plastic hand and foot holds and plastic obstacles to negotiate too. You're never more than a couple of metres off the ground, but even at that height the focus on staying glued to the wall can be intense. As any climber will tell you, just because it's indoors, doesn't mean it's tame. And if you're really committed, it can be just as arduous. There's the fear, however irrational, that you might get hurt, even though there are crash mats below you."
+        },
+        {
+          "speaker": "Amy",
+          "voiceRole": "guest",
+          "text": "Yes because you've also got to remember that it's also a good mental workout, forcing you to solve all sorts of problems while striving not to fall off. You need a lot of core strength - so it's good for stomach muscles and for arm and leg strength - but 'I was OK until I started thinking' is a common complaint amongst indoor wall climbers, because the challenge is as much mental as physical. And that's another reason why it's become so popular, it demands far more than the usual gym-based workout. On top of that, regular climbers develop an enviable lean physique; second only to surfers really."
+        },
+        {
+          "speaker": "Interviewer",
+          "voiceRole": "host",
+          "text": "Tom, you climb both on walls indoors and on mountains outdoors. Which do you actually prefer?"
+        },
+        {
+          "speaker": "Tom",
+          "voiceRole": "guest",
+          "text": "Well, to my mind indoor climbing is every bit as valid as the outdoor variety and I really can't go along with people who say that the only real climbing is scaling up the side of Mount Everest or wherever. But having said that, for me you can't beat outdoor climbing, perhaps because that's what I came to first, who knows? But I don't feel any need to put down the indoor sport in any way - why should I? It's just a different experience and I get a great deal of enjoyment from both."
+        },
+        {
+          "speaker": "Interviewer",
+          "voiceRole": "host",
+          "text": "Tom, Amy, thank you very much for joining me today."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "The person I’ve chosen to talk about is the French writer Victor Hugo – many people have heard of him because his novel, Les Miserables, which he wrote in 1862, is famous around the world. It became a stage musical in the 1980s, and a film version was also released in 2012. So, some of us, I’m sure, have a pretty general idea of the plot, but we know much less about the author. Today, I’m going to provide a little more insight into this talented man and I’m going to talk particularly about the home he had on the island of Guernsey in the British Channel Islands."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "But first, his early career … as I’ve said, he was a writer, he was at the height of his career in Paris and he was very highly regarded by his colleagues. As far as literature was concerned, he was the leading figure of the Romantic movement. However, as well as being a literary genius, he also gave many speeches about issues like the level of poverty in his society. He felt very strongly about this and about other areas where change was needed, like education. This kind of outspoken criticism was not well liked by the rulers of France and, eventually, the emperor – Napoleon III – told Victor Hugo to leave Paris and not return; in other words, he sent him into exile."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "So Victor Hugo was forced to reside in other parts of Europe. Guernsey was actually his third place of exile and he landed there in 1855. He produced a lot while on Guernsey – including Les Miserables – and to do this, he had to spend a great deal of time in the home that he had there. This was a property that he bought using the money he’d made in France from the publication of a collection of his poetry. It was the only property he ever owned, and he was very proud of it."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "The property Victor Hugo bought on Guernsey was a large, five-storey house in the capital town of St Peter Port and he lived there for 15 years, returning to France in 1870 when Napoleon’s Empire collapsed. He decorated and furnished each level, or floor, of the house in unique and wonderful ways, and many people consider the inside of the house to be a ‘work of art’. Today it’s a museum that attracts 200,000 visitors a year."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "He lived in the house with his family … and portraits of its members still hang in rooms on the ground floor, along with drawings that he did during his travels that he felt were important to him. In other ground-floor rooms, there are huge tapestries that he would have designed and loved. The walls are covered in dark wood panelling that Victor Hugo created himself using wooden furniture that he bought in the market. The items were relatively inexpensive, and he used them to create intricate carvings. They gave an atmosphere on the lower level that was shadowy and rather solemn."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "On the next level of the house there are two impressive lounges, where he entertained his guests. One lounge has entirely red furnishings, such as sofas and wall coverings, and the other blue. There’s a strong Chinese influence in these areas in things like the wallpaper pattern and the lamps – which he would have made himself by copying original versions."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "His library, where he left many of his favourite books, forms the hallway to the third floor and was a comfortable area where he could relax and enjoy his afternoons. And then, at the very top of the house, there’s a room called the Lookout – called that because it looks out over the harbour. In contrast to the rather dark lower levels, it’s full of light and was like a glass office where he would write until lunchtime- often at his desk."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "So, Victor Hugo was a man of many talents, but he was also true to his values. While living in his house on Guernsey, he entertained many other famous writers, but he also invited a large group of local children from the deprived areas of the island to dinner once a week. What’s more, he served them their food, which was an extraordinary gesture for the time period."
+        },
+        {
+          "speaker": "Speaker",
+          "voiceRole": "lecturer",
+          "text": "In 1927, the house was owned by his relatives, and they decided to donate it to the city of Paris. It has since been restored using photographs from the period and, as I mentioned earlier, is now a museum that is open to the public."
+        }
+      ],
+      "questions": [
+        {
+          "id": "dhbb24-30-l-q1",
+          "num": 1,
+          "type": "mc",
+          "prompt": "The number of students with anxiety increased by 135% in eight years.",
+          "options": [
+            "TRUE",
+            "FALSE"
+          ],
+          "answers": [
+            "FALSE"
+          ],
+          "explanation": "Official key: FALSE (F). Verified against the audio script for Part 1."
+        },
+        {
+          "id": "dhbb24-30-l-q2",
+          "num": 2,
+          "type": "mc",
+          "prompt": "College students experiencing several mental health problems doubled by over 60%.",
+          "options": [
+            "TRUE",
+            "FALSE"
+          ],
+          "answers": [
+            "TRUE"
+          ],
+          "explanation": "Official key: TRUE (T). Verified against the audio script for Part 1."
+        },
+        {
+          "id": "dhbb24-30-l-q3",
+          "num": 3,
+          "type": "mc",
+          "prompt": "According to Dr Lipson, traditional college years, a key developmental time, coincides with the age of onset for lifelong mental illnesses.",
+          "options": [
+            "TRUE",
+            "FALSE"
+          ],
+          "answers": [
+            "TRUE"
+          ],
+          "explanation": "Official key: TRUE (T). Verified against the audio script for Part 1."
+        },
+        {
+          "id": "dhbb24-30-l-q4",
+          "num": 4,
+          "type": "mc",
+          "prompt": "Most people suffering from their mental health crises will have them after 24.",
+          "options": [
+            "TRUE",
+            "FALSE"
+          ],
+          "answers": [
+            "FALSE"
+          ],
+          "explanation": "Official key: FALSE (F). Verified against the audio script for Part 1."
+        },
+        {
+          "id": "dhbb24-30-l-q5",
+          "num": 5,
+          "type": "mc",
+          "prompt": "In the COVID-19 pandemic, lockdowns and school closures have resulted in many students worrying about their uncertain future.",
+          "options": [
+            "TRUE",
+            "FALSE"
+          ],
+          "answers": [
+            "TRUE"
+          ],
+          "explanation": "Official key: TRUE (T). Verified against the audio script for Part 1."
+        },
+        {
+          "id": "dhbb24-30-l-q6",
+          "num": 6,
+          "type": "completion",
+          "wordLimit": "NO MORE THAN FIVE WORDS",
+          "prompt": "What way did Google rely on to market its product?",
+          "answers": [
+            "word of mouth",
+            "by word of mouth"
+          ],
+          "explanation": "Official key: word of mouth / by word of mouth."
+        },
+        {
+          "id": "dhbb24-30-l-q7",
+          "num": 7,
+          "type": "completion",
+          "wordLimit": "NO MORE THAN FIVE WORDS",
+          "prompt": "What position did Google achieve last week as the Internet search engine for America  Online?",
+          "answers": [
+            "the world's largest service provider",
+            "world's largest service provider",
+            "world largest service provider"
+          ],
+          "explanation": "Official key: the world's largest service provider / world's largest service provider / world largest service provider."
+        },
+        {
+          "id": "dhbb24-30-l-q8",
+          "num": 8,
+          "type": "completion",
+          "wordLimit": "NO MORE THAN FIVE WORDS",
+          "prompt": "What group of people was mentioned to favor Google as a search engine?",
+          "answers": [
+            "academics"
+          ],
+          "explanation": "Official key: academics."
+        },
+        {
+          "id": "dhbb24-30-l-q9",
+          "num": 9,
+          "type": "completion",
+          "wordLimit": "NO MORE THAN FIVE WORDS",
+          "prompt": "What verb is the word ‘google’ said to be replacing?",
+          "answers": [
+            "browse",
+            "to browse"
+          ],
+          "explanation": "Official key: browse / to browse."
+        },
+        {
+          "id": "dhbb24-30-l-q10",
+          "num": 10,
+          "type": "completion",
+          "wordLimit": "NO MORE THAN FIVE WORDS",
+          "prompt": "Who invented the original term ‘googol’?",
+          "answers": [
+            "A mathematician’s nephew",
+            "An American mathematician’s nephew",
+            "A nine-year-old boy",
+            "A nephew of a mathematician"
+          ],
+          "explanation": "Official key: A mathematician’s nephew / An American mathematician’s nephew / A nine-year-old boy / A nephew of a mathematician."
+        },
+        {
+          "id": "dhbb24-30-l-q11",
+          "num": 11,
+          "type": "mc",
+          "prompt": "According to Tom, young people are attracted to indoor climbing in the USA because",
+          "options": [
+            "A. they have been specifically targeted by gyms.",
+            "B. there has been a growth in available facilities.",
+            "C. it isn't regarded as a highly competitive activity.",
+            "D. it offers a grounding in traditional climbing techniques."
+          ],
+          "answers": [
+            "C. it isn't regarded as a highly competitive activity."
+          ],
+          "explanation": "Official key: C. it isn't regarded as a highly competitive activity."
+        },
+        {
+          "id": "dhbb24-30-l-q12",
+          "num": 12,
+          "type": "mc",
+          "prompt": "What does Amy see as the main benefit of the game she describes?",
+          "options": [
+            "A. It gives climbers of varying abilities the chance to climb together.",
+            "B. It helps climbers remember specific moves they have to make.",
+            "C. It keeps more experienced climbers focused on a clear goal.",
+            "D. It allows novice climbers to build up their strength."
+          ],
+          "answers": [
+            "B. It helps climbers remember specific moves they have to make."
+          ],
+          "explanation": "Official key: B. It helps climbers remember specific moves they have to make."
+        },
+        {
+          "id": "dhbb24-30-l-q13",
+          "num": 13,
+          "type": "mc",
+          "prompt": "Tom is keen to point out that in his experience, indoor climbing",
+          "options": [
+            "A. is just as demanding as traditional outdoor rock climbing.",
+            "B. offers the thrill of outdoor climbing in a safer environment.",
+            "C. lacks the element of fear present in traditional rock climbing.",
+            "D. requires a higher level of concentration than outdoor climbing."
+          ],
+          "answers": [
+            "A. is just as demanding as traditional outdoor rock climbing."
+          ],
+          "explanation": "Official key: A. is just as demanding as traditional outdoor rock climbing."
+        },
+        {
+          "id": "dhbb24-30-l-q14",
+          "num": 14,
+          "type": "mc",
+          "prompt": "Amy feels that compared with other kinds of workout, indoor climbing",
+          "options": [
+            "A. focuses on one particular group of muscles.",
+            "B. does not require such a regular commitment.",
+            "C. represents more than solely a physical challenge.",
+            "D. offers a more appropriate form of training for other sports."
+          ],
+          "answers": [
+            "C. represents more than solely a physical challenge."
+          ],
+          "explanation": "Official key: C. represents more than solely a physical challenge."
+        },
+        {
+          "id": "dhbb24-30-l-q15",
+          "num": 15,
+          "type": "mc",
+          "prompt": "When asked which type of climbing he prefers, Tom is",
+          "options": [
+            "A. keen to stress that he enjoys both types equally.",
+            "B. careful to avoid saying which he actually favors.",
+            "C. reluctant to admit that he likes outdoor climbing better.",
+            "D. critical of people who feel a need to take sides on the issue."
+          ],
+          "answers": [
+            "D. critical of people who feel a need to take sides on the issue."
+          ],
+          "explanation": "Official key: D. critical of people who feel a need to take sides on the issue."
+        },
+        {
+          "id": "dhbb24-30-l-q16",
+          "num": 16,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "We know more about its overall (16)___________ than about its author.",
+          "answers": [
+            "plot"
+          ],
+          "explanation": "Official key: plot."
+        },
+        {
+          "id": "dhbb24-30-l-q17",
+          "num": 17,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "He spoke publicly about social issues, such as (17)___________ and education.",
+          "answers": [
+            "poverty"
+          ],
+          "explanation": "Official key: poverty."
+        },
+        {
+          "id": "dhbb24-30-l-q18",
+          "num": 18,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "Victor Hugo had to live elsewhere in (18)___________",
+          "answers": [
+            "Europe"
+          ],
+          "explanation": "Official key: Europe."
+        },
+        {
+          "id": "dhbb24-30-l-q19",
+          "num": 19,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "He used his income from the sale of some (19)___________ he had written to buy a house on Guernsey.",
+          "answers": [
+            "poetry"
+          ],
+          "explanation": "Official key: poetry."
+        },
+        {
+          "id": "dhbb24-30-l-q20",
+          "num": 20,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "The ground floor contains portraits, (20)___________and tapestries that he valued.",
+          "answers": [
+            "drawings"
+          ],
+          "explanation": "Official key: drawings."
+        },
+        {
+          "id": "dhbb24-30-l-q21",
+          "num": 21,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "He bought cheap (21)___________ made of wood and turned this into beautiful wall carvings.",
+          "answers": [
+            "furniture"
+          ],
+          "explanation": "Official key: furniture."
+        },
+        {
+          "id": "dhbb24-30-l-q22",
+          "num": 22,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "The first floor consists of furnished areas with wallpaper and (22)___________ that have a Chinese design.",
+          "answers": [
+            "lamps"
+          ],
+          "explanation": "Official key: lamps."
+        },
+        {
+          "id": "dhbb24-30-l-q23",
+          "num": 23,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "He wrote in a room at the top of the house that had a view of the (23)___________",
+          "answers": [
+            "harbour",
+            "harbor"
+          ],
+          "explanation": "Official key: harbour / harbor."
+        },
+        {
+          "id": "dhbb24-30-l-q24",
+          "num": 24,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "He entertained other writers as well as poor (24)___________ in his house.",
+          "answers": [
+            "children"
+          ],
+          "explanation": "Official key: children."
+        },
+        {
+          "id": "dhbb24-30-l-q25",
+          "num": 25,
+          "type": "completion",
+          "wordLimit": "ONE WORD",
+          "prompt": "Victor Hugo’s (25)___________ gave ownership of the house to the city of Paris in 1927.",
+          "answers": [
+            "relatives"
+          ],
+          "explanation": "Official key: relatives."
+        }
+      ]
+    }
+  ],
+  "readingTests": [
+    {
+      "id": "dhbb24-30-lg",
+      "examId": "hsg",
+      "sectionKey": "lexico",
+      "source": "DHBB 2024 · THPT Chuyên Lê Khiết (Quảng Ngãi)",
+      "title": "Part II · Lexico-Grammar (THPT Chuyên Lê Khiết (Quảng Ngãi))",
+      "subtitle": "DHBB 2024 Gifted Paper · 20 MCQs & 10 Word Formation",
+      "durationSec": 1800,
+      "paragraphs": [],
+      "questions": [],
+      "sections": [
+        {
+          "id": "dhbb24-30-lg-s1",
+          "shortLabel": "Part 1 · MCQ (26–45)",
+          "title": "Part 1 · Lexico-Grammar Multiple Choice (20 points)",
+          "instructions": "Choose the best answer (A, B, C or D) to complete each of the following sentences.",
+          "pointsLabel": "20 items",
+          "template": "mcq-sheet",
+          "items": [
+            {
+              "id": "dhbb24-30-lg-mcq-q26",
+              "num": 26,
+              "stem": "Baking soda is considered the best home _________ for acne as it sooths itching and inflammation around spots.",
+              "options": [
+                "A. dealing",
+                "B. medicine",
+                "C. remedy",
+                "D. substance"
+              ],
+              "answer": "C. remedy",
+              "explanation": "Official key: C. remedy."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q27",
+              "num": 27,
+              "stem": "It was ________ easy for him to learn baseball because he had been a cricket player.",
+              "options": [
+                "A. purposefully",
+                "B. exceedingly",
+                "C. relatively",
+                "D. normally"
+              ],
+              "answer": "B. exceedingly",
+              "explanation": "Official key: B. exceedingly."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q28",
+              "num": 28,
+              "stem": "It’s a secret. Try not to let the cat out of the ________.",
+              "options": [
+                "A. hat",
+                "B. bag",
+                "C. shirt",
+                "D. cage"
+              ],
+              "answer": "B. bag",
+              "explanation": "Official key: B. bag."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q29",
+              "num": 29,
+              "stem": "When I got struck in the elevator, I was scared out of my ________.",
+              "options": [
+                "A. brains",
+                "B. head",
+                "C. wits",
+                "D. nerve"
+              ],
+              "answer": "C. wits",
+              "explanation": "Official key: C. wits."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q30",
+              "num": 30,
+              "stem": "Thousands of fans __________ on the stadium to watch the match.",
+              "options": [
+                "A. convened",
+                "B. conversed",
+                "C. converged",
+                "D. conjoined"
+              ],
+              "answer": "C. converged",
+              "explanation": "Official key: C. converged."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q31",
+              "num": 31,
+              "stem": "Would you like to pay ___ to all musicians who made this wonderful concert possible.",
+              "options": [
+                "A. praise",
+                "B. reward",
+                "C. tribute",
+                "D. thanks"
+              ],
+              "answer": "C. tribute",
+              "explanation": "Official key: C. tribute."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q32",
+              "num": 32,
+              "stem": "I was proud to be _________ out for special praise for my performance.",
+              "options": [
+                "A. selected",
+                "B. singled",
+                "C. separated",
+                "D. distinguished"
+              ],
+              "answer": "B. singled",
+              "explanation": "Official key: B. singled."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q33",
+              "num": 33,
+              "stem": "My secretary left me in the _____ last month and I haven’t found a replacement yet.",
+              "options": [
+                "A. rock",
+                "B. lurch",
+                "C. face",
+                "D. fire"
+              ],
+              "answer": "B. lurch",
+              "explanation": "Official key: B. lurch."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q34",
+              "num": 34,
+              "stem": "Linda’s encouraging words gave me ______to undertake the demanding task once again.",
+              "options": [
+                "A. a point",
+                "B. an incentive",
+                "C. a resolution",
+                "D. a target"
+              ],
+              "answer": "B. an incentive",
+              "explanation": "Official key: B. an incentive."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q35",
+              "num": 35,
+              "stem": "Having made his first film earlier this year, he is ____ starring in a new musical.",
+              "options": [
+                "A. actually",
+                "B. currently",
+                "C. lately",
+                "D. recently"
+              ],
+              "answer": "B. currently",
+              "explanation": "Official key: B. currently."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q36",
+              "num": 36,
+              "stem": "Ever since we quarreled in the office, Janice and I have been _____ enemies.",
+              "options": [
+                "A. assured",
+                "B. confirmed",
+                "C. defined",
+                "D. guaranteed"
+              ],
+              "answer": "B. confirmed",
+              "explanation": "Official key: B. confirmed."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q37",
+              "num": 37,
+              "stem": "He seemed very quiet, but it would be a mistake to ______ his intelligence.",
+              "options": [
+                "A. devalue",
+                "B. depreciate",
+                "C. underrate",
+                "D. minimize"
+              ],
+              "answer": "C. underrate",
+              "explanation": "Official key: C. underrate."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q38",
+              "num": 38,
+              "stem": "Paul’s been in Alice’s bad _____ ever since he offended her at the party.",
+              "options": [
+                "A. eyes",
+                "B. books",
+                "C. likes",
+                "D. treats"
+              ],
+              "answer": "B. books",
+              "explanation": "Official key: B. books."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q39",
+              "num": 39,
+              "stem": "We should participate in the movements _________ the natural environment.",
+              "options": [
+                "A. organizing to conserve",
+                "B. organized conserving",
+                "C. which organize to conserve",
+                "D. organized to conserve"
+              ],
+              "answer": "D. organized to conserve",
+              "explanation": "Official key: D. organized to conserve."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q40",
+              "num": 40,
+              "stem": "It is the recommendation of the consultants that the patient ______ under medical supervision.",
+              "options": [
+                "A. treating",
+                "B. treated",
+                "C. be treated",
+                "D. is treated"
+              ],
+              "answer": "C. be treated",
+              "explanation": "Official key: C. be treated."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q41",
+              "num": 41,
+              "stem": "Since switching to a vegetarian diet, Jenny’s the _____________ of good health",
+              "options": [
+                "A. model",
+                "B. picture",
+                "C. image",
+                "D. appearance"
+              ],
+              "answer": "B. picture",
+              "explanation": "Official key: B. picture."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q42",
+              "num": 42,
+              "stem": "According to the forecast, it will be mostly cloudy with ______ of rain in the north.",
+              "options": [
+                "A. times",
+                "B. bursts",
+                "C. outbreaks",
+                "D. elements"
+              ],
+              "answer": "C. outbreaks",
+              "explanation": "Official key: C. outbreaks."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q43",
+              "num": 43,
+              "stem": "During the COVID-19 pandemic, access to online learning remains ______ uneven, especially with disadvantaged children.",
+              "options": [
+                "A. dominantly",
+                "B. woefully",
+                "C. idly",
+                "D. pathetically"
+              ],
+              "answer": "B. woefully",
+              "explanation": "Official key: B. woefully."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q44",
+              "num": 44,
+              "stem": "This is __________ software, and you have no right to copy it without a license from the owner.",
+              "options": [
+                "A. propitious",
+                "B. propriety",
+                "C. propitiatory",
+                "D. proprietary"
+              ],
+              "answer": "D. proprietary",
+              "explanation": "Official key: D. proprietary."
+            },
+            {
+              "id": "dhbb24-30-lg-mcq-q45",
+              "num": 45,
+              "stem": "The run-down areas in the city have _______ thanks to the new infrastructure.",
+              "options": [
+                "A. come up in the world.",
+                "B. made a world of difference.",
+                "C. done the world of good.",
+                "D. had the world of their feet."
+              ],
+              "answer": "A. come up in the world.",
+              "explanation": "Official key: A. come up in the world."
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-lg-s2",
+          "shortLabel": "Part 2 · Word Form (46–55)",
+          "title": "Part 2 · Word Formation (10 points)",
+          "instructions": "Write the correct form of each bracketed word in each sentence.",
+          "pointsLabel": "10 items",
+          "template": "word-form-sentences",
+          "items": [
+            {
+              "id": "dhbb24-30-lg-wf-q46",
+              "num": 46,
+              "sentence": "I find it impossible to guide such a wild and {{blank}} person like her.",
+              "rootWord": "STRONG",
+              "answer": "headstrong",
+              "acceptedAnswers": [
+                "headstrong"
+              ],
+              "explanation": "Word form of STRONG: \"headstrong\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q47",
+              "num": 47,
+              "sentence": "He threatened to {{blank}} his eldest son if he chooses to give up the family business.",
+              "rootWord": "HEIR",
+              "answer": "disinherit",
+              "acceptedAnswers": [
+                "disinherit"
+              ],
+              "explanation": "Word form of HEIR: \"disinherit\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q48",
+              "num": 48,
+              "sentence": "Because we had to arrive on time, our ship had no choice but to {{blank}} the congested area.",
+              "rootWord": "NAVIGATE",
+              "answer": "circumnavigate",
+              "acceptedAnswers": [
+                "circumnavigate"
+              ],
+              "explanation": "Word form of NAVIGATE: \"circumnavigate\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q49",
+              "num": 49,
+              "sentence": "The differences were {{blank}} to all but the most trained eye.",
+              "rootWord": "PERCEIVE",
+              "answer": "imperceptible",
+              "acceptedAnswers": [
+                "imperceptible"
+              ],
+              "explanation": "Word form of PERCEIVE: \"imperceptible\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q50",
+              "num": 50,
+              "sentence": "Mary has just given birth yesterday so she is currently on {{blank}} leave.",
+              "rootWord": "MOTHER",
+              "answer": "maternity",
+              "acceptedAnswers": [
+                "maternity"
+              ],
+              "explanation": "Word form of MOTHER: \"maternity\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q51",
+              "num": 51,
+              "sentence": "His recent ups and downs made the criminal more {{blank}} than ever.",
+              "rootWord": "BITE",
+              "answer": "hard-bitten",
+              "acceptedAnswers": [
+                "hard-bitten"
+              ],
+              "explanation": "Word form of BITE: \"hard-bitten\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q52",
+              "num": 52,
+              "sentence": "At all events, it was this group of the {{blank}} that gave the first successful impetus to the Revolution.",
+              "rootWord": "POSSESS",
+              "answer": "dispossessed",
+              "acceptedAnswers": [
+                "dispossessed"
+              ],
+              "explanation": "Word form of POSSESS: \"dispossessed\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q53",
+              "num": 53,
+              "sentence": "The mayor was determined that he would do everything in his power to {{blank}} the murder case.",
+              "rootWord": "MYSTERY",
+              "answer": "demystify",
+              "acceptedAnswers": [
+                "demystify"
+              ],
+              "explanation": "Word form of MYSTERY: \"demystify\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q54",
+              "num": 54,
+              "sentence": "The government stressed it was not abandoning its tough {{blank}} policies.",
+              "rootWord": "INFLATE",
+              "answer": "anti-inflationary",
+              "acceptedAnswers": [
+                "anti-inflationary"
+              ],
+              "explanation": "Word form of INFLATE: \"anti-inflationary\"."
+            },
+            {
+              "id": "dhbb24-30-lg-wf-q55",
+              "num": 55,
+              "sentence": "The woman detected her {{blank}} conditions soon after she felt ill in her body.",
+              "rootWord": "CANCER",
+              "answer": "precancerous",
+              "acceptedAnswers": [
+                "precancerous"
+              ],
+              "explanation": "Word form of CANCER: \"precancerous\"."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dhbb24-30-read",
+      "examId": "hsg",
+      "sectionKey": "reading",
+      "source": "DHBB 2024 · THPT Chuyên Lê Khiết (Quảng Ngãi)",
+      "title": "Part III · Reading Comprehension (THPT Chuyên Lê Khiết (Quảng Ngãi))",
+      "subtitle": "DHBB 2024 Gifted Paper · 5 Reading Parts (50 Questions)",
+      "durationSec": 3600,
+      "paragraphs": [],
+      "questions": [],
+      "sections": [
+        {
+          "id": "dhbb24-30-read-s1",
+          "shortLabel": "Part 1 · Open Cloze (56–65)",
+          "title": "Part 1 · Open Cloze Test (10 points)",
+          "instructions": "Read the passage and fill each of the following numbered blanks with ONE suitable word. Write your answers in the corresponding numbered spaces provided. (10 pts)",
+          "pointsLabel": "10 blanks",
+          "template": "inline-cloze",
+          "clozeMode": "open",
+          "passageTitle": "The Bishops Packaging Factory Fire",
+          "passageParagraphs": [
+            "After the devastating fire at the factory of Bishops Packaging, fire experts have now carried {{dhbb24-30-oc56}} a full investigation. They {{dhbb24-30-oc57}} out to discover why the fire had started and why it moved so rapidly through the premises. The company had put {{dhbb24-30-oc58}} the idea that someone must have started the fire deliberately. So, the investigators {{dhbb24-30-oc59}} into this possibility first but it was soon {{dhbb24-30-oc60}} out as there was no evidence to support this theory. The fire report, which was delivered last week, makes it quite {{dhbb24-30-oc61}} that the fire was definitely due to a fault in the electrical wiring. They {{dhbb24-30-oc62}} at the conclusion that the wiring was old and therefore did not meet current safety standards and should have been replaced two years ago. The company {{dhbb24-30-oc63}} issue with this and pointed out that they had had the whole factory re-wired only the previous year. Taking this into {{dhbb24-30-oc64}}, the fire investigation team double-checked their findings, but they did not change their conclusion: the wiring was definitely old and had not been replaced. Bishops Packaging are now looking to {{dhbb24-30-oc65}} the electrical company that did the work last year."
+          ],
+          "items": [
+            {
+              "id": "dhbb24-30-oc56",
+              "num": 56,
+              "answer": "out",
+              "acceptedAnswers": [
+                "out"
+              ],
+              "explanation": "Official key for blank (1): out."
+            },
+            {
+              "id": "dhbb24-30-oc57",
+              "num": 57,
+              "answer": "set",
+              "acceptedAnswers": [
+                "set"
+              ],
+              "explanation": "Official key for blank (2): set."
+            },
+            {
+              "id": "dhbb24-30-oc58",
+              "num": 58,
+              "answer": "forward",
+              "acceptedAnswers": [
+                "forward",
+                "forth"
+              ],
+              "explanation": "Official key for blank (3): forward/forth."
+            },
+            {
+              "id": "dhbb24-30-oc59",
+              "num": 59,
+              "answer": "looked",
+              "acceptedAnswers": [
+                "looked"
+              ],
+              "explanation": "Official key for blank (4): looked."
+            },
+            {
+              "id": "dhbb24-30-oc60",
+              "num": 60,
+              "answer": "ruled",
+              "acceptedAnswers": [
+                "ruled"
+              ],
+              "explanation": "Official key for blank (5): ruled."
+            },
+            {
+              "id": "dhbb24-30-oc61",
+              "num": 61,
+              "answer": "clear",
+              "acceptedAnswers": [
+                "clear"
+              ],
+              "explanation": "Official key for blank (6): clear."
+            },
+            {
+              "id": "dhbb24-30-oc62",
+              "num": 62,
+              "answer": "arrived",
+              "acceptedAnswers": [
+                "arrived"
+              ],
+              "explanation": "Official key for blank (7): arrived."
+            },
+            {
+              "id": "dhbb24-30-oc63",
+              "num": 63,
+              "answer": "took",
+              "acceptedAnswers": [
+                "took"
+              ],
+              "explanation": "Official key for blank (8): took."
+            },
+            {
+              "id": "dhbb24-30-oc64",
+              "num": 64,
+              "answer": "account",
+              "acceptedAnswers": [
+                "account",
+                "consideration"
+              ],
+              "explanation": "Official key for blank (9): account/consideration."
+            },
+            {
+              "id": "dhbb24-30-oc65",
+              "num": 65,
+              "answer": "sue",
+              "acceptedAnswers": [
+                "sue"
+              ],
+              "explanation": "Official key for blank (10): sue."
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-read-s2",
+          "shortLabel": "Part 2 · MCQ Passage (66–75)",
+          "title": "Part 2 · The Atlantic Cod Fishery (10 points)",
+          "instructions": "Read the following passage on the Atlantic cod fishery and choose the answer A, B, C, or D which fits best according to the text. (10 pts)",
+          "pointsLabel": "10 items",
+          "template": "reading-split",
+          "passageTitle": "The Atlantic Cod Fishery",
+          "paragraphs": [
+            {
+              "label": "1",
+              "text": "Off the northeastern shore of North America, from the island of Newfoundland in Canada south to New England in the United States, there is a series of shallow areas called banks. Several large banks off Newfoundland are together called the Grand Banks, huge shoals on the edge of the North American continental shelf, where the warm waters of the Gulf Stream meet the cold waters of the Labrador Current. As the currents brush each other, they stir up minerals from the ocean floor, providing nutrients for plankton and tiny shrimp—like creatures called krill, which feed on the plankton. Herring and other small fish rise to the surface to eat the krill. Groundfish, such as the Atlantic cod, live in the ocean’s bottom layer, congregating in the shallow waters where they prey on krill and small fish. This rich environment has cod by the millions and once had a greater density of cod than anywhere else on Earth."
+            },
+            {
+              "label": "2",
+              "text": "Beginning in the eleventh century, boats from the ports of northwestern Europe arrived to fish the Grand Banks. For the next eight centuries, the entire Newfoundland economy was based on Europeans arriving. catching fish for a few months in the summer, and then taking fish back to European markets. Cod laid out to dry on wooden \"flakes\" was a common sight in the fishing villages dotting the coast. Settlers in the region used to think the only sea creature worth talking about was cod, and in the local speech the word “fish” became synonymous with cod. Newfoundland's national dish was a pudding whose main ingredient was cod."
+            },
+            {
+              "label": "3",
+              "text": "By the nineteenth century, the Newfoundland fishery was largely controlled by merchants based in the capital at St. John's. They marketed the catch supplied by the fishers working out of more than 600 villages around the long coastline. In return, the merchants provided fishing equipment, clothing, and all the food that could not be grown in the island S thin, rocky soil. This system kept the fishers in a continuous state of debt and dependence on the merchants."
+            },
+            {
+              "label": "4",
+              "text": "Until the twentieth century, fishers believed in the cod's ability to replenish itself and thought that overfishing was impossible. However, Newfoundland’s cod fishery began to show signs of trouble during the 1930s when cod failed to support the fishers and thousands were unemployed. The slump lasted for the next few decades. Then, when an international agreement in 1977 established the 200-mile offshore fishing limit, the Canadian government decided to build up the modern Grand Banks fleet and make fishing a viable economic base for Newfoundland again. All of Newfoundland's seafood companies were merged into one conglomerate. By the 1980s, the conglomerate was prospering, and cod were commanding excellent prices in the market. Consequently, there was a significant increase in the number of fishers and fish-processing plant workers."
+            },
+            {
+              "label": "5",
+              "text": "However, while the offshore fishery was prospering, the inshore fishermen found their catches dropping off. [1] In 1992 the Canadian government responded by closing the Grand Banks to groundfishing. [2] Newfoundland’s cod fishing and processing industries were shut down in a bid to let the vanishing stocks recover. [3] The moratorium was extended in 1994, when all of the Atlantic cod fisheries in Canada were closed, except for one in Nova Scotia, and strict quotas were placed on other species of groundfish. [4] Canada’s cod fishing industry collapsed and around 40,000 fishers and other industry workers were put out of work."
+            },
+            {
+              "label": "6",
+              "text": "Atlantic cod stocks had once been so plentiful that early explorers joked about walking on the backs of the teeming fish. Today, cod stocks are at historically low levels and show no signs of imminent recovery, even after drastic conservation measures and severely that stocks started rebuilding in Norway, raising the possibility that the cod had migrated. Still, no one can predict whether and when the cod will return to the Grand Banks."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dhbb24-30-read-p2-q66",
+              "num": 66,
+              "type": "mc",
+              "prompt": "The word “shoals” in paragraph 1 is closest in meaning to",
+              "options": [
+                "A. shallows",
+                "B. currents",
+                "C. mountains",
+                "D. islands"
+              ],
+              "answer": "A. shallows",
+              "evidenceParagraph": "1",
+              "explanation": "Official key: A. shallows."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q67",
+              "num": 67,
+              "type": "mc",
+              "prompt": "What physical process occurs in the region of the Grand Banks?",
+              "options": [
+                "A. Underwater hot springs heat the water.",
+                "B. Warm and cold currents come together.",
+                "C. Nutrient—rich water flows in from rivers.",
+                "D. Tides transport plankton and small fish."
+              ],
+              "answer": "B. Warm and cold currents come together.",
+              "evidenceParagraph": "1",
+              "explanation": "Official key: B. Warm and cold currents come together."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q68",
+              "num": 68,
+              "type": "mc",
+              "prompt": "Why does the author mention “Newfoundland’s national dish” in paragraph 2?",
+              "options": [
+                "A. To encourage the development of tourism in Newfoundland",
+                "B. To describe the daily life of people in Newfoundland",
+                "C. To stress the economic and cultural significance of cod",
+                "D. To show that Newfoundland used to be a separate country"
+              ],
+              "answer": "C. To stress the economic and cultural significance of cod",
+              "evidenceParagraph": "2",
+              "explanation": "Official key: C. To stress the economic and cultural significance of cod."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q69",
+              "num": 69,
+              "type": "mc",
+              "prompt": "All of the following statements characterized Newfoundland’s cod fishery in the past EXCEPT:",
+              "options": [
+                "A. Fishers were dependent on merchants in the capital.",
+                "B. Cod were the foundation of the island’s economy.",
+                "C. Fishers competed with farmers for natural resources.",
+                "D. Cod were placed on wooden “flakes” for drying."
+              ],
+              "answer": "C. Fishers competed with farmers for natural resources.",
+              "evidenceParagraph": "2",
+              "explanation": "Official key: C. Fishers competed with farmers for natural resources."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q70",
+              "num": 70,
+              "type": "mc",
+              "prompt": "The word “replenish” in paragraph 4 is closest in meaning to .",
+              "options": [
+                "A. defend",
+                "B. repair",
+                "C. reproduce",
+                "D. improve"
+              ],
+              "answer": "C. reproduce",
+              "evidenceParagraph": "4",
+              "explanation": "Official key: C. reproduce."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q71",
+              "num": 71,
+              "type": "mc",
+              "prompt": "What event first signaled the overfishing of the Atlantic cod?",
+              "options": [
+                "A. The failure of cod to support thousands of fishers in the 1930s",
+                "B. The merging of seafood companies into one huge conglomerate",
+                "C. An increase in the number of fishers and fish–processing plants",
+                "D. The government moratorium on cod fishing during the 1990s"
+              ],
+              "answer": "A. The failure of cod to support thousands of fishers in the 1930s",
+              "evidenceParagraph": "4",
+              "explanation": "Official key: A. The failure of cod to support thousands of fishers in the 1930s."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q72",
+              "num": 72,
+              "type": "mc",
+              "prompt": "Why did the Canadian government decide to build up the Grand Banks fishing fleet?",
+              "options": [
+                "A. The 200–mile limit was seen as an economic opportunity.",
+                "B. There had not been enough boats to handle all the fish.",
+                "C. The shipbuilding sector of the economy was in a slump.",
+                "D. Canada faced stiff competition from other fishing nations."
+              ],
+              "answer": "A. The 200–mile limit was seen as an economic opportunity.",
+              "evidenceParagraph": "4",
+              "explanation": "Official key: A. The 200–mile limit was seen as an economic opportunity."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q73",
+              "num": 73,
+              "type": "mc",
+              "prompt": "The word “commanding” in paragraph 4 is closest in meaning to .",
+              "options": [
+                "A. suggesting",
+                "B. missing",
+                "C. defying",
+                "D. receiving"
+              ],
+              "answer": "D. receiving",
+              "evidenceParagraph": "4",
+              "explanation": "Official key: D. receiving."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q74",
+              "num": 74,
+              "type": "mc",
+              "prompt": "Which of the following square brackets, [1], [2], [3] and [4] best indicates where in paragraph 5 the sentence “They suspected this was because the offshore draggers were taking so many cod that the fish did not have a chance to migrate inshore to reproduce.” can be inserted?",
+              "options": [
+                "A. [1]",
+                "B. [2]",
+                "C. [3]",
+                "D. [4]"
+              ],
+              "answer": "A. [1]",
+              "evidenceParagraph": "5",
+              "explanation": "Official key: A. [1]."
+            },
+            {
+              "id": "dhbb24-30-read-p2-q75",
+              "num": 75,
+              "type": "mc",
+              "prompt": "It can be inferred from paragraph 6 that the author most likely believes which of the following about the future of the Atlantic cod fishery?",
+              "options": [
+                "A. The fishery will improve if the government lifts the fishing ban.",
+                "B. It may be a long time before cod stocks recover from overfishing.",
+                "C. The center of the Atlantic cod fishery will shift to Norway.",
+                "D. The cod will return to the Grand Banks if seal hunting is allowed."
+              ],
+              "answer": "B. It may be a long time before cod stocks recover from overfishing.",
+              "evidenceParagraph": "6",
+              "explanation": "Official key: B. It may be a long time before cod stocks recover from overfishing."
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-read-s3",
+          "shortLabel": "Part 3 · Summary & T/F/NG (76–88)",
+          "title": "Part 3 · Finding out about the world from television news (13 points)",
+          "instructions": "Read the following passage and do the tasks that follow. Part A (76–82): Complete the summary using a word from the box. Part B (83–88): Decide whether the statements are True (T), False (F), or Not Given (NG).",
+          "pointsLabel": "13 items",
+          "template": "reading-split",
+          "passageTitle": "Finding out about the world from television news",
+          "paragraphs": [
+            {
+              "label": "1",
+              "text": "In The Ideological Octopus (1991), Justin Lewis points to an important issue concerning the formal structure of television news. As he notes, television news lacks the narrative element which, in other genres, serves to capture viewer interest and thus motivate viewing. Lewis posits this as one of the key reasons why television news often tails to interest people and why, when they do watch it, people often cannot understand it. Lewis argues that one fundamental problem with watching television news is that its narrative structure means that the viewer is offered the punchline before the joke - because the main point (the headline) comes right at the beginning, after which the programme, by definition, deals with less and less important things. Thus, in television news our interest is not awakened by an enigma which is then gradually solved, to provide a gratifying solution - as so often happens in fictional narratives. In Lewis’s terms, in television news there is no enigma, the solution of which will motivate the viewing process. As he baldly states, ‘If we decided to try to design a television programme with a structure that would completely fail to capture an audience’s interest, we might (finally) come up with the format of the average television news show’ (Lewis 1991)."
+            },
+            {
+              "label": "2",
+              "text": "What Lewis also does is offer an interesting contrast, in this respect, between the high-status phenomenon of television news and the low-status genre of soap opera. The latter, he observes, offers the most highly developed use of effective narrative codes. To that extent soap opera, with its multiple narratives, could be seen, in formal terms, as the most effective type of television for the cultivation of viewer interest, and certainly as a far more effective form than that of television news for this purpose. Clearly, some of Lewis’s speculation here is problematic. There are counter-examples of his arguments (e.g. instances of programmes such as sports news which share the problematic formal features he points to but which are nonetheless popular - at least among certain types of viewers). Moreover, he may perhaps overstress the importance of structure as against content relevance in providing the basis for programme appeal. Nonetheless, I would suggest that his argument, in this respect, is of considerable interest."
+            },
+            {
+              "label": "3",
+              "text": "Lewis argues not only that soap opera is more narratively interesting than television news, in formal terms, but, moreover, that the world of television fiction in general is much closer to most people’s lives than that presented in the news. This, he claims, is because the world of television fiction often feels to people like their own lives. They can, for example, readily identify with the moral issues and personal dilemmas faced by the characters in a favourite soap opera. Conversely, the world of television news is much more remote in all senses; it is a socially distant world populated by another race of special or ‘elite persons the world of ‘them’ not ‘us’. This is also why ‘most people feel more able to evaluate TV fiction than TV news… because it seems closer to their own lives and to the world they've in… [whereas] the world of television news… might almost be beamed in from another planet’ (Lewis 1991). It is as if the distant world of ‘the news’ is so disconnected from popular experience that it is beyond critical judgement for many viewers. Hence, however alienated they feel from it, they nonetheless lack any alternative perspective on the events it portrays."
+            },
+            {
+              "label": "4",
+              "text": "One consequence of this, Lewis argues, is that precisely, because of this distance, people who feel this kind of alienation from the ‘world of news’ nonetheless use frameworks to understand news items which come from within the news themselves. This, he argues, is because in the absence of any other source of information or perspective they are forced back on using the media’s own framework. Many viewers are simply unable to place the media’s portrayal of events in any other critical framework (where would they get it from?). To this extent, Lewis argues, Gerber and his colleagues (see Gerber et al. 1986; Signorielli and Morgan 1990) may perhaps be right in thinking that the dominant perspectives and ‘associative logics’ offered by the media may often simply be soaked up by audiences by sheer dint of their repetition. This is not to suggest that such viewers necessarily believe, or explicitly accept, these perspectives, but simply to note that they have no other place to start from, however cynical they may be, at a general level, about ‘not believing what you see on television’, and they may thus tend, in the end, to fall back on ‘what it said on TV’. In one sense, this could be said to be the converse of Hall’s ‘negotiated code’ (1980), as taken over from Parkin (1973). Parkin had argued, that many working-class people display a ‘split-consciousness’, whereby they accept propositions from the ‘dominant ideology’ at an abstract level, but then ‘negotiate’ or ‘discount’ the application of these ideological propositions to the particular circumstances of their own situation. Here, by contrast, we confront a situation where people often express cynicism in general (so that ‘not believing what you see in the media’ is no more than common sense), but then in any particular case they often find themselves pushed back into reliance on the mainstream media’s account of anything beyond the realm of their direct personal experience, simply for lack of any alternative perspective."
+            }
+          ],
+          "questions": [
+            {
+              "id": "dhbb24-30-read-p3-q76",
+              "num": 76,
+              "type": "mc",
+              "prompt": "Blank (76): Justin Lewis says that television news does not have the (76) ________ feature that other types of the programme have.",
+              "options": [
+                "upsetting",
+                "contrary",
+                "crucial",
+                "repetitive",
+                "creative",
+                "opinionated",
+                "story-telling",
+                "informative",
+                "secondary",
+                "routine",
+                "additional",
+                "related",
+                "controversial",
+                "step-by-step",
+                "overwhelming",
+                "confusing",
+                "fast-moving",
+                "informal",
+                "mysterious",
+                "diverse"
+              ],
+              "answer": "story-telling",
+              "evidenceParagraph": "1–4",
+              "explanation": "Official answer key: story-telling.",
+              "acceptedAnswers": [
+                "story-telling",
+                "storytelling"
+              ]
+            },
+            {
+              "id": "dhbb24-30-read-p3-q77",
+              "num": 77,
+              "type": "mc",
+              "prompt": "Blank (77): As a result, many viewers do not find it interesting and may find it (77) ________.",
+              "options": [
+                "upsetting",
+                "contrary",
+                "crucial",
+                "repetitive",
+                "creative",
+                "opinionated",
+                "story-telling",
+                "informative",
+                "secondary",
+                "routine",
+                "additional",
+                "related",
+                "controversial",
+                "step-by-step",
+                "overwhelming",
+                "confusing",
+                "fast-moving",
+                "informal",
+                "mysterious",
+                "diverse"
+              ],
+              "answer": "confusing",
+              "evidenceParagraph": "1–4",
+              "explanation": "Official answer key: confusing."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q78",
+              "num": 78,
+              "type": "mc",
+              "prompt": "Blank (78): This is because the (78) ________ information comes first",
+              "options": [
+                "upsetting",
+                "contrary",
+                "crucial",
+                "repetitive",
+                "creative",
+                "opinionated",
+                "story-telling",
+                "informative",
+                "secondary",
+                "routine",
+                "additional",
+                "related",
+                "controversial",
+                "step-by-step",
+                "overwhelming",
+                "confusing",
+                "fast-moving",
+                "informal",
+                "mysterious",
+                "diverse"
+              ],
+              "answer": "crucial",
+              "evidenceParagraph": "1–4",
+              "explanation": "Official answer key: crucial."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q79",
+              "num": 79,
+              "type": "mc",
+              "prompt": "Blank (79): and after that (79) ________ matters are covered.",
+              "options": [
+                "upsetting",
+                "contrary",
+                "crucial",
+                "repetitive",
+                "creative",
+                "opinionated",
+                "story-telling",
+                "informative",
+                "secondary",
+                "routine",
+                "additional",
+                "related",
+                "controversial",
+                "step-by-step",
+                "overwhelming",
+                "confusing",
+                "fast-moving",
+                "informal",
+                "mysterious",
+                "diverse"
+              ],
+              "answer": "secondary",
+              "evidenceParagraph": "1–4",
+              "explanation": "Official answer key: secondary."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q80",
+              "num": 80,
+              "type": "mc",
+              "prompt": "Blank (80): In television news, there is no (80) ________ progress towards a conclusion",
+              "options": [
+                "upsetting",
+                "contrary",
+                "crucial",
+                "repetitive",
+                "creative",
+                "opinionated",
+                "story-telling",
+                "informative",
+                "secondary",
+                "routine",
+                "additional",
+                "related",
+                "controversial",
+                "step-by-step",
+                "overwhelming",
+                "confusing",
+                "fast-moving",
+                "informal",
+                "mysterious",
+                "diverse"
+              ],
+              "answer": "step-by-step",
+              "evidenceParagraph": "1–4",
+              "explanation": "Official answer key: step-by-step."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q81",
+              "num": 81,
+              "type": "mc",
+              "prompt": "Blank (81): and nothing (81) ________ to find out about.",
+              "options": [
+                "upsetting",
+                "contrary",
+                "crucial",
+                "repetitive",
+                "creative",
+                "opinionated",
+                "story-telling",
+                "informative",
+                "secondary",
+                "routine",
+                "additional",
+                "related",
+                "controversial",
+                "step-by-step",
+                "overwhelming",
+                "confusing",
+                "fast-moving",
+                "informal",
+                "mysterious",
+                "diverse"
+              ],
+              "answer": "mysterious",
+              "evidenceParagraph": "1–4",
+              "explanation": "Official answer key: mysterious."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q82",
+              "num": 82,
+              "type": "mc",
+              "prompt": "Blank (82): Television news is an example of how the (82) ________ process in the field of television could result in something contrary to what constitutes an interesting programme.",
+              "options": [
+                "upsetting",
+                "contrary",
+                "crucial",
+                "repetitive",
+                "creative",
+                "opinionated",
+                "story-telling",
+                "informative",
+                "secondary",
+                "routine",
+                "additional",
+                "related",
+                "controversial",
+                "step-by-step",
+                "overwhelming",
+                "confusing",
+                "fast-moving",
+                "informal",
+                "mysterious",
+                "diverse"
+              ],
+              "answer": "creative",
+              "evidenceParagraph": "1–4",
+              "explanation": "Official answer key: creative."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q83",
+              "num": 83,
+              "type": "tfng",
+              "prompt": "Lewis concentrates more on the structure of programmes than on what is actually in them.",
+              "options": [
+                "TRUE",
+                "FALSE",
+                "NOT GIVEN"
+              ],
+              "answer": "TRUE",
+              "evidenceParagraph": "1",
+              "explanation": "Official answer key: T (TRUE)."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q84",
+              "num": 84,
+              "type": "tfng",
+              "prompt": "Lewis regrets viewers’ preference for soap operas over television news.",
+              "options": [
+                "TRUE",
+                "FALSE",
+                "NOT GIVEN"
+              ],
+              "answer": "NOT GIVEN",
+              "evidenceParagraph": "",
+              "explanation": "Official answer key: NG (NOT GIVEN)."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q85",
+              "num": 85,
+              "type": "tfng",
+              "prompt": "Lewis suggests that viewers sometimes find that television news contradicts their knowledge of the world.",
+              "options": [
+                "TRUE",
+                "FALSE",
+                "NOT GIVEN"
+              ],
+              "answer": "FALSE",
+              "evidenceParagraph": "4",
+              "explanation": "Official answer key: F (FALSE)."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q86",
+              "num": 86,
+              "type": "tfng",
+              "prompt": "Lewis believes that viewers have an inconsistent attitude towards the reliability of television news.",
+              "options": [
+                "TRUE",
+                "FALSE",
+                "NOT GIVEN"
+              ],
+              "answer": "TRUE",
+              "evidenceParagraph": "4",
+              "explanation": "Official answer key: T (TRUE)."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q87",
+              "num": 87,
+              "type": "tfng",
+              "prompt": "Parkin states that many working class people see themselves as exceptions to general beliefs.",
+              "options": [
+                "TRUE",
+                "FALSE",
+                "NOT GIVEN"
+              ],
+              "answer": "TRUE",
+              "evidenceParagraph": "4",
+              "explanation": "Official answer key: T (TRUE)."
+            },
+            {
+              "id": "dhbb24-30-read-p3-q88",
+              "num": 88,
+              "type": "tfng",
+              "prompt": "The writer of the text believes that viewers should have a less passive attitude towards what they are told by the media.",
+              "options": [
+                "TRUE",
+                "FALSE",
+                "NOT GIVEN"
+              ],
+              "answer": "NOT GIVEN",
+              "evidenceParagraph": "",
+              "explanation": "Official answer key: NG (NOT GIVEN)."
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-read-s4",
+          "shortLabel": "Part 4 · Gapped Text (89–95)",
+          "title": "Part 4 · Rama, the Prince Among Caterers (10 points)",
+          "instructions": "Part 4. In the passage below, seven paragraphs have been removed. Read the passage and choose from the paragraphs A-H the one which fits each gap. There is ONE extra paragraph which you do not need to use. Write your answers in the corresponding numbered box provided.(10pts)",
+          "pointsLabel": "7 gaps",
+          "template": "gapped-text",
+          "articleTitle": "Rama, the Prince Among Caterers",
+          "segments": [
+            {
+              "kind": "paragraph",
+              "text": "Just at that turning between Market Road and the lane leading to the chemist's shop he had his 'establishment'. At eight in the evening you would not see him, and again at ten you would see nothing, but between those times he arrived, sold his goods and departed. Those who saw him remarked thus, 'Lucky fellow! He has hardly an hour's work a day and he pockets ten rupees - even graduates are unable to earn that! Three hundred rupees a month!' He felt irritated when he heard such glib remarks and said, 'What these folks do not see is that I sit before the oven practically all day frying all this ...'"
+            },
+            {
+              "kind": "gap",
+              "slotId": "dhbb24-30-gap-89"
+            },
+            {
+              "kind": "paragraph",
+              "text": "At about 8.15 in the evening he arrived with a load of stuff. He looked as if he had four arms, so many things he carried about him. His equipment was the big tray balanced on his head with its assortment of edibles, a stool stuck in the crook of his arm, a lamp in another hand and a couple of portable legs for mounting his tray. He lit the lamp, a lantern which consumed six pies' worth of kerosene every day, and kept it near at hand, since he had to guard a lot of loose cash and a variety of miscellaneous articles."
+            },
+            {
+              "kind": "gap",
+              "slotId": "dhbb24-30-gap-90"
+            },
+            {
+              "kind": "paragraph",
+              "text": "He always arrived in time to catch the cinema crowd coming out after the evening show. A pretender to the throne, a young scraggy fellow, sat on his spot until he arrived and did business, but he did not let that bother him unduly. In fact, he felt generous enough to say, 'Let the poor rat do his business when I am not there.' This sentiment was amply respected, and the pretender moved off a minute before the arrival of the prince among caterers."
+            },
+            {
+              "kind": "gap",
+              "slotId": "dhbb24-30-gap-91"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Though so much probing was going on, he knew exactly who was taking what. He knew by an extaordinary sense which of the jukta drivers was picking up chappatis at a given moment - he could even mention the license number. He knew that the stained hand nervously coming up was that of a youngster who polished the shoes of passers-by. And he knew exactly at what hour he would see the wrestler's arm searching for the perfect duck's egg. His custom was drawn from the population swarming the pavement: the boot polish boys, for instance, who wandered to and fro with brush and polish in a bag, endlessly soliciting 'Polish, sir, polish!' Rama had a soft spot for them."
+            },
+            {
+              "kind": "gap",
+              "slotId": "dhbb24-30-gap-92"
+            },
+            {
+              "kind": "paragraph",
+              "text": "It rent his heart to see their hungry hollow eyes. It pained him to see the rags they wore. And it made him very unhappy to see the tremendous eagerness with which they came to him. But what could he do? He could not run a charity show, that was impossible. He measured out their half-glass of coffee correct to a fraction of an inch, but they could cling to the glass for as long as they liked."
+            },
+            {
+              "kind": "gap",
+              "slotId": "dhbb24-30-gap-93"
+            },
+            {
+              "kind": "paragraph",
+              "text": "He lived in the second lane behind the market. His wife opened the door, throwing into the night air the scent of burnt oil which perpetually hung about their home. She snatched from his hand all the ecumbrances and counted the cash immediately."
+            },
+            {
+              "kind": "gap",
+              "slotId": "dhbb24-30-gap-94"
+            },
+            {
+              "kind": "paragraph",
+              "text": "After dinner, he tucked a betel leaf and tobacco in his cheek and slept. He had dreams of traffic constables bullying him to move on and health inspectors saying he was spreading all kinds of disease and depopulating the city. But fortunately in actual life no one bothered him very seriously. The health officer no doubt came and said, 'You must put all this under a glass lid, otherwise I shall destroy it some day... Take care!'"
+            },
+            {
+              "kind": "gap",
+              "slotId": "dhbb24-30-gap-95"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rama no doubt violated all the well-accepted canons of cleanliness and sanitation, but still his customers not only survived his fare but seemed actually to flourish on it, having consumed it for years without showing signs of being any the worse for it."
+            }
+          ],
+          "slots": [
+            {
+              "id": "dhbb24-30-gap-89",
+              "num": 89,
+              "answer": "G",
+              "explanation": "Official key for Gap 89: Paragraph G."
+            },
+            {
+              "id": "dhbb24-30-gap-90",
+              "num": 90,
+              "answer": "C",
+              "explanation": "Official key for Gap 90: Paragraph C."
+            },
+            {
+              "id": "dhbb24-30-gap-91",
+              "num": 91,
+              "answer": "D",
+              "explanation": "Official key for Gap 91: Paragraph D."
+            },
+            {
+              "id": "dhbb24-30-gap-92",
+              "num": 92,
+              "answer": "H",
+              "explanation": "Official key for Gap 92: Paragraph H."
+            },
+            {
+              "id": "dhbb24-30-gap-93",
+              "num": 93,
+              "answer": "B",
+              "explanation": "Official key for Gap 93: Paragraph B."
+            },
+            {
+              "id": "dhbb24-30-gap-94",
+              "num": 94,
+              "answer": "E",
+              "explanation": "Official key for Gap 94: Paragraph E."
+            },
+            {
+              "id": "dhbb24-30-gap-95",
+              "num": 95,
+              "answer": "F",
+              "explanation": "Official key for Gap 95: Paragraph F."
+            }
+          ],
+          "bank": [
+            {
+              "letter": "A",
+              "text": "Rama prepared a limited quantity of snacks for sale, but even then he had to carry back remnants. He consumed some of it himself, and the rest he warmed up and brought out for sale the next day."
+            },
+            {
+              "letter": "B",
+              "text": "All the coppers that men and women of this part of the universe earned through their miscellaneous jobs ultimately came to him at the end of the day. He put all his money into a little cloth bag dangling from his neck under his shirt, and carried it home, soon after the night show had started at the theatre."
+            },
+            {
+              "letter": "C",
+              "text": "No one could walk past his display without throwing a look at it. A heap of bondas, which seemed puffed and big but melted in one's mouth; dosais, white, round, and limp, looking like layers of muslin; chappatis so thin you could lift fifty of them on a little finger; duck's eggs, hard-boiled, resembling a heap of ivory balls; and perpetually boiling coffee on a stove. He had a separate alluminium pot in which he kept chutney, which went gratis with almost every item."
+            },
+            {
+              "letter": "D",
+              "text": "His customers liked him. They said in admiration, 'Is there another place where you can get six pies and four chappatis for one anna?' They sat around his tray, taking what they wanted. A dozen hands hovered about it every minute, because his customers were entitled to pick up, examine, and accept their stuff after proper scrutiny."
+            },
+            {
+              "letter": "E",
+              "text": "They gloated over it. 'Five rupees invested in the morning has produced another five...' They ruminated on the exquisite mystery of this multiplication. Then it was put back for further investment on the morrow and the gains carefully separated and put away in a little wooden box."
+            },
+            {
+              "letter": "F",
+              "text": "But he was a kindly man in private. 'How the customers survive the food, I can't understand. I suppose people build up a sort of immunity to such poisons, with all that dust blowing on it and the gutter behind.'"
+            },
+            {
+              "letter": "G",
+              "text": "He got up when the cock in the next house crowed. Sometimes it had a habit of waking up at three in the morning and letting out a shriek. 'Why has the cock lost his normal sleep?' Rama wondered as he awoke, but it was a signal he could not miss. Whether it three o'clock or four, it was all the same to him. He had to get up and start his day."
+            },
+            {
+              "letter": "H",
+              "text": "When he saw some customer haggling, he felt like shouting, 'Give the poor fellow a little more. Don't begrudge it. If you pay an anna more he can have a dosai and a chappati.'"
+            }
+          ]
+        },
+        {
+          "id": "dhbb24-30-read-s5",
+          "shortLabel": "Part 5 · Multiple Matching (96–105)",
+          "title": "Part 5 · Going to the Theatre Alone (10 points)",
+          "instructions": "Part 5. You are going to read sections (marked A, B, C, D, E and F) from a blog about going to the theatre. Read them and do the task that follows. Write your answers in the corresponding numbered blanks. Choose from sections A–F. The extract may be chosen more than once. In which section does the writer…?",
+          "pointsLabel": "10 items",
+          "template": "multiple-matching",
+          "passageTitle": "Going to the Theatre Alone",
+          "sections": [
+            {
+              "letter": "A",
+              "text": "Theatregoing is something most people see as a purely social activity, so much so that there are even organisations catering for people who feel uncomfortable at the idea of going to a show unaccompanied. Even professionals like me – critics – are routinely issued with a pair of tickets. All this seems to proclaim you are a little strange if you actually prefer being on your own. It may well make me odd, but I enjoy nothing more. Considering I spend most of my life on the road reviewing plays and performances, this is probably for the best. People are continually complaining about the ever-increasing price of theatre attendance, but they are usually including other costs too, particularly meals before or after the show. Not me. As far as I’m concerned, it’s all about the performance."
+            },
+            {
+              "letter": "B",
+              "text": "While eating out in restaurants is the one activity where being alone feels too exposed for comfort, to me at least, I strongly believe not just theatre, but all forms of art are best experienced alone. It appears that I’m less and less alone in that view. This may be behind the proliferation of theatre discussion groups gathering in someone’s house to talk about a production they’ve all been to see, although this is frankly often just an excuse to meet up for a gossip. In London this summer, I was gratified to see quite a few loners like myself in the audiences. Surely not all of them could have been reviewers."
+            },
+            {
+              "letter": "C",
+              "text": "When you visit a museum or a gallery in company, you are never free to go at your own pace. Everything slows down, or speeds up, to suit the other person (and they probably feel the same way too). In a cinema and theatre it is impossible to avoid your companion. They’re at your side for at least two hours and you will soon know, from their fidgeting and muttering, if they are not having the time of their life – embarrassing if they are your guest. Alone, however, you are able to give the performance the attention it deserves. You can also indulge in bad habits which a more sophisticated companion would probably frown at – eating chocolate peanuts being my personal vice."
+            },
+            {
+              "letter": "D",
+              "text": "Perhaps I’m being too negative here. I’m well aware that being with other people when everyone is really enjoying themselves is one of the great pleasures of life. It’s one reason why everyone should take their children out to the theatre while they are young enough to fully give themselves up to the experience, and to instill in them a lifelong love of the art. If the play is good enough, though, the solitary theatregoer can still be carried along by the excitement of the whole audience. Some of the most joyous times I’ve ever had at the theatre were at pantomimes, cheering the hero at the top of my voice along with all the other children."
+            },
+            {
+              "letter": "E",
+              "text": "I’ve just got home from the Scottish Festival of Culture, where demand means even critics are only issued with singles, so I had no choice but to attend everything alone, or rather in the company of strangers, whether I liked it or not. Being without a friendly face for three weeks did feel like a lonely existence after a while, it’s true, but while queueing for hours or when slipping in to my seat to see something, more often than not I would find myself lifted by conversations with people I’d never met before, something that would have been extremely unlikely had I been accompanied. As a bonus, I frequently found these strangers to be very knowledgeable indeed about the theatre."
+            },
+            {
+              "letter": "F",
+              "text": "At the festival, I was bombarded with advice on what to see, and what not to; I have given and received opinions on productions seen, had invitations to stay at a hotel for free should I happen to be reviewing anywhere near Inverness, and several times found myself involved in intense debates about the true meaning of theatre as an art form. Like the lone traveller who will be invited in and made welcome by those he meets on his way, the lone theatregoer will also enjoy the comfort of strangers."
+            }
+          ],
+          "statements": [
+            {
+              "id": "dhbb24-30-read-mm-q96",
+              "num": 96,
+              "statement": "mention evidence of other people sharing her views?",
+              "answer": "B",
+              "explanation": "Official key: Section B."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q97",
+              "num": 97,
+              "statement": "describe experiences that improved her mood?",
+              "answer": "E",
+              "explanation": "Official key: Section E."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q98",
+              "num": 98,
+              "statement": "compare her situation to another type of person?",
+              "answer": "F",
+              "explanation": "Official key: Section F."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q99",
+              "num": 99,
+              "statement": "admit to doubts about her arguments?",
+              "answer": "D",
+              "explanation": "Official key: Section D."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q100",
+              "num": 100,
+              "statement": "describe a situation where she prefers company?",
+              "answer": "B",
+              "explanation": "Official key: Section B."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q101",
+              "num": 101,
+              "statement": "show how people can avoid being alone at the theatre?",
+              "answer": "A",
+              "explanation": "Official key: Section A."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q102",
+              "num": 102,
+              "statement": "give the impression of feeling trapped?",
+              "answer": "C",
+              "explanation": "Official key: Section C."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q103",
+              "num": 103,
+              "statement": "explain that she is only interested in one thing when going to the theatre?",
+              "answer": "A",
+              "explanation": "Official key: Section A."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q104",
+              "num": 104,
+              "statement": "describe behaviour that others might disapprove of?",
+              "answer": "C",
+              "explanation": "Official key: Section C."
+            },
+            {
+              "id": "dhbb24-30-read-mm-q105",
+              "num": 105,
+              "statement": "mention a lack of choice in theatre companions?",
+              "answer": "E",
+              "explanation": "Official key: Section E."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "dhbb24-30-w",
+      "examId": "hsg",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "DHBB 2024 · THPT Chuyên Lê Khiết (Quảng Ngãi)",
+      "title": "Part IV · Writing — Summary, Chart Description & Essay (THPT Chuyên Lê Khiết (Quảng Ngãi))",
+      "durationSec": 3600,
+      "minWords": 300,
+      "prompt": "Some people think that a school teacher’s role is to motive and inspire students. However, others believe that a teacher’s primary role is to pass on knowledge.\nWhat is your opinion?\nWrite an essay of 300 - 350 words to highlight your opinion on this matter. Give reasons and specific examples to support your opinion.",
+      "sourcePassage": "Tourists come here from around the world to watch whales. It's common to see humpbacks leaping out of the water and fin whales slapping the waves with their flukes. But all is not well here this year. Gray whales are dying in large numbers. Since January, at least 167 North Pacific gray whales have washed ashore dead from Mexico to Alaska. The number of known deaths is high enough that the National Oceanic and Atmospheric Administration has declared an \"unusual high mortality event\"-a pronouncement that has sent scientists scrambling to figure out what's going.\n\nEach spring, gray whales migrate roughly 5,000 miles from their birthing grounds in the warm, shallow lagoons of Baja California in Mexico to their feeding grounds in the frigid waters of the Bering Sea off the Alaska coast, where they feast daily on up to 1.3 tons of mostly small crustaceans called amphipods. When these whales returned to their Baja breeding grounds in early spring this year, they arrived weeks late. Now, not only do some of the adults seem to be malnourished as they pass by on their return trip to the Arctic, but we are also seeing about one- third fewer calves than we did in last year's count. Baby whales need 50 gallons of milk a day, with a fat content of 50 percent, which means their mothers need to be well fed.\n\nIsolating the cause of this year's mysterious deaths is a tremendous challenge. Interdisciplinary teams of scientists have begun sifting through a profusion of data-for example, sca ice extent, ocean temperature, food availability, entanglement in fishing gear, marine pollution, toxic algae blooms, collisions with large ships and predation by killer whales. In a sense, this is old-fashioned detective work, but the world they are working in is mostly hidden and inaccessible, where everything is moving all the time.\n\nOur research on whales is focused on listening. Using an underwater microphone, we can eavesdrop on whales, orcas and dolphins. Because they live in a largely dark world, they use sound to find food. navigate and communicate. We are monitoring changes in their communications over time to learn about their populations and the ecosystem they rely upon",
+      "tasks": [
+        {
+          "id": "dhbb24-30-w-t1",
+          "shortLabel": "Part 1 · Summary",
+          "title": "Part 1 · Passage Summary (100–120 words · 15 pts)",
+          "task": "task1",
+          "minWords": 100,
+          "prompt": "In 100–120 words, write the summary of the following passage. Your summary MUST NOT contain personal opinions. (15 points)",
+          "sourcePassage": "Tourists come here from around the world to watch whales. It's common to see humpbacks leaping out of the water and fin whales slapping the waves with their flukes. But all is not well here this year. Gray whales are dying in large numbers. Since January, at least 167 North Pacific gray whales have washed ashore dead from Mexico to Alaska. The number of known deaths is high enough that the National Oceanic and Atmospheric Administration has declared an \"unusual high mortality event\"-a pronouncement that has sent scientists scrambling to figure out what's going.\n\nEach spring, gray whales migrate roughly 5,000 miles from their birthing grounds in the warm, shallow lagoons of Baja California in Mexico to their feeding grounds in the frigid waters of the Bering Sea off the Alaska coast, where they feast daily on up to 1.3 tons of mostly small crustaceans called amphipods. When these whales returned to their Baja breeding grounds in early spring this year, they arrived weeks late. Now, not only do some of the adults seem to be malnourished as they pass by on their return trip to the Arctic, but we are also seeing about one- third fewer calves than we did in last year's count. Baby whales need 50 gallons of milk a day, with a fat content of 50 percent, which means their mothers need to be well fed.\n\nIsolating the cause of this year's mysterious deaths is a tremendous challenge. Interdisciplinary teams of scientists have begun sifting through a profusion of data-for example, sca ice extent, ocean temperature, food availability, entanglement in fishing gear, marine pollution, toxic algae blooms, collisions with large ships and predation by killer whales. In a sense, this is old-fashioned detective work, but the world they are working in is mostly hidden and inaccessible, where everything is moving all the time.\n\nOur research on whales is focused on listening. Using an underwater microphone, we can eavesdrop on whales, orcas and dolphins. Because they live in a largely dark world, they use sound to find food. navigate and communicate. We are monitoring changes in their communications over time to learn about their populations and the ecosystem they rely upon"
+        },
+        {
+          "id": "dhbb24-30-w-t2",
+          "shortLabel": "Part 2 · Chart Description",
+          "title": "Part 2 · Chart Description (15 pts)",
+          "paperPages": [
+            "/papers/le-khiet.jpg"
+          ],
+          "task": "task1",
+          "minWords": 150,
+          "prompt": "The graph and table below give information about water use worldwide and water consumption in two different countries. Summarize the information by selecting and reporting the main features and make comparisons where relevant.",
+          "tableData": {
+            "caption": "Water consumption in Brazil and Congo in 2000",
+            "headers": [
+              "Country",
+              "Population",
+              "Irrigated land",
+              "Water consumption per person"
+            ],
+            "rows": [
+              [
+                "Brazil",
+                "176 million",
+                "26,500 km²",
+                "359 m³"
+              ],
+              [
+                "Democratic Republic of Congo",
+                "5.2 million",
+                "100 km²",
+                "8 m³"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "dhbb24-30-w-t3",
+          "shortLabel": "Part 3 · Essay",
+          "title": "Part 3 · Academic Essay (30 pts)",
+          "task": "task2",
+          "minWords": 300,
+          "prompt": "Some people think that a school teacher’s role is to motive and inspire students. However, others believe that a teacher’s primary role is to pass on knowledge.\nWhat is your opinion?\nWrite an essay of 300 - 350 words to highlight your opinion on this matter. Give reasons and specific examples to support your opinion."
+        }
+      ]
+    }
+  ]
+}

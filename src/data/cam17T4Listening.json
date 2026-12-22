@@ -1,0 +1,441 @@
+{
+  "id": "cam17-t4-l",
+  "parts": [
+    {
+      "part": 1,
+      "title": "PART 1 · Questions 1–10",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD for each answer.",
+          "title": "Easy Life Cleaning Services",
+          "groups": [
+            {
+              "heading": "Basic cleaning package offered",
+              "items": [
+                {
+                  "text": "Cleaning all surfaces"
+                },
+                {
+                  "text": "Cleaning the {{1}} throughout the apartment"
+                },
+                {
+                  "text": "Cleaning shower, sinks, toilet etc."
+                }
+              ]
+            },
+            {
+              "heading": "Additional services agreed",
+              "items": [
+                {
+                  "text": "Every week",
+                  "subitems": [
+                    "Cleaning the {{2}}",
+                    "Ironing clothes – {{3}} only"
+                  ]
+                },
+                {
+                  "text": "Every month",
+                  "subitems": [
+                    "Cleaning all the {{4}} from the inside",
+                    "Washing down the {{5}}"
+                  ]
+                }
+              ]
+            },
+            {
+              "heading": "Other possibilities",
+              "items": [
+                {
+                  "text": "They can organise a plumber or an {{6}} if necessary."
+                },
+                {
+                  "text": "A special cleaning service is available for customers who are allergic to {{7}}."
+                }
+              ]
+            },
+            {
+              "heading": "Information on the cleaners",
+              "items": [
+                {
+                  "text": "Before being hired, all cleaners have a background check carried out by the {{8}}."
+                },
+                {
+                  "text": "References are required."
+                },
+                {
+                  "text": "All cleaners are given {{9}} for two weeks."
+                },
+                {
+                  "text": "Customers send a {{10}} after each visit."
+                },
+                {
+                  "text": "Usually, each customer has one regular cleaner."
+                }
+              ]
+            }
+          ],
+          "range": "Questions 1–10"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "PART 2 · Questions 11–20",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 11–14",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "items": [
+            {
+              "num": 11,
+              "prompt": "Many hotel managers are unaware that their staff often leave because of",
+              "options": [
+                [
+                  "A",
+                  "a lack of training."
+                ],
+                [
+                  "B",
+                  "long hours."
+                ],
+                [
+                  "C",
+                  "low pay."
+                ]
+              ]
+            },
+            {
+              "num": 12,
+              "prompt": "What is the impact of high staff turnover on managers?",
+              "options": [
+                [
+                  "A",
+                  "an increased workload"
+                ],
+                [
+                  "B",
+                  "low morale"
+                ],
+                [
+                  "C",
+                  "an inability to meet targets"
+                ]
+              ]
+            },
+            {
+              "num": 13,
+              "prompt": "What mistake should managers always avoid?",
+              "options": [
+                [
+                  "A",
+                  "failing to treat staff equally"
+                ],
+                [
+                  "B",
+                  "reorganising shifts without warning"
+                ],
+                [
+                  "C",
+                  "neglecting to have enough staff during busy periods"
+                ]
+              ]
+            },
+            {
+              "num": 14,
+              "prompt": "What unexpected benefit did Dunwich Hotel notice after improving staff retention rates?",
+              "options": [
+                [
+                  "A",
+                  "a fall in customer complaints"
+                ],
+                [
+                  "B",
+                  "an increase in loyalty club membership"
+                ],
+                [
+                  "C",
+                  "a rise in spending per customer"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 15–20",
+          "instructions": "Which way of reducing staff turnover was used in each of the following hotels? Write the correct letter, A, B or C, next to Questions 15–20.",
+          "boxTitle": "Ways of reducing staff turnover",
+          "boxOptions": [
+            [
+              "A",
+              "improving relationships and teamwork"
+            ],
+            [
+              "B",
+              "offering incentives and financial benefits"
+            ],
+            [
+              "C",
+              "providing career opportunities"
+            ]
+          ],
+          "items": [
+            {
+              "num": 15,
+              "label": "The Sun Club"
+            },
+            {
+              "num": 16,
+              "label": "The Portland"
+            },
+            {
+              "num": 17,
+              "label": "Bluewater Hotels"
+            },
+            {
+              "num": 18,
+              "label": "Pentlow Hotels"
+            },
+            {
+              "num": 19,
+              "label": "Green Planet"
+            },
+            {
+              "num": 20,
+              "label": "The Amesbury"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "title": "PART 3 · Questions 21–30",
+      "blocks": [
+        {
+          "kind": "choose_two",
+          "range": "Questions 21–22",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO points do Thomas and Jeanne make about Thomas’s sporting activities at school?",
+          "qNums": [
+            21,
+            22
+          ],
+          "options": [
+            [
+              "A",
+              "He should have felt more positive about them."
+            ],
+            [
+              "B",
+              "The training was too challenging for him."
+            ],
+            [
+              "C",
+              "He could have worked harder at them."
+            ],
+            [
+              "D",
+              "His parents were disappointed in him."
+            ],
+            [
+              "E",
+              "His fellow students admired him."
+            ]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 23 and 24",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO feelings did Thomas experience when he was in Kenya?",
+          "qNums": [
+            23,
+            24
+          ],
+          "options": [
+            [
+              "A",
+              "disbelief"
+            ],
+            [
+              "B",
+              "relief"
+            ],
+            [
+              "C",
+              "stress"
+            ],
+            [
+              "D",
+              "gratitude"
+            ],
+            [
+              "E",
+              "homesickness"
+            ]
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 25–30",
+          "instructions": "What comment do the students make about the development of each of the following items of sporting equipment? Choose SIX answers from the box and write the correct letter, A–H, next to Questions 25–30.",
+          "boxTitle": "Comments about the development of the equipment",
+          "boxOptions": [
+            [
+              "A",
+              "It could cause excessive sweating."
+            ],
+            [
+              "B",
+              "The material was being mass produced for another purpose."
+            ],
+            [
+              "C",
+              "People often needed to make their own."
+            ],
+            [
+              "D",
+              "It often had to be replaced."
+            ],
+            [
+              "E",
+              "The material was expensive."
+            ],
+            [
+              "F",
+              "It was unpopular among spectators."
+            ],
+            [
+              "G",
+              "It caused injuries."
+            ],
+            [
+              "H",
+              "No one using it liked it at first."
+            ]
+          ],
+          "items": [
+            {
+              "num": 25,
+              "label": "the table tennis bat"
+            },
+            {
+              "num": 26,
+              "label": "the cricket helmet"
+            },
+            {
+              "num": 27,
+              "label": "the cycle helmet"
+            },
+            {
+              "num": 28,
+              "label": "the golf club"
+            },
+            {
+              "num": 29,
+              "label": "the hockey stick"
+            },
+            {
+              "num": 30,
+              "label": "the football"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "title": "PART 4 · Questions 31–40",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "Maple syrup",
+          "groups": [
+            {
+              "heading": "What is maple syrup?",
+              "items": [
+                {
+                  "text": "made from the sap of the maple tree"
+                },
+                {
+                  "text": "added to food or used in cooking"
+                },
+                {
+                  "text": "colour described as {{31}}"
+                },
+                {
+                  "text": "very {{32}} compared to refined sugar"
+                }
+              ]
+            },
+            {
+              "heading": "The maple tree",
+              "items": [
+                {
+                  "text": "has many species"
+                },
+                {
+                  "text": "needs sunny days and cool nights"
+                },
+                {
+                  "text": "maple leaf has been on the Canadian flag since 1964"
+                },
+                {
+                  "text": "needs moist soil but does not need fertiliser as well"
+                },
+                {
+                  "text": "best growing conditions and {{33}} are in Canada and North America"
+                }
+              ]
+            },
+            {
+              "heading": "Early maple sugar producers",
+              "items": [
+                {
+                  "text": "made holes in the tree trunks"
+                },
+                {
+                  "text": "used hot {{34}} to heat the sap"
+                },
+                {
+                  "text": "used tree bark to make containers for collection"
+                },
+                {
+                  "text": "sweetened food and drink with sugar"
+                }
+              ]
+            },
+            {
+              "heading": "Today’s maple syrup",
+              "items": [
+                {
+                  "text": "The trees",
+                  "subitems": [
+                    "Tree trunks may not have the correct {{35}} until they have been growing for 40 years.",
+                    "The changing temperature and movement of water within the tree produces the sap."
+                  ]
+                },
+                {
+                  "text": "The production",
+                  "subitems": [
+                    "A tap is drilled into the trunk and a {{36}} carries the sap into a bucket.",
+                    "Large pans of sap called evaporators are heated by means of a {{37}}.",
+                    "A lot of {{38}} is produced during the evaporation process.",
+                    "‘Sugar sand’ is removed because it makes the syrup look {{39}} and affects the taste.",
+                    "The syrup is ready for use.",
+                    "A huge quantity of sap is needed to make a {{40}} of maple syrup."
+                  ]
+                }
+              ]
+            }
+          ],
+          "range": "Questions 31–40"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+[
+  {
+    "id": "cam17-t3-s",
+    "examMode": "ielts",
+    "source": "Cambridge IELTS 17 · Test 3 Speaking (Parts 1–3)",
+    "title": "Drinks, Public Monuments & Architecture",
+    "turns": [
+      {
+        "id": "cam17-t3-p1a",
+        "label": "Part 1 — Warm-Up Interview",
+        "partLabel": "Part 1 · Introduction",
+        "prompt": "Let's talk about drinks. What do you like to drink with your dinner? Why? Do you drink a lot of water every day? Why or why not?",
+        "speakSec": 45
+      },
+      {
+        "id": "cam17-t3-p1b",
+        "label": "Part 1 — Everyday Preferences",
+        "partLabel": "Part 1 · Follow-Up",
+        "prompt": "Do you prefer drinking tea or coffee? Why? If people visit you in your home, what do you usually offer them to drink? Why or why not?",
+        "speakSec": 45
+      },
+      {
+        "cueCardBullets": [
+          "what this monument is",
+          "where this monument is",
+          "what it looks like",
+          "and explain why you like this monument."
+        ],
+        "id": "cam17-t3-p2",
+        "label": "Part 2 — Individual Long Turn",
+        "partLabel": "Part 2 · Cue Card",
+        "prepSec": 60,
+        "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a monument (e.g., a statue or sculpture) that you like.",
+        "speakSec": 120
+      },
+      {
+        "id": "cam17-t3-p3",
+        "label": "Part 3 — Abstract Discussion",
+        "partLabel": "Part 3 · Discussion",
+        "prompt": "Let's discuss public monuments and architecture. What kinds of monuments do tourists in your country enjoy visiting? Why do you think there are often statues of famous people in public places? Do you agree that old monuments and buildings should always be preserved? Now let's talk about architecture. Why is architecture such a popular university subject? In what ways has the design of homes changed in recent years? To what extent does the design of buildings affect people's moods?",
+        "speakSec": 180
+      }
+    ]
+  },
+  {
+    "id": "cam17-t4-s",
+    "examMode": "ielts",
+    "source": "Cambridge IELTS 17 · Test 4 Speaking (Parts 1–3)",
+    "title": "Maps, Doing Things in a Hurry & Managing Time",
+    "turns": [
+      {
+        "id": "cam17-t4-p1a",
+        "label": "Part 1 — Warm-Up Interview",
+        "partLabel": "Part 1 · Introduction",
+        "prompt": "Let's talk about maps. Do you think it's better to use a paper map or a map on your phone? Why? When was the last time you needed to use a map? Why or why not?",
+        "speakSec": 45
+      },
+      {
+        "id": "cam17-t4-p1b",
+        "label": "Part 1 — Everyday Preferences",
+        "partLabel": "Part 1 · Follow-Up",
+        "prompt": "If you visit a new city, do you always use a map to find your way around? Why or why not? In general, do you find it easy to read maps? Why or why not?",
+        "speakSec": 45
+      },
+      {
+        "cueCardBullets": [
+          "what you had to do",
+          "why you had to do this in a hurry",
+          "how well you did this",
+          "and explain how you felt about having to do this in a hurry."
+        ],
+        "id": "cam17-t4-p2",
+        "label": "Part 2 — Individual Long Turn",
+        "partLabel": "Part 2 · Cue Card",
+        "prepSec": 60,
+        "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe an occasion when you had to do something in a hurry.",
+        "speakSec": 120
+      },
+      {
+        "id": "cam17-t4-p3",
+        "label": "Part 3 — Abstract Discussion",
+        "partLabel": "Part 3 · Discussion",
+        "prompt": "Let's discuss arriving late and managing study time. Do you think it's OK to arrive late when meeting a friend? What should happen to people who arrive late for work? Can you suggest how people can make sure they don't arrive late? Now let's talk about managing study time. Is it better to study for long periods or in shorter blocks of time? What are the likely effects of students not managing their study time well? How important is it for students to have enough leisure time?",
+        "speakSec": 180
+      }
+    ]
+  },
+  {
+    "id": "cam21-t3-s",
+    "examMode": "ielts",
+    "source": "Cambridge IELTS 21 · Test 3 Speaking (Parts 1–3)",
+    "title": "Spending and Saving Money, Gardens & Gardening",
+    "turns": [
+      {
+        "id": "cam21-t3-p1a",
+        "label": "Part 1 — Warm-Up Interview",
+        "partLabel": "Part 1 · Introduction",
+        "prompt": "Let's talk about spending and saving money. When you go shopping, do you usually pay for things by cash or by card? Are you generally careful about how much money you spend?",
+        "speakSec": 45
+      },
+      {
+        "id": "cam21-t3-p1b",
+        "label": "Part 1 — Everyday Preferences",
+        "partLabel": "Part 1 · Follow-Up",
+        "prompt": "Have you ever spent money on something you didn't need? How important is it to you to save money for the future?",
+        "speakSec": 45
+      },
+      {
+        "cueCardBullets": [
+          "where this garden or park is",
+          "how big it is",
+          "what you saw in this garden/park",
+          "and explain why you think this garden/park is interesting."
+        ],
+        "id": "cam21-t3-p2",
+        "label": "Part 2 — Individual Long Turn",
+        "partLabel": "Part 2 · Cue Card",
+        "prepSec": 60,
+        "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe an interesting garden or park you have seen.",
+        "speakSec": 120
+      },
+      {
+        "id": "cam21-t3-p3",
+        "label": "Part 3 — Abstract Discussion",
+        "partLabel": "Part 3 · Discussion",
+        "prompt": "Let's discuss homes and gardens and gardening as a hobby. What are the advantages of having a home with a garden? How could people living in apartment blocks grow plants and vegetables? How interested are people in your country in TV shows and magazines about gardens? Now let's talk about gardening as a hobby. Do you think that gardening is a hobby mainly for older people? What are the benefits for people of gardening as a hobby? Will gardening be a more popular hobby in the future?",
+        "speakSec": 180
+      }
+    ]
+  },
+  {
+    "id": "cam21-t4-s",
+    "examMode": "ielts",
+    "source": "Cambridge IELTS 21 · Test 4 Speaking (Parts 1–3)",
+    "title": "Bread, Competitive People & Sporting Competitions",
+    "turns": [
+      {
+        "id": "cam21-t4-p1a",
+        "label": "Part 1 — Warm-Up Interview",
+        "partLabel": "Part 1 · Introduction",
+        "prompt": "Let's talk about bread. When do you usually eat bread? How important is bread in your culture?",
+        "speakSec": 45
+      },
+      {
+        "id": "cam21-t4-p1b",
+        "label": "Part 1 — Everyday Preferences",
+        "partLabel": "Part 1 · Follow-Up",
+        "prompt": "Have you tried any kinds of bread from other countries? Would you be interested in learning how to make bread?",
+        "speakSec": 45
+      },
+      {
+        "cueCardBullets": [
+          "who this person is",
+          "what this person is competitive about",
+          "how successful this person is",
+          "and explain why you think this person is so competitive."
+        ],
+        "id": "cam21-t4-p2",
+        "label": "Part 2 — Individual Long Turn",
+        "partLabel": "Part 2 · Cue Card",
+        "prepSec": 60,
+        "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a person you know who is very competitive.",
+        "speakSec": 120
+      },
+      {
+        "id": "cam21-t4-p3",
+        "label": "Part 3 — Abstract Discussion",
+        "partLabel": "Part 3 · Discussion",
+        "prompt": "Let's discuss competitions and being competitive in sports. What kinds of competitions do people like to enter in your country? What do you think is the best kind of prize to win in a competition? Why do people like watching quiz shows and other competitions on TV? Now let's talk about being competitive in sports. How important is it to be very competitive at sport? Do you think sportspeople perform better when they play against competitors who are stronger than they are? Why do some people think that taking part in sport is more important than winning?",
+        "speakSec": 180
+      }
+    ]
+  }
+]

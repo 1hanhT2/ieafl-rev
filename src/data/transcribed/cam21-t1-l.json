@@ -1,0 +1,209 @@
+{
+  "id": "cam21-t1-l",
+  "kind": "ielts-listening",
+  "source": "Cambridge IELTS 21 · Test 1",
+  "parts": [
+    {
+      "part": 1,
+      "title": "PART 1 · Questions 1–10",
+      "blocks": [
+        {
+          "kind": "table",
+          "instructions": "Complete the table below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "title": "Oyster Bay Sailing Club Courses",
+          "headers": ["Name of course", "What you learn", "Cost", "Other information"],
+          "rows": [
+            ["Taster day", "introduction to sailing", "£120 if booking one place", "small groups (max {{1}} people)"],
+            ["Level 1", "basic theory e.g. understanding the {{2}} and tides; basic sailing skills including {{3}}", "£200; {{4}} available for club members; all inclusive (plus a useful {{5}})", "a {{6}} at the end of the course for all participants"]
+          ]
+        },
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "General information",
+          "groups": [
+            {
+              "heading": "General information",
+              "items": [
+                { "text": "Participants must be able to swim." },
+                { "text": "Bring suitable clothing, a {{7}} and toiletries (e.g. shampoo)." },
+                { "text": "There is a {{8}} at the club." },
+                { "text": "Online training {{9}} are recommended." },
+                { "text": "{{10}} are available for course participants." }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "PART 2 · Questions 11–20",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 11–16",
+          "title": "Working as a makeup trainee",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "items": [
+            {
+              "num": 11,
+              "prompt": "What should trainees always expect to get when working on low budget short films?",
+              "options": [["A", "travel expenses"], ["B", "a minimum wage"], ["C", "meals"]]
+            },
+            {
+              "num": 12,
+              "prompt": "According to the speaker, on big budget films trainees may get experience of",
+              "options": [["A", "makeup for special effects."], ["B", "working with different ethnicities."], ["C", "creating a variety of hair styles."]]
+            },
+            {
+              "num": 13,
+              "prompt": "The speaker says a problem for makeup artists is",
+              "options": [["A", "dealing with difficult directors."], ["B", "being shouted at by their supervisor."], ["C", "waiting around for hours doing nothing."]]
+            },
+            {
+              "num": 14,
+              "prompt": "How did the speaker feel when she met famous actors for the first time?",
+              "options": [["A", "very shy"], ["B", "very proud"], ["C", "very disappointed"]]
+            },
+            {
+              "num": 15,
+              "prompt": "What advice does the speaker give about makeup kits?",
+              "options": [["A", "Always carry a basic kit with you."], ["B", "Only buy the best products for a makeup kit."], ["C", "Ask other makeup artists to check your kit."]]
+            },
+            {
+              "num": 16,
+              "prompt": "What advice does the speaker give about creating a portfolio?",
+              "options": [["A", "Keep print and digital photos."], ["B", "Only include a small selection of photos."], ["C", "Get permission to use photos."]]
+            }
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 17–20",
+          "instructions": "Write the correct letter, A, B, or C, next to Questions 17–20.",
+          "prompt": "What ability is required for each of the following duties?",
+          "boxTitle": "Ability",
+          "boxOptions": [["A", "being well-organised"], ["B", "being flexible"], ["C", "working quickly"]],
+          "items": [
+            { "num": 17, "label": "Prepping an actor" },
+            { "num": 18, "label": "Continuity" },
+            { "num": 19, "label": "General" },
+            { "num": 20, "label": "Applying makeup" }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "title": "PART 3 · Questions 21–30",
+      "blocks": [
+        {
+          "kind": "choose_two",
+          "range": "Questions 21 and 22",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO features of the lecture on ocean biodiversity had the greatest impact on the students?",
+          "qNums": [21, 22],
+          "options": [
+            ["A", "the references to local problems"],
+            ["B", "the broad focus of the examples"],
+            ["C", "the practical suggestions for solutions"],
+            ["D", "the type of issues discussed"],
+            ["E", "the implications for government policy"]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 23 and 24",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO details about the research project particularly impressed the students?",
+          "qNums": [23, 24],
+          "options": [
+            ["A", "the team's previous successes"],
+            ["B", "its wide geographical scale"],
+            ["C", "the use of new technology"],
+            ["D", "the extensive statistical evidence"],
+            ["E", "the large range of specialists involved"]
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 25–30",
+          "instructions": "Choose SIX answers from the box and write the correct letter, A–H, next to Questions 25–30.",
+          "prompt": "What is the students' opinion of each of the following resources related to ocean biodiversity?",
+          "boxTitle": "Opinions",
+          "boxOptions": [
+            ["A", "This is aimed at a very specialist audience."],
+            ["B", "This is now rather outdated."],
+            ["C", "This was an effective description of a new danger."],
+            ["D", "This suggests possible ways to improve the situation."],
+            ["E", "This does not give a balanced account."],
+            ["F", "This is too predictable to be useful."],
+            ["G", "This gives insufficient evidence for its claims."],
+            ["H", "This gives a clear explanation of the problems."]
+          ],
+          "items": [
+            { "num": 25, "label": "Article on invasive lionfish" },
+            { "num": 26, "label": "Documentary on microplastics" },
+            { "num": 27, "label": "Podcast on ocean pollution" },
+            { "num": 28, "label": "Book on coastal ecosystems" },
+            { "num": 29, "label": "Article on metal toxicity" },
+            { "num": 30, "label": "Podcast on floating marine cities" }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "title": "PART 4 · Questions 31–40",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "Sources of rubber",
+          "groups": [
+            {
+              "heading": "Three resources which are essential for industrial civilisation",
+              "items": [
+                { "text": "{{31}}" },
+                { "text": "fossil fuels" },
+                { "text": "rubber" }
+              ]
+            },
+            {
+              "heading": "Natural rubber",
+              "items": [
+                { "text": "This mainly comes from the Para rubber tree, now cultivated in South-East Asia." },
+                { "text": "The supply is limited because" },
+                { "text": "the growth of the tree is {{32}}." },
+                { "text": "production cannot easily be adjusted because of increasing or decreasing {{33}}." },
+                { "text": "the tree only grows near the {{34}}." },
+                { "text": "extracting the latex (rubber) is labour-intensive" },
+                { "text": "it is very difficult to {{35}} rubber after production." },
+                { "text": "New threats include" },
+                { "text": "lack of genetic diversity, leading to danger of disease caused by a {{36}}." },
+                { "text": "a shift to the cultivation of palm oil" },
+                { "text": "extreme {{37}} events." }
+              ]
+            },
+            {
+              "heading": "Synthetic rubber",
+              "items": [
+                { "text": "may be used for engine parts and cooking utensils" },
+                { "text": "is less {{38}} than natural rubber" },
+                { "text": "is unsuitable for many purposes e.g. the tyres of aircraft." }
+              ]
+            },
+            {
+              "heading": "An alternative source of natural rubber",
+              "items": [
+                { "text": "A wild flower (a type of dandelion) has rubber in its {{39}}." },
+                { "text": "It can be grown in many locations and does not require good {{40}}." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

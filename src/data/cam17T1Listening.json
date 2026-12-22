@@ -1,0 +1,518 @@
+{
+  "id": "cam17-t1-l",
+  "parts": [
+    {
+      "part": 1,
+      "title": "PART 1 · Questions 1–10",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "title": "Buckworth Conservation Group",
+          "groups": [
+            {
+              "heading": "Regular activities — Beach",
+              "items": [
+                {
+                  "text": "making sure the beach does not have {{1}} on it"
+                },
+                {
+                  "text": "no {{2}}"
+                }
+              ]
+            },
+            {
+              "heading": "Regular activities — Nature reserve",
+              "items": [
+                {
+                  "text": "maintaining paths"
+                },
+                {
+                  "text": "nesting boxes for birds installed"
+                },
+                {
+                  "text": "next task is taking action to attract {{3}} to the place"
+                },
+                {
+                  "text": "identifying types of {{4}}"
+                },
+                {
+                  "text": "building a new {{5}}"
+                }
+              ]
+            },
+            {
+              "heading": "Forthcoming events — Saturday",
+              "items": [
+                {
+                  "text": "meet at Dunsmore Beach car park"
+                },
+                {
+                  "text": "walk across the sands and reach the {{6}}"
+                },
+                {
+                  "text": "take a picnic"
+                },
+                {
+                  "text": "wear appropriate {{7}}"
+                }
+              ]
+            },
+            {
+              "heading": "Forthcoming events — Woodwork session",
+              "items": [
+                {
+                  "text": "suitable for {{8}} to participate in"
+                },
+                {
+                  "text": "making {{9}} out of wood"
+                },
+                {
+                  "text": "17th, from 10 a.m. to 3 p.m."
+                },
+                {
+                  "text": "cost of session (no camping): £{{10}}"
+                }
+              ]
+            }
+          ],
+          "range": "Questions 1–10"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "PART 2 · Questions 11–20",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 11–14",
+          "title": "Boat trip round Tasmania",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "items": [
+            {
+              "num": 11,
+              "prompt": "What is the maximum number of people who can stand on each side of the boat?",
+              "options": [
+                [
+                  "A",
+                  "9"
+                ],
+                [
+                  "B",
+                  "15"
+                ],
+                [
+                  "C",
+                  "18"
+                ]
+              ]
+            },
+            {
+              "num": 12,
+              "prompt": "What colour are the tour boats?",
+              "options": [
+                [
+                  "A",
+                  "dark red"
+                ],
+                [
+                  "B",
+                  "jet black"
+                ],
+                [
+                  "C",
+                  "light green"
+                ]
+              ]
+            },
+            {
+              "num": 13,
+              "prompt": "Which lunchbox is suitable for someone who doesn't eat meat or fish?",
+              "options": [
+                [
+                  "A",
+                  "Lunchbox 1"
+                ],
+                [
+                  "B",
+                  "Lunchbox 2"
+                ],
+                [
+                  "C",
+                  "Lunchbox 3"
+                ]
+              ]
+            },
+            {
+              "num": 14,
+              "prompt": "What should people do with their litter?",
+              "options": [
+                [
+                  "A",
+                  "take it home"
+                ],
+                [
+                  "B",
+                  "hand it to a member of staff"
+                ],
+                [
+                  "C",
+                  "put it in the bins provided on the boat"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 15 and 16",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO features of the lighthouse does Lou mention?",
+          "qNums": [
+            15,
+            16
+          ],
+          "options": [
+            [
+              "A",
+              "why it was built"
+            ],
+            [
+              "B",
+              "who built it"
+            ],
+            [
+              "C",
+              "how long it took to build"
+            ],
+            [
+              "D",
+              "who staffed it"
+            ],
+            [
+              "E",
+              "what it was built with"
+            ]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 17 and 18",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO types of creature might come close to the boat?",
+          "qNums": [
+            17,
+            18
+          ],
+          "options": [
+            [
+              "A",
+              "sea eagles"
+            ],
+            [
+              "B",
+              "fur seals"
+            ],
+            [
+              "C",
+              "dolphins"
+            ],
+            [
+              "D",
+              "whales"
+            ],
+            [
+              "E",
+              "penguins"
+            ]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 19 and 20",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO points does Lou make about the caves?",
+          "qNums": [
+            19,
+            20
+          ],
+          "options": [
+            [
+              "A",
+              "Only large tourist boats can visit them."
+            ],
+            [
+              "B",
+              "The entrances to them are often blocked."
+            ],
+            [
+              "C",
+              "It is too dangerous for individuals to go near them."
+            ],
+            [
+              "D",
+              "Someone will explain what is inside them."
+            ],
+            [
+              "E",
+              "They cannot be reached on foot."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "title": "PART 3 · Questions 21–30",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 21–26",
+          "title": "Work experience for veterinary science students",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "items": [
+            {
+              "num": 21,
+              "prompt": "What problem did both Diana and Tim have when arranging their work experience?",
+              "options": [
+                [
+                  "A",
+                  "making initial contact with suitable farms"
+                ],
+                [
+                  "B",
+                  "organising transport to and from the farm"
+                ],
+                [
+                  "C",
+                  "finding a placement for the required length of time"
+                ]
+              ]
+            },
+            {
+              "num": 22,
+              "prompt": "Tim was pleased to be able to help",
+              "options": [
+                [
+                  "A",
+                  "a lamb that had a broken leg."
+                ],
+                [
+                  "B",
+                  "a sheep that was having difficulty giving birth."
+                ],
+                [
+                  "C",
+                  "a newly born lamb that was having trouble feeding."
+                ]
+              ]
+            },
+            {
+              "num": 23,
+              "prompt": "Diana says the sheep on her farm",
+              "options": [
+                [
+                  "A",
+                  "were of various different varieties."
+                ],
+                [
+                  "B",
+                  "were mainly reared for their meat."
+                ],
+                [
+                  "C",
+                  "had better quality wool than sheep on the hills."
+                ]
+              ]
+            },
+            {
+              "num": 24,
+              "prompt": "What did the students learn about adding supplements to chicken feed?",
+              "options": [
+                [
+                  "A",
+                  "These should only be given if specially needed."
+                ],
+                [
+                  "B",
+                  "It is worth paying extra for the most effective ones."
+                ],
+                [
+                  "C",
+                  "The amount given at one time should be limited."
+                ]
+              ]
+            },
+            {
+              "num": 25,
+              "prompt": "What happened when Diana was working with dairy cows?",
+              "options": [
+                [
+                  "A",
+                  "She identified some cows incorrectly."
+                ],
+                [
+                  "B",
+                  "She accidentally threw some milk away."
+                ],
+                [
+                  "C",
+                  "She made a mistake when storing milk."
+                ]
+              ]
+            },
+            {
+              "num": 26,
+              "prompt": "What did both farmers mention about vets and farming?",
+              "options": [
+                [
+                  "A",
+                  "Vets are failing to cope with some aspects of animal health."
+                ],
+                [
+                  "B",
+                  "There needs to be a fundamental change in the training of vets."
+                ],
+                [
+                  "C",
+                  "Some jobs could be done by the farmer rather than by a vet."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 27–30",
+          "instructions": "What opinion do the students give about each of the following modules on their veterinary science course? Choose FOUR answers from the box and write the correct letter, A–F, next to questions 27–30.",
+          "boxTitle": "Opinions",
+          "boxOptions": [
+            [
+              "A",
+              "Tim found this easier than expected."
+            ],
+            [
+              "B",
+              "Tim thought this was not very clearly organised."
+            ],
+            [
+              "C",
+              "Diana may do some further study on this."
+            ],
+            [
+              "D",
+              "They both found the reading required for this was difficult."
+            ],
+            [
+              "E",
+              "Tim was shocked at something he learned on this module."
+            ],
+            [
+              "F",
+              "They were both surprised how little is known about some aspects of this."
+            ]
+          ],
+          "items": [
+            {
+              "num": 27,
+              "label": "Medical terminology"
+            },
+            {
+              "num": 28,
+              "label": "Diet and nutrition"
+            },
+            {
+              "num": 29,
+              "label": "Animal disease"
+            },
+            {
+              "num": 30,
+              "label": "Wildlife medication"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "title": "PART 4 · Questions 31–40",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "Labyrinths",
+          "groups": [
+            {
+              "heading": "Definition",
+              "items": [
+                {
+                  "text": "a winding spiral path leading to a central area"
+                }
+              ]
+            },
+            {
+              "heading": "Labyrinths compared with mazes",
+              "items": [
+                {
+                  "text": "Mazes are a type of {{31}}",
+                  "subitems": [
+                    "{{32}} is needed to navigate through a maze",
+                    "the word ‘maze’ is derived from a word meaning a feeling of {{33}}"
+                  ]
+                },
+                {
+                  "text": "Labyrinths represent a journey through life",
+                  "subitems": [
+                    "they have frequently been used in {{34}} and prayer"
+                  ]
+                }
+              ]
+            },
+            {
+              "heading": "Early examples of the labyrinth spiral",
+              "items": [
+                {
+                  "text": "Ancient carvings on {{35}} have been found across many cultures"
+                },
+                {
+                  "text": "The Pima, a Native American tribe, wove the symbol on baskets"
+                },
+                {
+                  "text": "Ancient Greeks used the symbol on {{36}}"
+                }
+              ]
+            },
+            {
+              "heading": "Walking labyrinths",
+              "items": [
+                {
+                  "text": "The largest surviving example of a turf labyrinth once had a big {{37}} at its centre"
+                }
+              ]
+            },
+            {
+              "heading": "Labyrinths nowadays",
+              "items": [
+                {
+                  "text": "Believed to have a beneficial impact on mental and physical health, e.g., walking a maze can reduce a person's {{38}} rate"
+                },
+                {
+                  "text": "Used in medical and health and fitness settings and also prisons"
+                },
+                {
+                  "text": "Popular with patients, visitors and staff in hospitals",
+                  "subitems": [
+                    "patients who can't walk can use ‘finger labyrinths’ made from {{39}}",
+                    "research has shown that Alzheimer's sufferers experience less {{40}}"
+                  ]
+                }
+              ]
+            }
+          ],
+          "range": "Questions 31–40"
+        }
+      ]
+    }
+  ]
+}

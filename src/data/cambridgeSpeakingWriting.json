@@ -1,0 +1,876 @@
+{
+  "pairs": [
+    {
+      "book": 15,
+      "test": 1,
+      "speakingId": "cam15-t1-s",
+      "writingId": "cam15-t1-w2",
+      "speakingTitle": "Email, Hotels & Hospitality Careers",
+      "writingTitle": "Home Ownership vs. Renting"
+    },
+    {
+      "book": 15,
+      "test": 2,
+      "speakingId": "cam15-t2-s",
+      "writingId": "cam15-t2-w2",
+      "speakingTitle": "Languages, Online Shopping & Consumerism",
+      "writingTitle": "Future of Printed Newspapers and Books"
+    },
+    {
+      "book": 16,
+      "test": 1,
+      "speakingId": "cam16-t1-s",
+      "writingId": "cam16-t1-w2",
+      "speakingTitle": "Study & Work Companions, Tourist Attractions & International Tourism",
+      "writingTitle": "Researching the History of Homes and Buildings"
+    },
+    {
+      "book": 16,
+      "test": 2,
+      "speakingId": "cam16-t2-s",
+      "writingId": "cam16-t2-w2",
+      "speakingTitle": "Flowers & Plants, Product Reviews & Customer Service",
+      "writingTitle": "Product Novelty in Advertising"
+    },
+    {
+      "book": 17,
+      "test": 1,
+      "speakingId": "cam17-t1-s",
+      "writingId": "cam17-t1-w2",
+      "speakingTitle": "History, Childhood Neighbourhood & City Living",
+      "writingTitle": "Taking Risks in Life and Work"
+    },
+    {
+      "book": 17,
+      "test": 2,
+      "speakingId": "cam17-t2-s",
+      "writingId": "cam17-t2-w2",
+      "speakingTitle": "Reading, Visiting Big Cities & Urban Growth",
+      "writingTitle": "Children and Daily Smartphone Use"
+    },
+    {
+      "book": 18,
+      "test": 1,
+      "speakingId": "cam18-t1-s",
+      "writingId": "cam18-t1-w2",
+      "speakingTitle": "Paying Bills, Preparing Food & Cooking",
+      "writingTitle": "The Most Important Aim of Science"
+    },
+    {
+      "book": 18,
+      "test": 2,
+      "speakingId": "cam18-t2-s",
+      "writingId": "cam18-t2-w2",
+      "speakingTitle": "Science, Tourist Attractions & The Holiday Industry",
+      "writingTitle": "Additional Subjects vs. Qualification Focus"
+    },
+    {
+      "book": 19,
+      "test": 1,
+      "speakingId": "cam19-t1-s",
+      "writingId": "cam19-t1-w2",
+      "speakingTitle": "International Food, Good Laws & Legal Profession",
+      "writingTitle": "Competition vs. Cooperation"
+    },
+    {
+      "book": 19,
+      "test": 2,
+      "speakingId": "cam19-t2-s",
+      "writingId": "cam19-t2-w2",
+      "speakingTitle": "Plane Travel, Award Winners & Rewards",
+      "writingTitle": "Shorter Working Week & Longer Weekend"
+    },
+    {
+      "book": 20,
+      "test": 1,
+      "speakingId": "cam20-t1-s",
+      "writingId": "cam20-t1-w2",
+      "speakingTitle": "Walking, Plays & Films, and Theatre & Acting",
+      "writingTitle": "Access to Free Clean Water"
+    },
+    {
+      "book": 20,
+      "test": 2,
+      "speakingId": "cam20-t2-s",
+      "writingId": "cam20-t2-w2",
+      "speakingTitle": "Fruit, Changing Plans & Career Choices",
+      "writingTitle": "Length of School Summer Holidays"
+    },
+    {
+      "book": 21,
+      "test": 1,
+      "speakingId": "cam21-t1-s",
+      "writingId": "cam21-t1-w2",
+      "speakingTitle": "Hairstyles, Tourist Information & Holiday Attractions",
+      "writingTitle": "Tall Apartment Blocks in Large Cities"
+    },
+    {
+      "book": 21,
+      "test": 2,
+      "speakingId": "cam21-t2-s",
+      "writingId": "cam21-t2-w2",
+      "speakingTitle": "Cities, Unbelievable Information & Honesty",
+      "writingTitle": "Theatres & Cinemas in the Digital Age"
+    }
+  ],
+  "speakingTests": [
+    {
+      "id": "cam15-t1-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 15 · Test 1 Speaking (Parts 1–3)",
+      "title": "Email, Hotels & Hospitality Careers",
+      "turns": [
+        {
+          "id": "cam15-t1-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about email. What kinds of emails do you receive about your work or studies, and do you prefer to email, phone or text your friends? Why?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam15-t1-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Do you reply to emails and messages as soon as you receive them, and why or why not? Also, are you happy to receive emails that are advertising things?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "where this hotel is",
+            "what this hotel looks like",
+            "what facilities this hotel has",
+            "and explain whether you think this is a nice hotel to stay in."
+          ],
+          "id": "cam15-t1-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a hotel that you know.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam15-t1-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Let's talk more broadly about hotels. What things are important when people are choosing a hotel, and do you think hotel work is a good career for life?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam15-t2-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 15 · Test 2 Speaking (Parts 1–3)",
+      "title": "Languages, Online Shopping & Consumerism",
+      "turns": [
+        {
+          "id": "cam15-t2-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about languages. How many languages can you speak, and how useful do you think English will be to you in your future? Why or why not?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam15-t2-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "What do you remember about learning languages at school, and what do you think would be the hardest language for you to learn, and why?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "what the website is",
+            "what you bought from this website",
+            "how satisfied you were with what you bought",
+            "and explain what you liked or disliked about using this website."
+          ],
+          "id": "cam15-t2-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a website that you bought something from.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam15-t2-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Let's discuss online shopping and consumerism. Why do you think online shopping has become so popular nowadays, and do you believe the benefits of a consumer society outweigh the disadvantages?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam16-t1-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 16 · Test 1 Speaking (Parts 1–3)",
+      "title": "Study & Work Companions, Tourist Attractions & International Tourism",
+      "turns": [
+        {
+          "id": "cam16-t1-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about the people you study or work with. Who do you spend most time studying or working with, and why? Also, what kinds of things do you study or work on with other people?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam16-t1-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Are there times when you study or work better by yourself, and why or why not? Also, is it important to like the people you study or work with?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "what this tourist attraction is",
+            "when and why you visited it",
+            "what you did there",
+            "and explain why you enjoyed visiting this tourist attraction."
+          ],
+          "id": "cam16-t1-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a tourist attraction you enjoyed visiting.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam16-t1-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "How do the types of tourist attractions that younger people like to visit compare with those that older people like to visit? And looking at the bigger picture, why is tourism important to a country?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam16-t2-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 16 · Test 2 Speaking (Parts 1–3)",
+      "title": "Flowers & Plants, Product Reviews & Customer Service",
+      "turns": [
+        {
+          "id": "cam16-t2-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about flowers and plants. Do you have a favourite flower or plant, and why? Also, what kinds of flowers and plants grow near where you live?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam16-t2-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Is it important to you to have flowers and plants in your home, and why or why not? Also, have you ever bought flowers for someone else?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "where you read the review",
+            "what the product or service was",
+            "what information the review gave about the product or service",
+            "and explain what you did as a result of reading this review."
+          ],
+          "id": "cam16-t2-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a review you read about a product or service.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam16-t2-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Let's discuss online reviews and customer service. Do you think that online reviews are good for both shoppers and companies? Also, how important is it for companies to take all customer complaints seriously?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam17-t1-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 17 · Test 1 Speaking (Parts 1–3)",
+      "title": "History, Childhood Neighbourhood & City Living",
+      "turns": [
+        {
+          "id": "cam17-t1-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about history. What did you study in history lessons when you were at school, and did you enjoy studying history at school? Why or why not?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam17-t1-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "How often do you watch TV programmes about history now, and why? Also, what period in history would you like to learn more about, and why?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "where in your town/city the neighbourhood was",
+            "what kind of people lived there",
+            "what it was like to live in this neighbourhood",
+            "and explain whether you would like to live in this neighbourhood in the future."
+          ],
+          "id": "cam17-t1-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe the neighbourhood you lived in when you were a child.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam17-t1-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Let's move on to discuss neighbours and city living. How important do you think it is to have good neighbours, and which facilities do you think are most important to people living in cities?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam17-t2-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 17 · Test 2 Speaking (Parts 1–3)",
+      "title": "Reading, Visiting Big Cities & Urban Growth",
+      "turns": [
+        {
+          "id": "cam17-t2-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about reading. Did you have a favourite book when you were a child, and why or why not? Also, how much reading do you do for your work or studies?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam17-t2-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "What kinds of books do you read for pleasure? And do you prefer to read a newspaper or a magazine online, or to buy a copy, and why?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "which big city you would like to visit",
+            "how you would travel there",
+            "what you would do there",
+            "and explain why you would like to visit this big city"
+          ],
+          "id": "cam17-t2-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a big city you would like to visit.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam17-t2-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "We have been talking about a big city you would like to visit, and now I would like to discuss some broader questions. Why have cities increased in size in recent years, and what are the challenges created by ever-growing cities?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam18-t1-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 18 · Test 1 Speaking (Parts 1–3)",
+      "title": "Paying Bills, Preparing Food & Cooking",
+      "turns": [
+        {
+          "id": "cam18-t1-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about paying bills. What kinds of bills do you have to pay, and how do you usually pay your bills — in cash or by another method? Why?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam18-t1-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Have you ever forgotten to pay a bill, and why or why not? Also, is there anything you could do to make your bills cheaper, and why or why not?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "what food or drink you learned to prepare",
+            "when and where you learned to prepare this",
+            "how you learned to prepare this",
+            "and explain how you felt about learning to prepare this food or drink."
+          ],
+          "id": "cam18-t1-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe some food or drink that you learned to prepare.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam18-t1-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Do you think it is important for children to learn to cook, and should young people learn to cook at home or at school? Also, what skills does a person need to be a great chef?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam18-t2-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 18 · Test 2 Speaking (Parts 1–3)",
+      "title": "Science, Tourist Attractions & The Holiday Industry",
+      "turns": [
+        {
+          "id": "cam18-t2-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about science. Did you like studying science when you were at school, and why or why not? Also, what do you remember about your science teachers at school?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam18-t2-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "How interested are you in science now, and why or why not? Also, what do you think has been an important recent scientific development, and why?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "what the tourist attraction is",
+            "where in your country this tourist attraction is",
+            "what visitors can see and do at this tourist attraction",
+            "and explain why you would recommend this tourist attraction."
+          ],
+          "id": "cam18-t2-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a tourist attraction in your country that you would recommend.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam18-t2-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Now let's discuss museums, art galleries, and the holiday industry. Do you believe that all museums and art galleries should be free? Also, would you say that large numbers of tourists cause problems for local people?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam19-t1-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 19 · Test 1 Speaking (Parts 1–3)",
+      "title": "International Food, Good Laws & Legal Profession",
+      "turns": [
+        {
+          "id": "cam19-t1-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about international food. Can you find food from many different countries where you live, and why or why not? Also, how often do you eat typical food from other countries?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam19-t1-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Have you ever tried making food from another country, and why or why not? Also, what food from your country would you recommend to people from other countries, and why?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "what the law was",
+            "who introduced it",
+            "when and why it was introduced",
+            "and explain why you thought this law was such a good idea."
+          ],
+          "id": "cam19-t1-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a law that was introduced in your country and that you thought was a very good idea.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam19-t1-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Let's talk more generally about rules and the legal profession. How important is it to have rules in a school? And what do you think are the key personal qualities needed to be a successful lawyer?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam19-t2-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 19 · Test 2 Speaking (Parts 1–3)",
+      "title": "Plane Travel, Award Winners & Rewards",
+      "turns": [
+        {
+          "id": "cam19-t2-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about travelling by plane. Have you travelled a lot by plane—if so, to where, or why not? Also, why do you think some people enjoy travelling by plane?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam19-t2-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Would you like to live near an airport, and why or why not? Also, in the future, do you think that you will travel by plane more often, and why or why not?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "who this person is",
+            "which prize, award or medal they received",
+            "what they did to win this",
+            "and explain whether you think it was right that this person received this prize, award or medal."
+          ],
+          "id": "cam19-t2-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a person from your country who has won a prize, award or medal.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam19-t2-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Now let's discuss rewards more broadly. What do you think are the advantages of rewarding schoolchildren for good work? And looking at sport, do you agree with the view that taking part is more important than winning?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam20-t1-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 20 · Test 1 Speaking (Parts 1–3)",
+      "title": "Walking, Plays & Films, and Theatre & Acting",
+      "turns": [
+        {
+          "id": "cam20-t1-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about walking. How much walking do you do in your daily life, and did you walk more when you were at school than now?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam20-t1-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "What places are there to go for a walk near where you live, and would you ever like to go on a walking holiday?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "what play or film you'd like to go to see again",
+            "who you would go with",
+            "what other people have said about this play or film",
+            "and explain why you would like to see this play or film again with friends."
+          ],
+          "id": "cam20-t1-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a play or a film you have seen that you would like to see again with friends.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam20-t1-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "We've been talking about plays and films. Do you think theatres need to do more to attract younger audiences, and what do you think attracts people to working as an actor?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam20-t2-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 20 · Test 2 Speaking (Parts 1–3)",
+      "title": "Fruit, Changing Plans & Career Choices",
+      "turns": [
+        {
+          "id": "cam20-t2-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about fruit. What's your favourite fruit, and are there any kinds of fruit that you don't like eating?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam20-t2-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Do you like eating cooked food that has fruit in it? Also, where's the best place to buy fruit where you live?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "what your original plan was",
+            "why you changed it",
+            "what new plan you made",
+            "and explain how you felt about changing your plan."
+          ],
+          "id": "cam20-t2-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a time when you changed a plan you had made.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam20-t2-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "We've been talking about changing plans, so let's discuss planning and careers more broadly. Do you think it's better to discuss future plans with friends or with family, and how easy do you think it is for people to change from one career to another?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam21-t1-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 21 · Test 1 Speaking (Parts 1–3)",
+      "title": "Hairstyles, Tourist Information & Holiday Attractions",
+      "turns": [
+        {
+          "id": "cam21-t1-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about hairstyles. Where do you go to get a haircut, and have you changed your hairstyle recently?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam21-t1-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Would you ever change the colour of your hair, and do you enjoy going to the hairdresser or barber?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "where you got this information",
+            "what place this information was about",
+            "what information you got",
+            "and explain whether this information was very helpful for you."
+          ],
+          "id": "cam21-t1-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a time when you used information for tourists, for example from a guidebook or online.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam21-t1-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Let's discuss holidays and tourist attractions. What are the most popular kinds of holidays for people from your country to go on, and do you think tourist attractions such as museums should be free for local people to visit?",
+          "speakSec": 75
+        }
+      ]
+    },
+    {
+      "id": "cam21-t2-s",
+      "examMode": "ielts",
+      "source": "Cambridge IELTS 21 · Test 2 Speaking (Parts 1–3)",
+      "title": "Cities, Unbelievable Information & Honesty",
+      "turns": [
+        {
+          "id": "cam21-t2-p1a",
+          "label": "Part 1 — Warm-Up Interview",
+          "partLabel": "Part 1 · Introduction",
+          "prompt": "Let's talk about cities. How well do you know the capital city of your country, and do you think cities are exciting places to live?",
+          "speakSec": 45
+        },
+        {
+          "id": "cam21-t2-p1b",
+          "label": "Part 1 — Everyday Preferences",
+          "partLabel": "Part 1 · Follow-Up",
+          "prompt": "Why do some people dislike living in a city? Also, if you could visit any city in the world, where would you go?",
+          "speakSec": 45
+        },
+        {
+          "cueCardBullets": [
+            "where you read/heard this",
+            "what you read/heard",
+            "why you thought it was not true",
+            "and explain how you felt about reading/hearing this thing that you thought was not true."
+          ],
+          "id": "cam21-t2-p2",
+          "label": "Part 2 — Individual Long Turn",
+          "partLabel": "Part 2 · Cue Card",
+          "prepSec": 60,
+          "prompt": "Now I am going to give you a topic and I would like you to talk about it for one to two minutes. You have one minute to think about what you are going to say. Describe a time when you read or heard something that you thought was not true.",
+          "speakSec": 120
+        },
+        {
+          "id": "cam21-t2-p3",
+          "label": "Part 3 — Abstract Discussion",
+          "partLabel": "Part 3 · Discussion",
+          "prompt": "Let's discuss honesty in everyday life and advertising. Do you think children are more honest than adults, and do you think advertisements that are dishonest should be banned?",
+          "speakSec": 75
+        }
+      ]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "cam15-t1-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 15 · Test 1 Writing Task 2",
+      "title": "Home Ownership vs. Renting",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "In some countries, owning a home rather than renting one is very important for people.\n\nWhy might this be the case?\nDo you think this is a positive or negative situation?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam15-t2-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 15 · Test 2 Writing Task 2",
+      "title": "Future of Printed Newspapers and Books",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "You should spend about 40 minutes on this task.\n\nWrite about the following topic:\n\nIn the future, nobody will buy printed newspapers or books because they will be able to read everything they want online without paying.\n\nTo what extent do you agree or disagree with this statement?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam16-t1-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 16 · Test 1 Writing Task 2",
+      "title": "Researching the History of Homes and Buildings",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "In some countries, more and more people are becoming interested in finding out about the history of the house or building they live in.\n\nWhat are the reasons for this?\nHow can people research this?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam16-t2-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 16 · Test 2 Writing Task 2",
+      "title": "Product Novelty in Advertising",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "In their advertising, businesses nowadays usually emphasise that their products are new in some way.\n\nWhy is this? Do you think it is a positive or negative development?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam17-t1-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 17 · Test 1 Writing Task 2",
+      "title": "Taking Risks in Life and Work",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "It is important for people to take risks, both in their professional lives and their personal lives.\n\nDo you think the advantages of taking risks outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam17-t2-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 17 · Test 2 Writing Task 2",
+      "title": "Children and Daily Smartphone Use",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "Some children spend hours every day on their smartphones.\n\nWhy is this the case? Do you think this is a positive or a negative development?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam18-t1-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 18 · Test 1 Writing Task 2",
+      "title": "The Most Important Aim of Science",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "The most important aim of science should be to improve people's lives.\n\nTo what extent do you agree or disagree with this statement?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam18-t2-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 18 · Test 2 Writing Task 2",
+      "title": "Additional Subjects vs. Qualification Focus",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "Some university students want to learn about other subjects in addition to their main subjects. Others believe it is more important to give all their time and attention to studying for a qualification.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam19-t1-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 19 · Test 1 Writing Task 2",
+      "title": "Competition vs. Cooperation",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "Some people think that competition at work, at school and in daily life is a good thing. Others believe that we should try to cooperate more, rather than competing against each other.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam19-t2-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 19 · Test 2 Writing Task 2",
+      "title": "Shorter Working Week & Longer Weekend",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "The working week should be shorter and workers should have a longer weekend.\n\nDo you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam20-t1-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 20 · Test 1 Writing Task 2",
+      "title": "Access to Free Clean Water",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "You should spend about 40 minutes on this task.\n\nWrite about the following topic:\n\nAccess to clean water is a basic human right. Therefore, every home should have a water supply that is provided free of charge.\n\nDo you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam20-t2-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 20 · Test 2 Writing Task 2",
+      "title": "Length of School Summer Holidays",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "In many countries, primary and secondary schools close for two months or more in the summer holidays.\n\nWhat is the value of long school holidays?\nWhat are the arguments in favour of shorter school holidays?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam21-t1-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 21 · Test 1 Writing Task 2",
+      "title": "Tall Apartment Blocks in Large Cities",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "The best way to provide enough homes in large cities is to build tall apartment blocks.\n\nTo what extent do you agree or disagree with this statement?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    },
+    {
+      "id": "cam21-t2-w2",
+      "examId": "ielts",
+      "sectionKey": "writing",
+      "task": "task2",
+      "source": "Cambridge IELTS 21 · Test 2 Writing Task 2",
+      "title": "Theatres & Cinemas in the Digital Age",
+      "durationSec": 2400,
+      "minWords": 250,
+      "prompt": "Some people say that in the digital age, theatres and cinemas are no longer important as people can watch all the entertainment they want online. Others argue that theatres and cinemas are still important both economically and culturally.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words."
+    }
+  ]
+}

@@ -1,0 +1,1375 @@
+{
+  "id": "hsgqg-2018-19",
+  "kind": "hsg-paper",
+  "examId": "hsg",
+  "tier": "quoc_gia",
+  "source": "Bộ Giáo dục và Đào tạo · Kỳ thi chọn học sinh giỏi quốc gia THPT · Tiếng Anh · 2018–2019",
+  "title": "HSGQG 2018–2019",
+  "sections": [
+    {
+      "id": "listening-part-1",
+      "template": "inline-cloze",
+      "shortLabel": "Listening 1",
+      "title": "I. Listening · Part 1",
+      "instructions": "For questions 1–5, listen to part of a conversation between a man and a receptionist at a clinic about registering as a patient and answer the questions. Write NO MORE THAN THREE WORDS AND/OR A NUMBER taken from the recording for each answer.",
+      "clozeMode": "open",
+      "passageTitle": "Registering as a patient",
+      "passageParagraphs": [
+        "1. What is the man's full name? {{q1}}",
+        "2. What is the postcode of the man's present address? {{q2}}",
+        "3. What is the man's current job? {{q3}}",
+        "4. What does the man wear as a result of his partial disability? {{q4}}",
+        "5. How long was the man kept in hospital for observation last year? {{q5}}"
+      ],
+      "items": [
+        {
+          "id": "q1",
+          "num": 1,
+          "answer": "Alan Macfee",
+          "explanation": ""
+        },
+        {
+          "id": "q2",
+          "num": 2,
+          "answer": "PL7 8BH",
+          "explanation": ""
+        },
+        {
+          "id": "q3",
+          "num": 3,
+          "answer": "(a) gardener",
+          "explanation": ""
+        },
+        {
+          "id": "q4",
+          "num": 4,
+          "answer": "(a) hearing aid",
+          "explanation": ""
+        },
+        {
+          "id": "q5",
+          "num": 5,
+          "answer": "24 hours",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "listening-part-2",
+      "template": "multiple-matching",
+      "shortLabel": "Listening 2",
+      "title": "I. Listening · Part 2",
+      "instructions": "For questions 6–10, listen to a news report on climate change and match each number (6–10) in A with one corresponding letter (A–H) in B. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "Climate change",
+      "sections": [
+        {
+          "letter": "A",
+          "text": "is capable of generating a surplus amount of alternative energy."
+        },
+        {
+          "letter": "B",
+          "text": "is planning to eliminate large amounts of carbon by reducing individual daily mileage."
+        },
+        {
+          "letter": "C",
+          "text": "is constructing the globally biggest plant that harnesses wind power."
+        },
+        {
+          "letter": "D",
+          "text": "is using a special material obtaining power from a human physical activity."
+        },
+        {
+          "letter": "E",
+          "text": "is having a structure capable of reducing environmental detriment caused by automobiles daily."
+        },
+        {
+          "letter": "F",
+          "text": "is hoping to boost its power productivity by 80% in the next 30 years."
+        },
+        {
+          "letter": "G",
+          "text": "is harnessing roughly a quarter of its power from green sources."
+        },
+        {
+          "letter": "H",
+          "text": "is constructing streets that are capable of absorbing smog."
+        }
+      ],
+      "statements": [
+        {
+          "id": "q6",
+          "num": 6,
+          "statement": "Germany",
+          "answer": "G",
+          "explanation": ""
+        },
+        {
+          "id": "q7",
+          "num": 7,
+          "statement": "Denmark",
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q8",
+          "num": 8,
+          "statement": "England",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q9",
+          "num": 9,
+          "statement": "Mexico City",
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q10",
+          "num": 10,
+          "statement": "Paris",
+          "answer": "D",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "listening-part-3",
+      "template": "reading-split",
+      "shortLabel": "Listening 3",
+      "title": "I. Listening · Part 3",
+      "instructions": "For questions 11–15, listen to part of an interview with two psychologists, Joseph Bloome and Amanda Owen, and choose the correct answer A, B, C, or D which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "Interview with Joseph Bloome and Amanda Owen",
+      "paragraphs": [],
+      "questions": [
+        {
+          "id": "q11",
+          "num": 11,
+          "type": "mc",
+          "prompt": "When discussing wealth and happiness, Joseph is of the opinion that ______.",
+          "options": [
+            "A. material possession has little to do with the level of happiness",
+            "B. in no way can being wealthy make an individual feel happy",
+            "C. being materially disadvantaged prevents people's effort to gain wealth",
+            "D. those who think wealth and happiness are the same are unable to be successful"
+          ],
+          "answer": "A",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q12",
+          "num": 12,
+          "type": "mc",
+          "prompt": "What does Amanda say about the effect of material acquisition on people?",
+          "options": [
+            "A. It provides them with a feeling of elation following a letdown.",
+            "B. It is entirely dictated by circumstantial changes rather than their state of mind.",
+            "C. It is dependent on their general mood and partly on a change in circumstances.",
+            "D. It tends to be more powerful with purchases of greater material values."
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q13",
+          "num": 13,
+          "type": "mc",
+          "prompt": "As agreed by Joseph and Amanda, success is most likely defined as ______.",
+          "options": [
+            "A. the attainment of excessive wealth",
+            "B. the achievement of fame and social status",
+            "C. being financially and socially rich",
+            "D. the fulfillment of a goal"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q14",
+          "num": 14,
+          "type": "mc",
+          "prompt": "Which of the following is NOT mentioned by Joseph about control and success?",
+          "options": [
+            "A. People tend to feel better if they have control over their working conditions.",
+            "B. Those who want the most control in their life suffer from excessive stress.",
+            "C. Some people worry excessively about their lack of control in life.",
+            "D. Those who live life as it is enjoy freedom to a certain extent."
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q15",
+          "num": 15,
+          "type": "mc",
+          "prompt": "What does Amanda say about how she would define success in her own life?",
+          "options": [
+            "A. maintaining an outward appearance of happiness",
+            "B. feeling better about her personal circumstances",
+            "C. having greater peace of mind",
+            "D. recognizing she is no less accomplished than her peers"
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "listening-part-4",
+      "template": "inline-cloze",
+      "shortLabel": "Listening 4",
+      "title": "I. Listening · Part 4",
+      "instructions": "For questions 16–25, listen to part of a news report on the 2018 Nobel Prize in Medicine and complete the following sentences. Write NO MORE THAN THREE WORDS taken from the recording in each blank.",
+      "clozeMode": "open",
+      "passageTitle": "The 2018 Nobel Prize in Medicine",
+      "passageParagraphs": [
+        "The 2018 Nobel Prize in Medicine has been awarded to Jim Allison and Tasuku Honjo for their research, which laid the foundations for a (16) {{q16}} cancer treatment.",
+        "For a long time, there were four dominant techniques used in cancer treatment, namely surgery, radiation, (17) {{q17}} and hormone treatments.",
+        "Thanks to the work of Mr. Allison, scientists have now overcome the (18) {{q18}} of recruiting the body's own immune system to fight cancer, which has added a fifth category to cancer treatment.",
+        "Mr. Allison is now (19) {{q19}} at the University of Texas MD Anderson Cancer Center.",
+        "Mr. Allison described his feelings as “stunned”, adding that he was still (20) “{{q20}} it”.",
+        "Mr. Allison got the news from his son instead of the (21) {{q21}}, who did not know his (22) {{q22}}.",
+        "Mr. Allison's work attempted to (23) {{q23}} the immune system to attack cancer cells by turning off the system's brakes.",
+        "T-cells, likened to the immune system's soldiers, take care of such problems as virus infection or bacteria through a (24) {{q24}}.",
+        "T-cells have enough time to destroy (25) {{q25}} thanks to the idea of temporarily blocking the CTLA 4 molecule suggested by Mr. Allison."
+      ],
+      "items": [
+        {
+          "id": "q16",
+          "num": 16,
+          "answer": "revolutionary",
+          "explanation": ""
+        },
+        {
+          "id": "q17",
+          "num": 17,
+          "answer": "chemotheraphy",
+          "explanation": ""
+        },
+        {
+          "id": "q18",
+          "num": 18,
+          "answer": "fundamental challenge",
+          "explanation": ""
+        },
+        {
+          "id": "q19",
+          "num": 19,
+          "answer": "chairman of immunology",
+          "explanation": ""
+        },
+        {
+          "id": "q20",
+          "num": 20,
+          "answer": "absorbing",
+          "explanation": ""
+        },
+        {
+          "id": "q21",
+          "num": 21,
+          "answer": "committee",
+          "explanation": ""
+        },
+        {
+          "id": "q22",
+          "num": 22,
+          "answer": "cell number",
+          "explanation": ""
+        },
+        {
+          "id": "q23",
+          "num": 23,
+          "answer": "manipulate",
+          "explanation": ""
+        },
+        {
+          "id": "q24",
+          "num": 24,
+          "answer": "tightly controlled process",
+          "explanation": ""
+        },
+        {
+          "id": "q25",
+          "num": 25,
+          "answer": "the entire tumor",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "lexico-mcq",
+      "template": "mcq-sheet",
+      "shortLabel": "Lexico-Grammar",
+      "title": "II. Lexico-Grammar · Part 1",
+      "instructions": "For questions 26–40, choose the correct answer A, B, C, or D to each of the following questions. Write your answers in the corresponding numbered boxes provided.",
+      "items": [
+        {
+          "id": "q26",
+          "num": 26,
+          "stem": "The hotel's description in the brochure was ______ in the extreme and we were left utterly disappointed on arrival.",
+          "options": [
+            "A. fallacious",
+            "B. pretentious",
+            "C. perplexing",
+            "D. baffling"
+          ],
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q27",
+          "num": 27,
+          "stem": "Susan's kids ______ their great displeasure whenever I came round to see her, which made me feel ill at ease.",
+          "options": [
+            "A. forever showed",
+            "B. were forever showing",
+            "C. had forever been showing",
+            "D. had forever shown"
+          ],
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q28",
+          "num": 28,
+          "stem": "She said that her intentions were different and Harris had ______ her comments.",
+          "options": [
+            "A. misdirected",
+            "B. misled",
+            "C. misconstrued",
+            "D. misjudged"
+          ],
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q29",
+          "num": 29,
+          "stem": "He kept telling us about his operation in the most ______ detail.",
+          "options": [
+            "A. diagrammatic",
+            "B. programmatic",
+            "C. graphic",
+            "D. photographic"
+          ],
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q30",
+          "num": 30,
+          "stem": "The project has progressed in ______ and starts due to a constant change in funding.",
+          "options": [
+            "A. wits",
+            "B. bits",
+            "C. cuts",
+            "D. pieces"
+          ],
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q31",
+          "num": 31,
+          "stem": "I had always thought that Sven was an American, but only yesterday did I find out that his mother was from Moscow, so he's ______ Russian.",
+          "options": [
+            "A. part",
+            "B. slightly",
+            "C. bit",
+            "D. quite"
+          ],
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q32",
+          "num": 32,
+          "stem": "Regarding the new plan which has been discussed several times on TV, we would prefer not to ______ the point.",
+          "options": [
+            "A. labour",
+            "B. work",
+            "C. manage",
+            "D. produce"
+          ],
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q33",
+          "num": 33,
+          "stem": "I didn't want to make a decision ______, so I said I'd like to think about it.",
+          "options": [
+            "A. here and there",
+            "B. there and then",
+            "C. now and then",
+            "D. here and now"
+          ],
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q34",
+          "num": 34,
+          "stem": "Jim Carrey's latest film is a ______ comedy in which he once again plays the loveable clown.",
+          "options": [
+            "A. ridicule",
+            "B. charade",
+            "C. slapstick",
+            "D. prank"
+          ],
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q35",
+          "num": 35,
+          "stem": "Many advertisers use catchy ______ in their TV or radio commercials in order to get their products or services noticed.",
+          "options": [
+            "A. chorus",
+            "B. lyrics",
+            "C. jingles",
+            "D. rhymes"
+          ],
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q36",
+          "num": 36,
+          "stem": "Upon his late arrival, he ______ the anger of the whole class even further with his ill-bred manner.",
+          "options": [
+            "A. threw",
+            "B. fanned",
+            "C. vented",
+            "D. hosted"
+          ],
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q37",
+          "num": 37,
+          "stem": "That he was using unscrupulous research methods only came out because his assistant ______ on him to the press.",
+          "options": [
+            "A. hounded",
+            "B. fished",
+            "C. ratted",
+            "D. bugged"
+          ],
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q38",
+          "num": 38,
+          "stem": "When I saw the mouse scuttling towards me, I nearly jumped out of my ______.",
+          "options": [
+            "A. belly",
+            "B. skin",
+            "C. head",
+            "D. stomach"
+          ],
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q39",
+          "num": 39,
+          "stem": "Tony is a very lazy and irresponsible boy; he's always trying to ______ out of his duties.",
+          "options": [
+            "A. donkey",
+            "B. monkey",
+            "C. weasel",
+            "D. beaver"
+          ],
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q40",
+          "num": 40,
+          "stem": "The man in the market was selling leather coats very cheaply: they were such bargains that were soon ______.",
+          "options": [
+            "A. cleared off",
+            "B. done up",
+            "C. sold up",
+            "D. snapped up"
+          ],
+          "answer": "D",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "lexico-word-form",
+      "template": "word-form-sentences",
+      "shortLabel": "Word Formation",
+      "title": "II. Lexico-Grammar · Part 2",
+      "instructions": "For questions 41–45, write the correct form of each bracketed word in the numbered space provided in the column on the right. 0 has been done as an example.",
+      "items": [
+        {
+          "id": "q41",
+          "num": 41,
+          "sentence": "During the trial the prosecutor questioned the five {{blank}} about the means they used in order to transmit the data to the general public.",
+          "rootWord": "DEFEND",
+          "answer": "defendants",
+          "explanation": ""
+        },
+        {
+          "id": "q42",
+          "num": 42,
+          "sentence": "According to the judge, Brian Davidson, “although this kind of file-sharing constitutes a(n) {{blank}} action, we can only accuse these five men of assisting in making copyright content available to the public and not of creating the whole network”.",
+          "rootWord": "LAW",
+          "answer": "unlawful",
+          "explanation": ""
+        },
+        {
+          "id": "q43",
+          "num": 43,
+          "sentence": "After that, an objection was raised by the legal counsel for a music company but it was {{blank}} by the judge since as he stated “in the same way all the members of that specific downloading site are considered (44. CRIME) and should be brought to court”.",
+          "rootWord": "RULE",
+          "answer": "overruled",
+          "explanation": ""
+        },
+        {
+          "id": "q44",
+          "num": 44,
+          "sentence": "In the same way all the members of that specific downloading site are considered {{blank}} and should be brought to court.",
+          "rootWord": "CRIME",
+          "answer": "criminals",
+          "explanation": ""
+        },
+        {
+          "id": "q45",
+          "num": 45,
+          "sentence": "The five men are now facing {{blank}} for up to three years although their lawyer still insists on their innocence.",
+          "rootWord": "PRISON",
+          "answer": "imprisonment",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-collapse-of-empires",
+      "template": "inline-cloze",
+      "shortLabel": "Reading · Part 1",
+      "title": "III. Reading · Part 1",
+      "instructions": "For questions 46–55, fill each of the following numbered blanks with ONE suitable word. Write your answers in the corresponding numbered boxes provided.",
+      "clozeMode": "open",
+      "passageTitle": "COLLAPSE OF THE EMPIRES",
+      "passageParagraphs": [
+        "Historians have long been puzzled by the demise of the Akkad culture of central Iraq around 4000 years ago. Not to mention the simultaneous disappearance of the Egyptian kingdom following the building of the great pyramids, together with hundreds of (46) {{q46}} settlements in the Holy Land. In 2001, satellite images of southern Iraq revealed what appears to be a relatively recent 3km-wide impact crater, suggesting that the Middle East was (47) {{q47}} by a meteor which blasted the area (48) {{q48}} the violence of hundreds of H-bombs.",
+        "Around 3600 years ago, settlements on the volcanic Mediterranean island of Thera were annihilated by a titanic (49) {{q49}}. The aftermath, which included a large tsunami, is believed to have triggered the collapse of the famed Minoan (50) {{q50}} on Crete.",
+        "Many researchers believe the civilization of Atlantis met its (51) {{q51}} around 12,000 years ago. If so, this could link Atlantis to perhaps the most famous catastrophe of them all: Noah's flood. Accounts of a catastrophic flood that devastated the whole world (52) {{q52}} up in the mythology of many (53) {{q53}} cultures, from Mexico to China. They may all be references to the devastation caused by the 100-meter rise in sea-level that followed the (54) {{q54}} of the ice sheets around 10,000 years ago. Geological studies suggest the Mediterranean (55) {{q55}} through into the Black Sea, inundating the whole area. At the time, it would truly have seemed as if the whole world had been flooded."
+      ],
+      "items": [
+        {
+          "id": "q46",
+          "num": 46,
+          "answer": "early",
+          "explanation": ""
+        },
+        {
+          "id": "q47",
+          "num": 47,
+          "answer": "struck",
+          "explanation": ""
+        },
+        {
+          "id": "q48",
+          "num": 48,
+          "answer": "with",
+          "explanation": ""
+        },
+        {
+          "id": "q49",
+          "num": 49,
+          "answer": "eruption",
+          "explanation": ""
+        },
+        {
+          "id": "q50",
+          "num": 50,
+          "answer": "civilization",
+          "explanation": ""
+        },
+        {
+          "id": "q51",
+          "num": 51,
+          "answer": "end",
+          "explanation": ""
+        },
+        {
+          "id": "q52",
+          "num": 52,
+          "answer": "turn",
+          "explanation": ""
+        },
+        {
+          "id": "q53",
+          "num": 53,
+          "answer": "ancient",
+          "explanation": ""
+        },
+        {
+          "id": "q54",
+          "num": 54,
+          "answer": "melting",
+          "explanation": ""
+        },
+        {
+          "id": "q55",
+          "num": 55,
+          "answer": "burst",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-scientific-management",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 2",
+      "title": "III. Reading · Part 2 · Scientific Management",
+      "instructions": "Read the following passage and do the tasks that follow. For questions 56–61, decide whether the following statements are True (T), False (F) or Not Given (NG). For questions 62–66, complete the summary with NO MORE THAN TWO WORDS taken from the passage. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "SCIENTIFIC MANAGEMENT IN THE WORKPLACE",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "The car and computer manufacturing plants, the work environments we go to every day, the hospitals we are treated in, and even some of the restaurants we might eat in all function more efficiently due to the application of methods that come from Scientific Management. In fact, these methods of working seem so commonplace and so logical to a citizen of the modern world that it is almost impossible to accept that they were revolutionary only 100 years ago."
+        },
+        {
+          "label": "2",
+          "text": "Scientific Management was developed in the first quarter of the 20th century; its father is commonly accepted to be F.W. Taylor. Taylor recognized labor productivity was largely inefficient due to a workforce that functioned by “rules of thumb.” Taylor carried out studies to ensure that factual scientific knowledge would replace these traditional “rules of thumb.” The backbone of this activity was his “time-and-motion” study. This involved analyzing all the operations and the motions performed in each job, and timing them with a stopwatch. By knowing how long it took to perform each of the elements of each job, he believed it would be possible to determine a fair day's work."
+        },
+        {
+          "label": "3",
+          "text": "Work, he contended, was more efficient when broken down into its constituent parts, and the management, planning, and decision-making functions had been developed elsewhere. As this implies, Taylor viewed the majority of workers as ill-educated and unfit to make important decisions about their work."
+        },
+        {
+          "label": "4",
+          "text": "Taylor's system ensured the most efficient way would be used by all workers, therefore making the work process standard. Invariably, managers found that maximal efficiency was achieved by a subdivision of labor. This subdivision entailed breaking the workers’ tasks into smaller and smaller parts. In short, he specified not only what was to be done, but also how it was to be done and the exact time allowed for doing it."
+        },
+        {
+          "label": "5",
+          "text": "One theory based on the Scientific Management model is Fordism. This theory refers to the application of Henry Ford's faith in mass production – in his case, of cars – and combined the idea of the moving assembly line with Taylor's systems of division of labor and piece-rate payment. With Fordism, jobs are automated or broken down into unskilled or semi-skilled tasks. The pace of the continuous-flow assembly line dictated work. But Ford's theory retained the faults of Taylor's. Autocratic management ensured a high division of labor in order to effectively run mass production; this led to little workplace democracy, and alienation. Equally, with emphasis on the continuous flow of the assembly line, machinery was given more importance than workers."
+        },
+        {
+          "label": "6",
+          "text": "The benefits of Scientific Management lie within its ability to provide a company with the focus to organize its structure in order to meet the objectives of both the employer and employee. Taylor found that the firms that introduced Scientific Management became the world's most carefully organized corporations."
+        },
+        {
+          "label": "7",
+          "text": "Scientific Management, however, has been criticized for “de-skilling” labor. As jobs are broken down into their constituent elements, humans become little more than “machines” in the chain. Their cognitive input is not required: it is best if they do not have to think about their tasks. Yet the average intelligence of employees has risen sharply; people have been made aware of their value as human beings. They are no longer content to receive only financial reward for their tasks. It has been recognized that productivity and success are not just obtained by controlling all factors in the workplace, but by contributing to the social well-being and development of the individual employee."
+        },
+        {
+          "label": "8",
+          "text": "Higher levels of access to technology and information, as well as increased competition, present another difficulty to the theory of Scientific Management in the 21st century. Modern organizations process huge amounts of input, and employees no longer work in isolated units cut off from the organization at large. Managers recognize they are unable to control all aspects of employees' functions, as the number of layers of information factored into everyday decisions is so high that it is imperative employees use their own initiative. High competition between organizations also means that companies must react fast to maintain market positions. All this forces modern companies to maintain high levels of flexibility."
+        },
+        {
+          "label": "9",
+          "text": "In the era during which Scientific Management was developed, each worker had a specific task that he or she had to perform, with little or no real explanation of why, or what part it played in the organization as a whole. In this day and age, it is virtually impossible to find an employee in the developed world who is not aware of what his or her organization stands for, what their business strategy is, how well the company is performing, and what their job means to the company as a whole. Organizations actively encourage employees to know about their company and to work across departments, ensuring that communication at all levels is mixed and informal."
+        },
+        {
+          "label": "10",
+          "text": "Another weakness in Scientific Management theory is that it can lead to workers becoming too highly specialized, therefore hindering their adaptability to new situations. Nowadays, employers not only want workers to be efficient, they must also exhibit flexibility."
+        },
+        {
+          "label": "11",
+          "text": "In conclusion, it can be seen that Scientific Management is still very much part of organizations today. Its strengths in creating a divide between management functions and work functions have been employed widely at all levels and in all industries. In addition, its strengths in making organizations efficient through replacement of “rules of thumb” with scientific fact ensured its widespread application."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q56",
+          "num": 56,
+          "type": "tfng",
+          "prompt": "Scientific Management boosted labour productivity during the first quarter of the 20th century.",
+          "answer": "NG",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q57",
+          "num": 57,
+          "type": "tfng",
+          "prompt": "In the early years of the 20th century, work productivity suffered as a result of established inefficient practices.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q58",
+          "num": 58,
+          "type": "tfng",
+          "prompt": "Taylor's “time-and-motion” study measured the exact time it took to complete each job in a fair day's work.",
+          "answer": "F",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q59",
+          "num": 59,
+          "type": "tfng",
+          "prompt": "To maximize productivity, managers were advised to adopt subdivision of labour.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q60",
+          "num": 60,
+          "type": "tfng",
+          "prompt": "According to Scientific Management, a worker became specialized in certain unchanging work routines.",
+          "answer": "T",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q61",
+          "num": 61,
+          "type": "tfng",
+          "prompt": "Fordism mostly reflected the drawbacks of Taylor's theory.",
+          "answer": "NG",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q62",
+          "num": 62,
+          "type": "completion",
+          "prompt": "One criticism levelled at the Scientific Management model (SM) centres on the fact that the theory viewed people as machines, whose motivation was simply to get {{blank}}, expecting them to perform their tasks without much thinking.",
+          "answer": "financial reward",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q63",
+          "num": 63,
+          "type": "completion",
+          "prompt": "Nowadays, however, companies have come to realise that the best results possible depend on factors such as promoting individual workers' {{blank}} and professional development.",
+          "answer": "social well-being",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q64",
+          "num": 64,
+          "type": "completion",
+          "prompt": "Another challenge facing SM in the 21st century is that a corporation is obliged to keep {{blank}} at the top levels so as to cope with pressure brought about by greater access to data, more intense competition and higher degree of cooperation across the company.",
+          "answer": "flexibility",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q65",
+          "num": 65,
+          "type": "completion",
+          "prompt": "In addition, SM is almost inapplicable when workers are strongly advised to possess a more profound understanding of their companies while not restricted to certain {{blank}}.",
+          "answer": "departments",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q66",
+          "num": 66,
+          "type": "completion",
+          "prompt": "Finally, SM, despite its strength in maintaining a high level of productivity, may produce {{blank}} workers with a low level of adaptability.",
+          "answer": "too specialized",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-wolf-man",
+      "template": "gapped-text",
+      "shortLabel": "Reading · Part 3",
+      "title": "III. Reading · Part 3 · Gapped Text",
+      "instructions": "In the passage below, seven paragraphs have been removed. For questions 67–73, read the passage and choose from paragraphs A–H the one which fits each gap. There is ONE extra paragraph which you do not need to use. Write your answers in the corresponding numbered boxes provided.",
+      "articleTitle": "BLAME IT ON THE MOONLIGHT",
+      "segments": [
+        {
+          "kind": "paragraph",
+          "text": "In The Wolf Man, Larry Talbot knows he's just impossible at certain times of the month. In one famous scene from this Hollywood classic, he catches sight of his palms and howl in horror. They're hairy – a sure sign there's a full moon and he's turning into a werewolf."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q67"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Belief in the moon's power to unsettle and even disrupt human behavior stretches back to antiquity – the word lunacy derives from Luna, the Roman goddess of the moon – and persisted well into Victorian times. In the 1830s, inmates of London's notorious lunatic asylum Bedlam were bound, chained and flogged as the full moon approached, as a precautionary measure against insanity and violence. The rise of modern science made lunacy theories unfashionable, yet in recent years they have made a comeback."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q68"
+        },
+        {
+          "kind": "paragraph",
+          "text": "However, there are plenty of reasons to believe that the whole idea is pure moonshine. For every study that finds a connection, there's another that doesn't or that flatly contradicts earlier research. Added to this is the fact that few researchers bother to publish negative results, and the lunacy theory starts to look flimsy. In all likelihood, positive results are freak events."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q69"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Another explanation is that the moon influences the weather, which in turn makes us act strangely. There is some support for this – a US National Weather Service study in the 1970s found there was 10 percent more rain in the days after a new or full moon. And wet weather makes people gloomy."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q70"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Can we blame it on the moonlight? It has been established that pathways link the eye to the body's biological clock. The trouble with this theory is that moonlight itself is probably far too faint to influence these timekeeping mechanisms."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q71"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Their findings suggest that lunacy doesn't stand up to scrutiny. There's too much negative evidence and too many methodological errors. A victory for the sceptics, but one that still leaves one nagging question. Why is the lunar myth so persistent?"
+        },
+        {
+          "kind": "gap",
+          "slotId": "q72"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What's changed in modern times, he says, is the importance of the moon as a source of nocturnal illumination. In the days before gas lamps and electric lights, when candles were an expensive luxury, a moonlit night gave people an opportunity to do all sorts of things – plough, hunt or travel, for instance. In the three days around the full moon, lunar light is 12 times stronger than at half full. Overall, people stayed up later and slept less during the full moon than at other times of the month, Raison argues."
+        },
+        {
+          "kind": "gap",
+          "slotId": "q73"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Raison's idea is even testable. Researchers should look for the effects of the moon in societies where it still influences sleep-wake cycles, he suggests. Native Americans living traditional lifestyles in the south-western US might be ideal for such a study, he says. There we might find the ancient belief in the power of the moon vindicated at last – and settle a question as old as lunacy itself."
+        }
+      ],
+      "slots": [
+        {
+          "id": "q67",
+          "num": 67,
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q68",
+          "num": 68,
+          "answer": "H",
+          "explanation": ""
+        },
+        {
+          "id": "q69",
+          "num": 69,
+          "answer": "F",
+          "explanation": ""
+        },
+        {
+          "id": "q70",
+          "num": 70,
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q71",
+          "num": 71,
+          "answer": "G",
+          "explanation": ""
+        },
+        {
+          "id": "q72",
+          "num": 72,
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q73",
+          "num": 73,
+          "answer": "A",
+          "explanation": ""
+        }
+      ],
+      "bank": [
+        {
+          "letter": "A",
+          "text": "Here at last is a plausible link between the moon and behavior. Sleep deprivation over a single night can induce mania, Raison says, even in healthy people. Raison's theory also neatly explains why lunar influences are so elusive today. He suspects that artificial lighting swamps any effects the moon used to exert on the way we behave."
+        },
+        {
+          "letter": "B",
+          "text": "If a sober, blue-chip company like BT is doing research and even thinking about changing its business practices to account for lunacy, surely other companies will do the same."
+        },
+        {
+          "letter": "C",
+          "text": "Psychiatrist Charles Raison of the University of California at Los Angeles believes he has the answer. He argues that the lunacy myth is a “cultural fossil” – a memory of a time when the moon really did have a behavior-altering power that it has since lost."
+        },
+        {
+          "letter": "D",
+          "text": "OK, so it's a silly movie. All the same, lots of people harbour a sneaking suspicion that the moon really can influence how we behave – though probably not to the extent of turning us into wolves. Numerous studies have looked for a relationship between the moon and behaviour and many have found one. Crime, violence and accidents seem to be more common when the moon is full. Women appear more likely to give birth, especially if they're having twins. So is there anything in it?"
+        },
+        {
+          "letter": "E",
+          "text": "But according to Britain's meteorological office there's no direct link between the phases of the moon and the weather. Rather, an apparent effect is caused by the tides' subtle influence over the weather – fogs rolling in from the sea at high tide, for example. But once again the effect is small."
+        },
+        {
+          "letter": "F",
+          "text": "And anyway, how might the moon exert an influence over the way we behave? No one knows, and the ideas that have been put forward are barely plausible. Take the “biological tides” theory that since our bodies are 80 percent water, the moon must “pull” on our bodily fluids just as it does on the oceans."
+        },
+        {
+          "letter": "G",
+          "text": "If that wasn't bad enough for the believers, there are also doubts as to the validity of the research. Back in 1985, psychologists James Rotton and Ivan Kelly examined 37 lunacy studies. They concluded that most had methodological problems. When they allowed for those, all those intriguing relationships between human behavior and phases in the moon vanished."
+        },
+        {
+          "letter": "H",
+          "text": "Over the past 20 years, researchers looking for lunar rhythms among people have found them all over the place. Calls to crisis centers, absenteeism, heart attacks and mental hospital admissions have all been linked to phases of the moon. Rape, robbery, assault, theft, domestic violence, suicide attempts, poisonings, drunkenness and disorderly conduct also appear to become more prevalent in the two or three days around a full moon. The latest piece of evidence suggests that the lunar cycle even influences our use of technology."
+        }
+      ]
+    },
+    {
+      "id": "reading-monacos-british",
+      "template": "reading-split",
+      "shortLabel": "Reading · Part 4",
+      "title": "III. Reading · Part 4 · Monaco's British",
+      "instructions": "For questions 74–83, read an article on Monaco and choose the answer A, B, C or D which you think fits best according to the text. Write your answers in the corresponding numbered boxes provided.",
+      "passageTitle": "MONACO'S BRITISH",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "From a sprawling penthouse overlooking the port crowded with luxury yachts, the two faces of Monaco can be contemplated. First, there is the picturesque old town and the white and red castle perched on a rock really surveying the Mediterranean below. In the other direction, there is the uglier face of the independent principality, every available yard covered with council-style tower blocks to house the richest tax avoiders in the world. Within these blocks live the growing influx of Britons, who now number 5000 – three times as many as ten years ago."
+        },
+        {
+          "label": "2",
+          "text": "The expatriate population, with its own schools, pubs, clubs, radio station and cricket team is steadily taking control of this narrow enclave's social life, just as it did in the nineteenth century when British aristocrats and newly-rich industrialists flocked to the attractions around Europe's first casino at Monte Carlo. At its current growth rate, the British colony, lured by tax breaks and easier residence conditions, may soon surpass the 6000 native Monegasques and a similar number of Italians. However, it will take them much longer to overtake the French who, among their other privileges, run the 400-strong police force that makes the mini-territory of 340,000 bank accounts virtually crime-free."
+        },
+        {
+          "label": "3",
+          "text": "The reason for expatriates flooding to Monaco is abundantly clear but how exactly do they spend their time in the tax haven? What constitutes a typical day for the recently wealthy expatriates following in the footsteps of Greek shipowners, Arab oil millionaires and Middle Eastern Jewish financiers who provided the post-war capital that turned the sleepy seaside rock into a prime investment paradise and a safe place to hide your cash? The British racing drivers David Coulthard and Jensen Button, who have become permanent residents, spend much of their time driving around the 2.2-square-kilometre mini-nation. The entertainment set, including Roger Moore, Ringo Starr and Shirley Bassey keep a low profile but the big money businessmen are more visible. Philip Green, the extravagant corporate raider, whose three-day birthday in Cyprus cost £5 million, finds Monaco a handy place to meet new economic exiles. But even these flamboyant inhabitants are usually discreet, shunning the nightlife in favour of drinking at the nineteenth century Hotel de Paris, or lunching at Alain Ducasse's three-star restaurant, where £1000 meals are routine."
+        },
+        {
+          "label": "4",
+          "text": "The big names, though, are far outnumbered by rank-and-file new British expats who belong to what is called the Monaco Mob. These invaders, attracted by the idle displays of quickly-acquired wealth, have little to do but walk the dog, sunbathe on the handkerchief-sized beaches, play the fruit machines, read the Financial Times or spend the day in France. They may be on the Mediterranean but they settle for recreating a familiar lifestyle in the two pubs, the Flashman and the Ship and Castle, or visiting nightclubs with English names like Jimmy’z."
+        },
+        {
+          "label": "5",
+          "text": "Unlike other foreigners, few Britons seek Monegasque nationality and few aim to be included in the inner circle around the royal family, who actively discourage too much attention being focused on their tax haven. Monaco, with its non-existent banking laws that have created a zone free of income tax, and capital gains and inheritance taxes, openly encourages investment. This is perfectly legal in a territory where there are no laws on tax fraud even though it has led to a substantial outflow of funds from Britain estimated, according to a confidential report, to be about £1 billion annually."
+        },
+        {
+          "label": "6",
+          "text": "Apart from the Britons who have already got a foothold in the principality, there are many more preparing to join them. Under a 1998 law, the Monaco royal family reduced residence qualifications for citizens of European Union nations, making ownership of property unnecessary to obtain a ten-year permit if the applicant has £5 million to invest. Renting a flat and an occasional visit each year is now enough to claim credentials as an honorary Monegasque. These changes, which appear to be having the desired effect of enticing yet more tax avoiders from Britain, are part of a drive to beat Switzerland as Europe's best fiscal hideaway."
+        },
+        {
+          "label": "7",
+          "text": "So, how will those straining at the leash to prevent the tax authorities from relieving them of some of their precious assets be accommodated, when 300-metre-wide Monaco appears to be bursting at the seams? Well, until recently one-fifth of the mini-state was under water. The royal family has had a massive prefabricated steel segment floated in from Spain to be the base for another residential and business zone. Here, under the watchful eye of the police force and the ubiquitous surveillance cameras, the new British entrepreneurs will have somewhere safe to show off their riches."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q74",
+          "num": 74,
+          "type": "mc",
+          "prompt": "What is true about the principality of Monaco?",
+          "options": [
+            "A. It is dominated by its port.",
+            "B. Its tower blocks appear to be getting taller.",
+            "C. It is the country of stark contrasts.",
+            "D. It is spreading in all directions."
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q75",
+          "num": 75,
+          "type": "mc",
+          "prompt": "In what way are the present influx of Britons into Monaco and that of the nineteenth century similar?",
+          "options": [
+            "A. They are being led by aristocrats.",
+            "B. They are rapid.",
+            "C. They have been caused by the desire to gamble.",
+            "D. They threaten the French domination of Monaco."
+          ],
+          "answer": "B",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q76",
+          "num": 76,
+          "type": "mc",
+          "prompt": "Most of the rich and famous Britons in Monaco ______.",
+          "options": [
+            "A. have been responsible for its post-war transformation",
+            "B. make numerous new business connections there",
+            "C. are involved in the entertainment industry",
+            "D. try to be fairly inconspicuous"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q77",
+          "num": 77,
+          "type": "mc",
+          "prompt": "The phrase “economic exiles” as used in Paragraph 3 refers to ______.",
+          "options": [
+            "A. people who are forced to live in another country during economic crisis",
+            "B. people who choose to move to another country for more favorable financial conditions",
+            "C. asylum seekers who leave their own country in search of government's financial subsidy",
+            "D. migrants who move to a foreign country to run away from their commercial debt"
+          ],
+          "answer": "B",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q78",
+          "num": 78,
+          "type": "mc",
+          "prompt": "The majority of British expatriates in Monaco ______.",
+          "options": [
+            "A. live in the same way as they would in Britain",
+            "B. try to ingratiate themselves with the royal family",
+            "C. are amongst the worst-behaved inhabitants",
+            "D. belong to exclusive clubs"
+          ],
+          "answer": "A",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q79",
+          "num": 79,
+          "type": "mc",
+          "prompt": "What has been the result of the mass exodus of Britons to Monaco?",
+          "options": [
+            "A. an investigation by British tax authorities into tax evasion",
+            "B. a freezing of Monegasque bank accounts in British names",
+            "C. a set of new tax laws forbidding transfer of funds out of Britain",
+            "D. a huge reduction in taxes previously paid by expatriates"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q80",
+          "num": 80,
+          "type": "mc",
+          "prompt": "Which of the following sentences best expresses the meaning of the underlined sentence in Paragraph 5?",
+          "options": [
+            "A. Due to its non-existent banking laws that have created a zone free of income tax, capital gains and inheritance taxes, Monaco attracts an influx of investors.",
+            "B. Due to its zone free of income tax, capital gains and inheritance taxes, Monaco has become a country of non-existent banking laws.",
+            "C. As there are no banking laws, which provides exemption from income tax, capital gains and inheritance taxes, Monaco creates a publicly supportive environment for investment.",
+            "D. As there are no banking laws for creating a zone free of income tax, capital gains and inheritance taxes, Monaco has given public support to investments."
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q81",
+          "num": 81,
+          "type": "mc",
+          "prompt": "Which of the following square brackets [A], [B], [C], or [D] best indicates where in the paragraph the sentence “Trying to trace the cash among the 340,000 accounts protected by secrecy laws is impossible, which makes Monaco attractive to those who prefer not to disclose their liquid assets.” can be inserted?",
+          "options": [
+            "A. [A]",
+            "B. [B]",
+            "C. [C]",
+            "D. [D]"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q82",
+          "num": 82,
+          "type": "mc",
+          "prompt": "Before 1998, in order to gain a Monaco residence permit, foreigners ______.",
+          "options": [
+            "A. were required to spend most of the year in the principality",
+            "B. had to be from an EU country",
+            "C. needed to have their own property there",
+            "D. had to have at least £5 million in a bank account"
+          ],
+          "answer": "C",
+          "evidenceParagraph": "",
+          "explanation": ""
+        },
+        {
+          "id": "q83",
+          "num": 83,
+          "type": "mc",
+          "prompt": "Where will the next group of expatriates be housed?",
+          "options": [
+            "A. in the 20% of land yet to be reclaimed from the sea",
+            "B. in new blocks that will replace those to be pulled down",
+            "C. in a new housing development near the city centre",
+            "D. in an area of land reclaimed from the sea"
+          ],
+          "answer": "D",
+          "evidenceParagraph": "",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "reading-democratisation-beauty",
+      "template": "multiple-matching",
+      "shortLabel": "Reading · Part 5",
+      "title": "III. Reading · Part 5 · The Democratisation of Beauty",
+      "instructions": "The passage below consists of five paragraphs marked A, B, C, D and E. For questions 84–95, read the passage and do the task that follows. Write your answers in the corresponding numbered boxes provided. In which paragraph is each of the following mentioned?",
+      "passageTitle": "THE DEMOCRATISATION OF BEAUTY",
+      "sections": [
+        {
+          "letter": "A",
+          "text": "Mention cosmetic surgery and the more judgmental among us immediately rattle off a list of traits its devotees probably share: vanity, narcissism, low self-esteem. We imagine shallow socialites or vain celebrities desperately trying to forestall the ravages of time. But in fact, cosmetic surgery is not an industry built on vanity alone. It is also built on two much more powerful emotions: denial and envy. Cosmetic surgery thrives on our collective denial of aging. It feeds on our envy of those who embody nature's most powerful but fleeting charms – youth, strength, beauty and fertility. Its supporters praise its ability to change lives and its critics denounce it as the expression of our society's worst impulses. It is a useful fathometer for assessing the state of our democracy and people's views about much broader social currents, such as the glorification of youth or our obsessive anxiety about identity."
+        },
+        {
+          "letter": "B",
+          "text": "In recent years, a peculiar species of thought has emerged – call it Vanitus Democratus – that doesn't merely tolerate, but embraces cosmetic surgery as evidence of society's commitment to equality. “Envy is the basis of democracy,” as Bertrand Russell observed, but since beauty is a valuable commodity that is unfairly distributed, it can prompt extremes of envy about its undemocratic effects. Americans loathe such unfairness. The solution is to democratise beauty, to make it something that, fuelled by envy and with enough money and effort, anyone can attain. This blunts its force as an instrument of inequality. Writing in The New Yorker in 2001, Malcolm Gladwell noted that “we have come to prefer a world where the unattractive get cosmetic surgery to a world ruled, arbitrarily, by those fortunate few who were born beautiful. Those who get cosmetic surgery didn't work for their good looks, but then the people who are born with good looks didn't work for them, either. One of the principal contributions of the late twentieth century was the moral deregulation of social competition: the insistence that advantages derived from artificial intervention are no less legitimate than the advantages of nature.”"
+        },
+        {
+          "letter": "C",
+          "text": "Cosmetic surgery patients are not ill, nor do they suffer from an identifiable disease. Nevertheless, they come to a surgeon with their aetiologies clearly worked out: one person feels her nose is misshapen, another thinks her thighs are too large, still another is unhappy with the bags under his eyes. It is difficult to imagine traditional physicians taking seriously a person who walks into their office, states with absolute certainty a complete analysis, and demands a specific cure. What explains cosmetic surgery's unusual reliance on this habit? The greatest boon to cosmetic surgery was not the development of any particular technique or the creation of a miracle product. Rather, it was an import from psychology: the inferiority complex. The inferiority complex provided a crucial link: it joined individual mental health with physical appearance and thus psychologicalized cosmetic surgery. People suffering from an inferiority complex because their chins were droopy were actually ill – they required medical intervention to alleviate their psychological suffering. The psychologising of cosmetic surgery allowed doctors to feel certain they were treating their patients' deepest concerns; thus released them from the difficult responsibility of determining whether or not someone really should be having surgery."
+        },
+        {
+          "letter": "D",
+          "text": "Cosmetic surgery – better, cheaper, more widespread – encourages measuring success by outward appearance. What it doesn't offer is a solution to an intransigent fact: no matter how much surgery a person has, there will always be someone younger, more naturally beautiful and outwardly appealing. At its heart, cosmetic surgery is self-defeating since it cannot permanently stop the process of aging. And yet, many of us know formerly love-handled forty-somethings who are objectively much happier after their surgeries. In a free society, why should anyone stand in the way of another person's transformation from frog to prince? Isn't this simply the laudable and democratic pursuit of happiness?"
+        },
+        {
+          "letter": "E",
+          "text": "If opponents of cosmetic surgery are too quick to dismiss those who claim great psychological benefits, boosters are far too willing to dismiss those who raise concerns. Cosmetic surgery might make individual people happier, but in the aggregate, it makes life worse for everyone. By defining beauty up, the pressure to conform to these elevated standards increases. The risk is not a society of beautiful but homogeneous mannequins. The danger is a growing intolerance for what we would naturally look like without constant nipping, tucking, and peeling."
+        }
+      ],
+      "statements": [
+        {
+          "id": "q84",
+          "num": 84,
+          "statement": "the ultimately fruitless nature of cosmetic surgery",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q85",
+          "num": 85,
+          "statement": "the idea that cosmetic surgery feeds human desire for triumph over aging",
+          "answer": "A",
+          "explanation": ""
+        },
+        {
+          "id": "q86",
+          "num": 86,
+          "statement": "the evaporation of disapproval for cosmetic surgery in society",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q87",
+          "num": 87,
+          "statement": "the fact that cosmetic surgery eagerly embraces the practice of self-diagnosis",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q88",
+          "num": 88,
+          "statement": "the fact that people's contentment can be increased by cosmetic surgery",
+          "answer": "D",
+          "explanation": ""
+        },
+        {
+          "id": "q89",
+          "num": 89,
+          "statement": "the notion that the greatest breakthrough in cosmetic surgery derived from outside the field",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q90",
+          "num": 90,
+          "statement": "the notion that artificial beauty and natural beauty are of equal validity",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q91",
+          "num": 91,
+          "statement": "the notion that cosmetic surgery benefits the minority at the expense of the majority",
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q92",
+          "num": 92,
+          "statement": "people's reluctance to engage in a proper debate about cosmetic surgery",
+          "answer": "E",
+          "explanation": ""
+        },
+        {
+          "id": "q93",
+          "num": 93,
+          "statement": "the public's continuing refusal to view beauty as a dominant force in society",
+          "answer": "B",
+          "explanation": ""
+        },
+        {
+          "id": "q94",
+          "num": 94,
+          "statement": "the confidence with which health experts prescribe surgical intervention",
+          "answer": "C",
+          "explanation": ""
+        },
+        {
+          "id": "q95",
+          "num": 95,
+          "statement": "the debate over the social representation of cosmetic surgery",
+          "answer": "A",
+          "explanation": ""
+        }
+      ]
+    },
+    {
+      "id": "writing-summary",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 1",
+      "title": "IV. Writing · Part 1 · Summary",
+      "instructions": "Read the following extract and use your own words to summarise it. Your summary should be between 100 and 120 words.",
+      "passageTitle": "Teachers and the vision of human potential",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "The teacher as an inspirer of vision provides a vision of greatness for her students. She perceives their varied and abundant potential as human beings. She believes in the rich possibilities of this human material with which she works. She is inspired by the thought that teaching at its best has always been in essence the educing, releasing, and development of that which is in the learner."
+        },
+        {
+          "label": "2",
+          "text": "The teacher as a provider of a vision of greatness becomes skillful in communicating to students of all ages this conception of the worth and significance of each individual. Every phase of the educative process comes to contribute to this vision of greatness of man. Even the routine skills, and the drills that may be necessary to refine them, if properly related to vision, achieve purpose and meaning and cease to be drudgery. Reading, number, composition, philosophy, literature, science are the living means and the luring goals that both express and release man's potential."
+        },
+        {
+          "label": "3",
+          "text": "Perceiving themselves in terms of the varied qualities of their full nature, students rapidly grow toward that perception. Imprisoned by age-old distortions of what they are and what they can be, students perform in terms of those distortions. Hence, perhaps the teacher's most significant function is to provide a vision of greatness."
+        },
+        {
+          "label": "4",
+          "text": "This conception of the rich potential of man is extremely difficult to make clear, meaningful and convincing. All of us are part of the history of man. In spite of our best efforts to spring free, we embody in our ways of thinking and even in our deepest assumptions the results of that history, including its major misconceptions. Teachers have not escaped from these historical preconceptions; indeed, they bring them into the classrooms of the world."
+        },
+        {
+          "label": "5",
+          "text": "Until relatively recent times the whole framework of civilized society rested upon the institution of human slavery. Even where the system of slavery was not so evident and gross, as it was in ancient Rome, the conceptions of the nature of man were equally degrading and the expectation almost as gross. By a long process, societies had come to accept and live with a view of man that only a small minority were of worth beyond the worth of other chattels or other things to be used and discarded at will."
+        },
+        {
+          "label": "Official answer-key rubric",
+          "text": "Contents: 10 points. The summary MUST cover: The teacher bears the responsibility of making her students understand and realize their potential; the education journey of the students should be linked to vision and self-perception, thus no longer being laborious; students' potential, or men's in general, is limited to the confines of social and historical misconceptions; the impact of misconceptions is reflected through the deeply entrenched slavery mindset, preventing humans from fulfilling their utmost. The summary MUST NOT contain personal opinions. Language use: 5 points; paraphrase the main ideas, use grammar, vocabulary and mechanics correctly, and maintain coherence, cohesion and unity."
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "writing-chart-report",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 2",
+      "title": "IV. Writing · Part 2 · Chart Report",
+      "instructions": "The charts give data on the proportion of time and the places people of different age groups in the country of Fantasia spend and go for information on a weekly basis. Summarize the information by selecting and reporting the main features, and make comparisons where relevant. You should write about 150 words.",
+      "passageTitle": "Sources of information used weekly in Fantasia",
+      "paragraphs": [
+        {
+          "label": "Young",
+          "text": "TV 16%; printed newspaper/magazine 13%; Internet 56%; others 15%."
+        },
+        {
+          "label": "Middle-aged",
+          "text": "TV 16%; printed newspaper/magazine 20%; Internet 40%; others 24%."
+        },
+        {
+          "label": "Retired",
+          "text": "TV 38%; printed newspaper/magazine 27%; Internet 16%; others 19%."
+        },
+        {
+          "label": "Official answer-key rubric",
+          "text": "Part 2: 15 points. Contents: introduce the charts and state overall trends and striking features; describe main features with relevant data and comparisons. The report MUST NOT contain personal opinion. Language use: demonstrate a wide variety of lexical and grammatical structures with correct word use and mechanics."
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "writing-essay",
+      "template": "reading-split",
+      "shortLabel": "Writing · Part 3",
+      "title": "IV. Writing · Part 3 · Essay",
+      "instructions": "Part 3. Write an essay of 350 words on the following topic.",
+      "passageTitle": "Learning what the world is doing and what young people can do",
+      "paragraphs": [
+        {
+          "label": "Prompt",
+          "text": "There is an idea that young people should not learn what the world is doing, but they should learn what they can do to the world. To what extent do you agree with the statement? Give specific example(s) to support your answer."
+        },
+        {
+          "label": "Official answer-key rubric",
+          "text": "Part 3: 30 points. The mark is based on task achievement (10 points), organization (10 points), language use (5 points), and punctuation, spelling and handwriting (5 points). The essay should address requirements and support ideas; be coherent, cohesive and well structured with introduction, body paragraphs and conclusion; use varied topic-related vocabulary and controlled grammar; and have correct punctuation and spelling and legible handwriting."
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "speaking-topics",
+      "template": "reading-split",
+      "shortLabel": "Speaking",
+      "title": "Speaking · 10 Topic Cards",
+      "instructions": "You have 5 minutes to prepare for your talk. Good luck!",
+      "passageTitle": "Kỳ thi chọn học sinh giỏi quốc gia THPT năm 2019 · Môn thi: Tiếng Anh (Đề thi Nói) · Ngày thi: 14/01/2019",
+      "paragraphs": [
+        {
+          "label": "1",
+          "text": "Some people think that Artificial Intelligence (AI) is very important to humans' future development while others think that it has negative effects on society. Discuss both views, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "2",
+          "text": "Some people think that intelligence is innate while others think that we can improve our intelligence through learning. Discuss both views, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "3",
+          "text": "“For success, attitude is equally as important as ability” (Walter Scott). Discuss the quote, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "4",
+          "text": "Some people think that success should be measured by the material possessions a person has acquired while others think it should be judged by the knowledge he or she has. Discuss both views, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "5",
+          "text": "While the Internet is a space for different people to share different ideas, it seems that nobody is listening to anyone with a different point of view. Discuss the statement, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "6",
+          "text": "It is said that criticism, even when honest and well-intended, can be more harmful than helpful. Discuss the statement, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "7",
+          "text": "“Successful and unsuccessful people do not vary greatly in their abilities. They vary in their desires to reach their potential” (John Maxwell). Discuss the quote, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "8",
+          "text": "Self-leadership is a crucial life skill in today's world. Discuss the statement, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "9",
+          "text": "Some people say that the only way to guarantee getting a good job is to complete a course of university education while others claim that it is better to start work after school and gain experience in the world of work. Discuss both views, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        },
+        {
+          "label": "10",
+          "text": "“One of the most difficult things is not to change society – but to change yourself” (Nelson Mandela). Discuss the quote, and give your opinion. You have 5 minutes to prepare for your talk. Good luck!"
+        }
+      ],
+      "questions": []
+    }
+  ]
+}

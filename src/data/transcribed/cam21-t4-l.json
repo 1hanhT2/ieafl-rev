@@ -1,0 +1,214 @@
+{
+  "id": "cam21-t4-l",
+  "kind": "ielts-listening",
+  "source": "Cambridge IELTS 21 · Test 4",
+  "parts": [
+    {
+      "part": 1,
+      "title": "PART 1 · Questions 1–10",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the form below. Write ONE WORD ONLY for each answer.",
+          "title": "Survey about shopping in Broadbeach",
+          "groups": [
+            {
+              "items": [
+                { "text": "Name: Martyn {{1}}" },
+                { "text": "Today's journey to Broadbeach town centre: used his {{2}}" },
+                {
+                  "text": "Purpose of today's trip:",
+                  "subitems": [
+                    "has visited the {{3}}",
+                    "looking for a new {{4}}",
+                    "collecting {{5}} (after repair)"
+                  ]
+                },
+                { "text": "Preferred day for shopping: {{6}}" }
+              ]
+            },
+            {
+              "heading": "Opinions about shopping in the town centre",
+              "items": [
+                { "text": "Finds the service in shops is excellent" },
+                { "text": "Thinks there are too many places selling {{7}}" },
+                { "text": "Would like more places to buy {{8}}" }
+              ]
+            },
+            {
+              "heading": "Opinions about new out-of-town Shopping Centre",
+              "items": [
+                { "text": "Likes the {{9}} best" },
+                { "text": "Believes the {{10}} is unnecessary" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "PART 2 · Questions 11–20",
+      "blocks": [
+        {
+          "kind": "choose_two",
+          "range": "Questions 11 and 12",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "In which TWO areas of the business exhibition did James Craig promote his company last year?",
+          "qNums": [11, 12],
+          "options": [
+            ["A", "the Digital Marketing Centre"],
+            ["B", "the TalkCon Zone"],
+            ["C", "the Breakout area"],
+            ["D", "the Business Village"],
+            ["E", "the Business Connections Zone"]
+          ]
+        },
+        {
+          "kind": "choose_two",
+          "range": "Questions 13 and 14",
+          "instructions": "Choose TWO letters, A–E.",
+          "prompt": "Which TWO facts are given about discounts on popular brands available to exhibitors?",
+          "qNums": [13, 14],
+          "options": [
+            ["A", "They are available to all members of exhibiting companies."],
+            ["B", "They can be used for both food and clothing."],
+            ["C", "They only apply if people spend at least £400."],
+            ["D", "They can be used by family members."],
+            ["E", "The percentage saved is always the same."]
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 15–20",
+          "instructions": "Which topic will each of the following speakers focus on? Choose SIX answers from the box and write the correct letter, A–G, next to Questions 15–20.",
+          "boxTitle": "Topics",
+          "boxOptions": [
+            ["A", "Supporting job seekers"],
+            ["B", "Dealing with personal problems"],
+            ["C", "Effects of an unexpectedly rapid expansion"],
+            ["D", "A global range of business experiences"],
+            ["E", "Coping with financial set-backs"],
+            ["F", "Developing a company in response to changing markets"],
+            ["G", "Combining business success with contributions to charities"]
+          ],
+          "items": [
+            { "num": 15, "label": "Jim Clowrie" },
+            { "num": 16, "label": "David France" },
+            { "num": 17, "label": "Oliver Stanton" },
+            { "num": 18, "label": "Francesca Heptonstall" },
+            { "num": 19, "label": "Salman Khan" },
+            { "num": 20, "label": "Annie Craven" }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "title": "PART 3 · Questions 21–30",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 21–23",
+          "title": "Presentation on houses of the future",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "items": [
+            {
+              "num": 21,
+              "prompt": "Which aspect of their presentation are Mia and Leo both concerned about?",
+              "options": [
+                ["A", "meeting the deadline"],
+                ["B", "finding suitable examples"],
+                ["C", "including original ideas"]
+              ]
+            },
+            {
+              "num": 22,
+              "prompt": "The students decide to focus their assignment on housing for",
+              "options": [
+                ["A", "family groups."],
+                ["B", "old people."],
+                ["C", "single people."]
+              ]
+            },
+            {
+              "num": 23,
+              "prompt": "The students agree that demand for accommodation in urban areas should be met by",
+              "options": [
+                ["A", "repurposing offices and factories."],
+                ["B", "constructing tall buildings."],
+                ["C", "developing creative ideas for smaller homes."]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "match",
+          "range": "Questions 24–30",
+          "instructions": "What opinion is given about each of the following developments? Choose SEVEN answers from the box and write the correct letter, A–I, next to Questions 24–30.",
+          "boxTitle": "Opinions",
+          "boxOptions": [
+            ["A", "This could cause unnecessary anxiety."],
+            ["B", "This would be especially beneficial for city residents."],
+            ["C", "This would be challenging for young people."],
+            ["D", "This would have environmental benefits."],
+            ["E", "This could encourage creativity."],
+            ["F", "This could lead to social problems."],
+            ["G", "This could enable retired people to share a project."],
+            ["H", "This would help some people but cause problems for others."],
+            ["I", "This would suit both existing and new members of a household."]
+          ],
+          "items": [
+            { "num": 24, "label": "use of roof space for gardens" },
+            { "num": 25, "label": "shared working spaces" },
+            { "num": 26, "label": "moveable internal walls" },
+            { "num": 27, "label": "smart mirrors in bathrooms" },
+            { "num": 28, "label": "bike sheds with charging points" },
+            { "num": 29, "label": "restriction of cars to certain areas" },
+            { "num": 30, "label": "communal vegetable plots" }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "title": "PART 4 · Questions 31–40",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "Music therapy for surgical patients",
+          "groups": [
+            {
+              "heading": "Background",
+              "items": [
+                { "text": "Surgery impacts patients because they may experience discomfort or unwelcome changes to their {{31}}." },
+                { "text": "Current post-surgical strategies focus mainly on pain relief." }
+              ]
+            },
+            {
+              "heading": "Recent research",
+              "items": [
+                {
+                  "text": "A study reviewed data from about 100 {{32}} and found that listening to music",
+                  "subitems": [
+                    "improved hospital patients' sense of wellbeing",
+                    "reduced the length of their stay."
+                  ]
+                },
+                { "text": "The patients in the study all listened to music with a {{33}} effect." },
+                { "text": "The music was mostly played through music {{34}}." },
+                { "text": "Patients reported an absence or low levels of {{35}}." },
+                { "text": "Medical records confirmed that patients who were played music in hospital needed less {{36}} than those who weren't played music." },
+                { "text": "The best results were achieved when patients were played music while they were {{37}}." },
+                { "text": "The study concluded that playing music was effective because it served as a {{38}}." },
+                { "text": "The researchers recommend playing either music or sounds from {{39}} to all surgical patients." },
+                { "text": "A future study will investigate the best {{40}} for the music." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

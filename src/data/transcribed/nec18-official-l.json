@@ -1,0 +1,158 @@
+{
+  "id": "nec18-official-l",
+  "kind": "nec-listening",
+  "source": "HSGQG 2018",
+  "parts": [
+    {
+      "part": 1,
+      "title": "PART 1 · Questions 1–5",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 1–5",
+          "instructions": "Listen to a telephone conversation between a passenger and an official at the land transport information service at Toronto Airport and decide whether the statements are True (T) or False (F). Write your answers in the corresponding numbered boxes provided.",
+          "items": [
+            {
+              "num": 1,
+              "prompt": "Milton is about 150 miles southwest of the airport.",
+              "options": [["T", "True"], ["F", "False"]]
+            },
+            {
+              "num": 2,
+              "prompt": "The woman can afford to get to Milton by taxi.",
+              "options": [["T", "True"], ["F", "False"]]
+            },
+            {
+              "num": 3,
+              "prompt": "The Greyhound bus departs only once a day at 11 AM.",
+              "options": [["T", "True"], ["F", "False"]]
+            },
+            {
+              "num": 4,
+              "prompt": "A return ticket for the Shuttle bus costs $69.",
+              "options": [["T", "True"], ["F", "False"]]
+            },
+            {
+              "num": 5,
+              "prompt": "The Shuttle bus can be reserved through the official.",
+              "options": [["T", "True"], ["F", "False"]]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "PART 2 · Questions 6–13",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Listen to a report on the Industrial Revolution 4.0 and supply the blanks with the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the space provided.",
+          "title": "REVOLUTION 4.0",
+          "groups": [
+            {
+              "items": [
+                { "text": "The advancement of Industry 4.0 will be driven by a smart interconnected {{6}}." },
+                { "text": "The opportunities for disruption are huge and those left behind will feel it {{7}}." },
+                { "text": "KPMG has conducted research on what the {{8}} were doing in their factories and their offices and it revealed some thought-provoking findings:" },
+                { "text": "The major players are moving away from isolated {{9}} to large-scale and {{10}} across their enterprise and among customers." },
+                {
+                  "text": "It's important for the players to:",
+                  "subitems": [
+                    "think big, {{11}} and nurture innovation.",
+                    "develop disruptive thought processes aimed at devastating the {{12}}.",
+                    "look for opportunities in every element of their {{13}} during the production process."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "title": "PART 3 · Questions 14–18",
+      "blocks": [
+        {
+          "kind": "mcq",
+          "range": "Questions 14–18",
+          "instructions": "Listen to a discussion on the subject of attitudes to work and choose the correct answer A, B, C, or D which fits best according to what you hear. Write your answers in the corresponding numbered boxes provided.",
+          "items": [
+            {
+              "num": 14,
+              "prompt": "Lois agrees with John's point that",
+              "options": [
+                ["A", "the psychological effects of unemployment can be overstated"],
+                ["B", "some people are better equipped to deal with unemployment than others"],
+                ["C", "problems arise when unemployment coincides with other traumatic events"],
+                ["D", "most people dread the prospect of unemployment"]
+              ]
+            },
+            {
+              "num": 15,
+              "prompt": "Lois agrees with the listener who suggested that",
+              "options": [
+                ["A", "people should prepare for redundancy as they would for retirement"],
+                ["B", "voluntary work may be more rewarding than paid work"],
+                ["C", "not everybody can expect a high level of job satisfaction"],
+                ["D", "work is only one aspect of a fulfilling life"]
+              ]
+            },
+            {
+              "num": 16,
+              "prompt": "What is John's attitude towards people who see work as a \"means to an end\"?",
+              "options": [
+                ["A", "He accepts that they have made a valid choice."],
+                ["B", "He feels they may be missing out on something important."],
+                ["C", "He doubts their level of commitment to the job."],
+                ["D", "He fears it will lead to difficulties for them later."]
+              ]
+            },
+            {
+              "num": 17,
+              "prompt": "When asked about so-called \"slackers\" at work, John points out that",
+              "options": [
+                ["A", "their views are unacceptable in a free labour market"],
+                ["B", "such an attitude has become increasingly unacceptable"],
+                ["C", "people often jump to unfair conclusions about them"],
+                ["D", "they accept the notion that work is a necessary evil"]
+              ]
+            },
+            {
+              "num": 18,
+              "prompt": "Lois quotes the psychologist Freud in order to",
+              "options": [
+                ["A", "provide a contrast to the ideas of Bertrand Russell"],
+                ["B", "question the idea that a desire to work is a natural thing"],
+                ["C", "show how intellectual ideas have shifted over time"],
+                ["D", "lend weight to John's ideas about increased social mobility"]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "title": "PART 4 · Questions 19–25",
+      "blocks": [
+        {
+          "kind": "notes",
+          "instructions": "Listen to a radio news report on \"Google\", a popular search engine, and fill in the missing information. Write NO MORE THAN THREE WORDS taken from the recording for each answer in the space provided.",
+          "title": "Google",
+          "groups": [
+            {
+              "items": [
+                { "text": "Influential as Bill Gates might be, he was unable to turn a product into a common word. It was Google that earned {{19}}. For its success, Google relied on {{20}}, which is a particularly old-fashioned way to market a product." },
+                { "text": "Google has been the default tool for people looking for anything they want to find online, from {{21}} to brass lamps." },
+                { "text": "Google is now the official search engine for top global {{22}} America Online. The professor mentioned by the reporter was searching the {{23}} in a relaxed manner looking for things to interest him." },
+                { "text": "The verb \"to google\" literally means searching for what is of use to you through a vast quantity of information, which is another kind of {{24}}. Little did the mathematician know that in the early 21st century, the use of the term \"Google\" would become ubiquitous among professionals and {{25}} alike." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

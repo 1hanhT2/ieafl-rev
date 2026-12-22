@@ -1,0 +1,102 @@
+[
+  {
+    "test": 1,
+    "listening": [
+      ["litter"], ["dogs"], ["insects"], ["butterflies"], ["wall"],
+      ["island"], ["boots"], ["beginners"], ["spoons"], ["35", "thirty five"],
+      ["A"], ["C"], ["B"], ["B"], ["A"],
+      ["D"], ["B"], ["C"], ["D"], ["E"],
+      ["A"], ["B"], ["B"], ["A"], ["C"],
+      ["C"], ["A"], ["E"], ["F"], ["C"],
+      ["puzzle"], ["logic"], ["confusion"], ["meditation"], ["stone"],
+      ["coins"], ["tree"], ["breathing"], ["paper"], ["anxiety"]
+    ],
+    "reading": [
+      ["population"], ["suburbs"], ["businessmen"], ["funding"], ["press"],
+      ["soil"], ["FALSE"], ["NOT GIVEN"], ["TRUE"], ["TRUE"],
+      ["FALSE"], ["FALSE"], ["NOT GIVEN"], ["A"], ["F"],
+      ["E"], ["D"], ["fortress"], ["bullfights"], ["opera"],
+      ["salt"], ["shops"], ["C"], ["D"], ["B"],
+      ["E"], ["H"], ["J"], ["F"], ["B"],
+      ["D"], ["NOT GIVEN"], ["NO"], ["NO"], ["YES"],
+      ["B"], ["C"], ["A"], ["B"], ["D"]
+    ],
+    "listeningGroups": [[15, 16], [17, 18], [19, 20]],
+    "readingGroups": [[23, 24], [25, 26]]
+  },
+  {
+    "test": 2,
+    "listening": [
+      ["collecting"], ["records"], ["West"], ["transport"], ["art"],
+      ["hospital"], ["garden"], ["quiz"], ["tickets"], ["poster"],
+      ["B"], ["C"], ["C"], ["B"], ["D"],
+      ["C"], ["G"], ["A"], ["E"], ["F"],
+      ["D"], ["E"], ["D"], ["C"], ["A"],
+      ["E"], ["F"], ["B"], ["C"], ["C"],
+      ["321,000", "321000"], ["vocabulary"], ["podcast"], ["smartphones"], ["bilingual"],
+      ["playground"], ["picture"], ["grammar"], ["identity"], ["fluent"]
+    ],
+    "reading": [
+      ["rock"], ["cave"], ["clay"], ["Essenes"], ["Hebrew"],
+      ["NOT GIVEN"], ["FALSE"], ["TRUE"], ["TRUE"], ["FALSE"],
+      ["FALSE"], ["TRUE"], ["NOT GIVEN"], ["C"], ["B"],
+      ["E"], ["A"], ["C"], ["B"], ["D"],
+      ["A"], ["C"], ["A"], ["flavour", "flavor"], ["size"],
+      ["salt"], ["D"], ["A"], ["A"], ["C"],
+      ["A"], ["NO"], ["NOT GIVEN"], ["YES"], ["NO"],
+      ["NOT GIVEN"], ["F"], ["D"], ["E"], ["B"]
+    ],
+    "listeningGroups": [[21, 22]],
+    "readingGroups": []
+  },
+  {
+    "test": 3,
+    "listening": [
+      ["family"], ["fit"], ["hotels"], ["Carrowniskey"], ["week"],
+      ["bay"], ["September"], ["19", "nineteen"], ["30", "thirty"], ["boots"],
+      ["B"], ["E"], ["C"], ["C"], ["A"],
+      ["E"], ["D"], ["G"], ["F"], ["C"],
+      ["B"], ["A"], ["A"], ["B"], ["C"],
+      ["A"], ["D"], ["B"], ["F"], ["H"],
+      ["mud"], ["feathers"], ["shape"], ["moon"], ["neck"],
+      ["evidence"], ["destinations"], ["oceans"], ["recovery"], ["atlas"]
+    ],
+    "reading": [
+      ["carnivorous"], ["scent"], ["pouch"], ["fossil"], ["habitat"],
+      ["TRUE"], ["FALSE"], ["NOT GIVEN"], ["FALSE"], ["NOT GIVEN"],
+      ["FALSE"], ["TRUE"], ["NOT GIVEN"], ["F"], ["G"],
+      ["A"], ["H"], ["B"], ["E"], ["C"],
+      ["B"], ["C"], ["solid"], ["orangutan", "orang-utan", "Sumatran orangutan", "Sumatran orang-utan"], ["carbon stocks"],
+      ["biodiversity"], ["D"], ["B"], ["C"], ["D"],
+      ["C"], ["NO"], ["YES"], ["NOT GIVEN"], ["NO"],
+      ["H"], ["D"], ["I"], ["B"], ["F"]
+    ],
+    "listeningGroups": [[11, 12]],
+    "readingGroups": [[21, 22]]
+  },
+  {
+    "test": 4,
+    "listening": [
+      ["floor", "floors"], ["fridge"], ["shirts"], ["windows"], ["balcony"],
+      ["electrician"], ["dust"], ["police"], ["training"], ["review"],
+      ["A"], ["A"], ["A"], ["C"], ["A"],
+      ["C"], ["B"], ["C"], ["B"], ["A"],
+      ["C"], ["E"], ["A"], ["D"], ["B"],
+      ["F"], ["A"], ["D"], ["C"], ["G"],
+      ["golden"], ["healthy"], ["climate"], ["rock", "rocks"], ["diameter"],
+      ["tube"], ["fire"], ["steam"], ["cloudy"], ["litre", "liter"]
+    ],
+    "reading": [
+      ["FALSE"], ["FALSE"], ["NOT GIVEN"], ["TRUE"], ["NOT GIVEN"],
+      ["TRUE"], ["droppings"], ["coffee"], ["mosquitoes"], ["protein"],
+      ["unclean"], ["culture"], ["houses"], ["E"], ["A"],
+      ["D"], ["F"], ["C"], ["descendants"], ["sermon"],
+      ["fine"], ["innovation"], ["B"], ["E"], ["B"],
+      ["D"], ["D"], ["E"], ["F"], ["B"],
+      ["H"], ["E"], ["FALSE"], ["NOT GIVEN"], ["NOT GIVEN"],
+      ["TRUE"], ["memory"], ["numbers"], ["communication"], ["visual"]
+    ],
+    "listeningGroups": [[21, 22], [23, 24]],
+    "readingGroups": [[23, 24], [25, 26]]
+  }
+]
