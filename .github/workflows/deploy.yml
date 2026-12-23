@@ -4,9 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      bump_version:
+        description: 'Auto-bump package.json version and create git tag'
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
@@ -16,11 +21,13 @@ concurrency:
 jobs:
   verify:
     name: Verify & Build
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     uses: ./.github/workflows/ci.yml
 
   deploy:
     name: Build & Deploy Cloud Run
     needs: verify
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -28,6 +35,31 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bump package version
+        id: version
+        run: |
+          CURRENT=$(node -p "require('./package.json').version")
+          SHOULD_BUMP="${{ github.event_name == 'push' || inputs.bump_version == true }}"
+          if [ "$SHOULD_BUMP" = "true" ]; then
+            if [[ "$CURRENT" == *-* ]]; then
+              npm version prerelease --no-git-tag-version
+            else
+              npm version patch --no-git-tag-version
+            fi
+            NEW_VERSION=$(node -p "require('./package.json').version")
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json
+            git commit -m "chore(release): ieafl@${NEW_VERSION} [skip ci]"
+            git tag -a "v${NEW_VERSION}" -m "Release ieafl@${NEW_VERSION}"
+            git push origin HEAD:main --follow-tags
+          else
+            NEW_VERSION="$CURRENT"
+          fi
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -50,6 +82,7 @@ jobs:
           context: .
           push: true
           tags: |
+            ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/${{ vars.CLOUD_RUN_SERVICE }}:v${{ steps.version.outputs.version }}
             ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/${{ vars.CLOUD_RUN_SERVICE }}:${{ github.sha }}
             ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/${{ vars.CLOUD_RUN_SERVICE }}:latest
           build-args: |
@@ -61,7 +94,7 @@ jobs:
       - name: Deploy revision to Cloud Run
         id: deploy
         run: |
-          IMAGE="${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/${{ vars.CLOUD_RUN_SERVICE }}:${{ github.sha }}"
+          IMAGE="${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/${{ vars.CLOUD_RUN_SERVICE }}:v${{ steps.version.outputs.version }}"
           gcloud run deploy "${{ vars.CLOUD_RUN_SERVICE }}" \
             --image "$IMAGE" \
             --region "${{ vars.GCP_REGION }}" \
@@ -82,6 +115,7 @@ jobs:
           curl -fsS -I "https://ieafl.shop/" > /dev/null
           {
             echo "### Cloud Run Deployment Complete"
+            echo "- **Version:** \`ieafl@${{ steps.version.outputs.version }}\`"
             echo "- **Service:** \`${{ vars.CLOUD_RUN_SERVICE }}\` (\`${{ vars.GCP_REGION }}\`)"
             echo "- **Revision:** \`${{ steps.deploy.outputs.revision }}\`"
             echo "- **Commit:** \`${{ github.sha }}\`"
