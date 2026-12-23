@@ -323,10 +323,15 @@ export function renderInlineBlank(props: InlineBlankProps): string {
       ? `data-lq-text="${escHtml(qid)}"`
       : `data-rq-inline="${escHtml(qid)}" data-q-num="${escHtml(num)}"`);
   const idAttr = wrapId ? ` id="${escHtml(wrapId)}"` : '';
-  const keyHtml =
-    submitted && !correct && keyText
-      ? `<span class="tn-blank-key">${escHtml(keyText)}</span>`
-      : '';
+  let keyHtml = '';
+  if (submitted && !correct && keyText) {
+    const variants = keyText.split(/\s+\/\s+/).map((s) => s.trim()).filter(Boolean);
+    if (variants.length > 1) {
+      keyHtml = `<span class="tn-blank-key-group"><span class="tn-blank-key">${escHtml(variants[0])}</span><details class="tn-blank-key-more"><summary class="tn-blank-key-toggle" title="Show all ${variants.length} accepted answers">+${variants.length - 1} more</summary><div class="tn-blank-key-list">${variants.slice(1).map((v) => `<span class="tn-blank-key-alt">${escHtml(v)}</span>`).join('')}</div></details></span>`;
+    } else {
+      keyHtml = `<span class="tn-blank-key">${escHtml(keyText)}</span>`;
+    }
+  }
   return `<span class="tn-blank-wrap"${idAttr}>${renderQuestionBadge({ qid, num, channel, flagged, disabled: paused })}<input type="text" class="tn-blank-input${stateCls}" ${dataAttr} aria-label="Question ${escHtml(num)}" autocomplete="off" spellcheck="false" value="${escHtml(value)}" placeholder="${escHtml(placeholder)}"${submitted || paused ? ' disabled' : ''}/>${keyHtml}</span>`;
 }
 

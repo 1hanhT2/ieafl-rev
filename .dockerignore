@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.env
+.env.*
+public/audio/*.m4a
+mosby-mirror
+review-screenshots
+.playwright-mcp
+.agents
+.impeccable
+*.html
+!index.html

@@ -60,7 +60,7 @@
           "range": "Questions 15–20",
           "instructions": "Label the map below. Write the correct letter, A–I, next to Questions 15–20.",
           "title": "Melby Coal Mine",
-          "image": "/papers/cam21/35.jpg",
+          "image": "/papers/diagrams/cam21-t2-l-map.png",
           "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
           "items": [
             { "num": 15, "label": "Exhibition" },

@@ -1,4 +1,5 @@
 /.env
+/.firebase/
 /node_modules/
 /dist/
 /.speaking-audio-cache/

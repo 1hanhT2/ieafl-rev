@@ -58,10 +58,14 @@ export function initTelemetry(): void {
       );
     }
   } else {
+    const isCustomDomain =
+      window.location.hostname === 'ieafl.shop' ||
+      window.location.hostname === 'www.ieafl.shop';
     posthogReadyPromise = import('posthog-js')
       .then(({ default: posthog }) => {
         posthog.init(POSTHOG_KEY, {
-          api_host: POSTHOG_HOST,
+          api_host: isCustomDomain ? '/ingest' : POSTHOG_HOST,
+          ui_host: 'https://us.posthog.com',
           person_profiles: 'identified_only',
           respect_dnt: true,
           autocapture: true,

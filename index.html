@@ -189,6 +189,10 @@ body {
   overflow-wrap: break-word;
 }
 
+#main {
+  min-height: calc(100svh - var(--header-h));
+}
+
 h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, figcaption, blockquote {
   margin: 0;
   padding: 0;
@@ -3397,19 +3401,58 @@ html.motion-on .ws-google-btn > span {
 .ws-hl-swatch.hl-yellow,
 mark.ws-hl-yellow {
   background-color: #FFF07C;
-  color: var(--ink);
+  color: #0B121A;
 }
 
 .ws-hl-swatch.hl-pink,
 mark.ws-hl-pink {
   background-color: #F3ACF0;
-  color: var(--ink);
+  color: #0B121A;
 }
 
 .ws-hl-swatch.hl-mint,
 mark.ws-hl-mint {
   background-color: #8CF0C5;
-  color: var(--ink);
+  color: #0B121A;
+}
+
+.ws-hl-swatch.hl-blue,
+mark.ws-hl-blue {
+  background-color: #B9DDFF;
+  color: #0B121A;
+}
+
+:root[data-theme="dark"] .ws-hl-swatch.hl-yellow,
+:root[data-theme="dark"] mark.ws-hl-yellow {
+  background-color: #5C4912;
+  color: #FFF5C2;
+}
+
+:root[data-theme="dark"] .ws-hl-swatch.hl-pink,
+:root[data-theme="dark"] mark.ws-hl-pink {
+  background-color: #5C224A;
+  color: #FFD9F3;
+}
+
+:root[data-theme="dark"] .ws-hl-swatch.hl-mint,
+:root[data-theme="dark"] mark.ws-hl-mint {
+  background-color: #144B3C;
+  color: #D4FBE9;
+}
+
+:root[data-theme="dark"] .ws-hl-swatch.hl-blue,
+:root[data-theme="dark"] mark.ws-hl-blue {
+  background-color: #1A3F6E;
+  color: #D8ECFF;
+}
+
+mark[data-reading-highlight] {
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+mark[data-reading-highlight]:hover {
+  outline: 1.5px solid var(--ink);
 }
 
 .ws-hl-swatch[aria-pressed="true"] {
@@ -4599,6 +4642,75 @@ mark.ws-hl-mint {
   font-weight: 700;
 }
 
+.tn-blank-key-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: baseline;
+}
+
+.tn-blank-key-more {
+  display: inline-block;
+  position: relative;
+}
+
+.tn-blank-key-toggle {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--positive, #0E6B47);
+  background-color: var(--paper);
+  color: var(--positive, #0E6B47);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.tn-blank-key-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.tn-blank-key-toggle:hover,
+.tn-blank-key-more[open] > .tn-blank-key-toggle {
+  background-color: var(--positive-bg, #EBFAF3);
+}
+
+.tn-blank-key-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 6px;
+  max-width: min(320px, 72vw);
+  border: 1px solid var(--positive, #0E6B47);
+  background-color: var(--paper);
+}
+
+.tn-blank-key-alt {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid rgba(14, 107, 71, 0.32);
+  background-color: var(--positive-bg, #EBFAF3);
+  color: var(--positive, #0E6B47);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .tn-blank-key-toggle,
+:root[data-theme="dark"] .tn-blank-key-list {
+  background-color: #111820;
+  border-color: var(--positive, #34D399);
+}
+
+:root[data-theme="dark"] .tn-blank-key-alt {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--positive, #6EE7B7);
+}
+
 .tn-group {
   border: 1.5px solid var(--ink);
   background-color: var(--paper-2, #F7F9FB);
@@ -4865,6 +4977,14 @@ mark.ws-hl-mint {
   display: block;
   width: 100%;
   height: auto;
+}
+
+:root[data-theme="dark"] .tn-map-frame {
+  background-color: #141c26;
+}
+
+:root[data-theme="dark"] .tn-map-frame img {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.97) contrast(1.05);
 }
 
 .tn-match-rows {
@@ -5701,19 +5821,19 @@ button.ws-err-marker, .ws-err-remove { cursor: pointer; }
 
 .ws-err-pick-chip {
   display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 0 5px;
-  margin: 0 1px;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 5px 1px 4px;
+  margin: 0 2px;
   border-radius: 5px;
   background: rgba(217, 119, 6, 0.16);
-  border-bottom: 2px dashed #b45309;
+  border: 0;
   color: #78350f;
   font-weight: 600;
   cursor: pointer;
-  line-height: 1.4;
-  vertical-align: baseline;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  line-height: 1.3;
+  vertical-align: middle;
+  transition: background-color 120ms ease;
 }
 
 .ws-err-pick-chip:hover {
@@ -5722,19 +5842,16 @@ button.ws-err-marker, .ws-err-remove { cursor: pointer; }
 
 .ws-err-pick-chip.is-correct {
   background: rgba(22, 163, 74, 0.14);
-  border-bottom-color: #15803d;
   color: #14532d;
 }
 
 .ws-err-pick-chip.is-partial {
   background: rgba(234, 179, 8, 0.2);
-  border-bottom-color: #a16207;
   color: #713f12;
 }
 
 .ws-err-pick-chip.is-wrong {
   background: rgba(220, 38, 38, 0.14);
-  border-bottom-color: #b91c1c;
   color: #7f1d1d;
 }
 
@@ -5742,17 +5859,23 @@ button.ws-err-marker, .ws-err-remove { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
+  flex-shrink: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: #b45309;
   color: #fff;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.66rem;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-size: 0.6875rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
-  vertical-align: middle;
+  letter-spacing: -0.01em;
+}
+
+.ws-err-pick-text {
+  line-height: 1.25;
 }
 
 .ws-err-pick-chip.is-correct .ws-err-pick-num {
@@ -5771,19 +5894,19 @@ button.ws-err-marker, .ws-err-remove { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
   padding: 0;
-  margin-left: 1px;
   border: 0;
   border-radius: 999px;
   background: rgba(120, 53, 15, 0.14);
   color: inherit;
+  font-family: inherit;
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  vertical-align: middle;
 }
 
 .ws-err-pick-clear:hover {
@@ -5849,25 +5972,21 @@ button.ws-err-marker, .ws-err-remove { cursor: pointer; }
 
 :root[data-theme="dark"] .ws-err-pick-chip {
   background: rgba(245, 158, 11, 0.22);
-  border-bottom-color: #fbbf24;
   color: #fef3c7;
 }
 
 :root[data-theme="dark"] .ws-err-pick-chip.is-correct {
   background: rgba(34, 197, 94, 0.22);
-  border-bottom-color: #4ade80;
   color: #dcfce7;
 }
 
 :root[data-theme="dark"] .ws-err-pick-chip.is-partial {
   background: rgba(250, 204, 21, 0.22);
-  border-bottom-color: #facc15;
   color: #fef9c3;
 }
 
 :root[data-theme="dark"] .ws-err-pick-chip.is-wrong {
   background: rgba(248, 113, 113, 0.22);
-  border-bottom-color: #f87171;
   color: #fee2e2;
 }
 
@@ -6682,32 +6801,44 @@ button.ws-err-marker, .ws-err-remove { cursor: pointer; }
   border-bottom: 1px solid var(--ink);
 }
 
+.ws-tf-sheet .t-body {
+  max-width: none;
+}
+
 .ws-tf-list {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
   margin-top: var(--s4);
   list-style: none;
   padding: 0;
 }
 
-.ws-tf-item {
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(10, 10, 10, 0.14);
+@media (min-width: 1024px) {
+  .ws-tf-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
 }
 
-.ws-tf-item:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+.ws-tf-item {
+  padding: 16px 18px;
+  border: 1px solid var(--divider);
+  background-color: var(--paper-2, #F4F7FA);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .ws-tf-prompt-line {
-  line-height: 1.55;
+  line-height: 1.5;
+  max-width: none;
 }
 
 .ws-tf-num {
   display: inline-block;
-  min-width: 28px;
+  min-width: 26px;
   font-weight: 700;
 }
 
@@ -6717,20 +6848,20 @@ button.ws-err-marker, .ws-err-remove { cursor: pointer; }
 }
 
 .ws-tf-blank-row {
-  margin-top: 8px;
-  padding-left: 28px;
-  line-height: 2.05;
+  padding-left: 26px;
+  line-height: 1.9;
+  max-width: none;
 }
 
 .ws-tf-input {
   display: inline-block;
-  width: clamp(220px, 34ch, 480px);
+  width: clamp(190px, 28ch, 380px);
   max-width: 100%;
   padding: 3px 10px;
   margin: 2px 4px;
   border: 1px solid var(--ink);
   border-bottom-width: 2px;
-  background-color: var(--paper-2, #FAF8F5);
+  background-color: var(--paper);
   color: var(--ink);
   font-family: inherit;
   font-size: inherit;
@@ -7307,6 +7438,13 @@ html:not(.motion-on) .ws-examiner-stage .ws-eye {
   cursor: zoom-in;
 }
 .ws-paper-page + .ws-paper-page { border-top: 1px solid var(--ink); }
+.ws-paper-page.ws-paper-diagram {
+  margin-top: var(--s3);
+  border: var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
 .ws-listening-grid.is-one-page-booklet.has-paper-split {
   max-width: none;
 }
@@ -8435,6 +8573,216 @@ a.brand-inline.u-anim::after {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
   margin-top: 14px;
+}
+
+/* Grouped Rows Settings Shell (#/profile) */
+.profile-settings-shell {
+  background-color: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 520px;
+}
+:root[data-theme="dark"] .profile-settings-shell {
+  box-shadow: 4px 4px 0 #05080d;
+}
+.profile-settings-nav {
+  border-right: 2px solid var(--ink);
+  background-color: var(--paper-2, #F4F7FA);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.profile-settings-nav-title {
+  padding: 0 10px 10px;
+  font-family: "Silkscreen", monospace;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.profile-settings-nav button {
+  text-align: left;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.profile-settings-nav button:hover {
+  background-color: var(--paper);
+  border-color: var(--divider);
+  transform: translateX(2px);
+}
+.profile-settings-nav button.is-active {
+  background-color: var(--ink);
+  color: var(--paper);
+  transform: translateX(2px);
+}
+.profile-settings-body {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@keyframes profilePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.profile-settings-panel {
+  display: none;
+}
+.profile-settings-panel.is-active {
+  display: block;
+  animation: profilePanelIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-settings-nav button,
+  .profile-settings-panel.is-active {
+    transition: none;
+    animation: none;
+  }
+}
+.profile-settings-head {
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--divider);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.profile-settings-head h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+.profile-settings-head p {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.profile-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+  flex-wrap: wrap;
+}
+.profile-settings-row:last-child {
+  border-bottom: 0;
+}
+.profile-settings-row-info {
+  flex: 1 1 260px;
+}
+.profile-settings-row-info strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.profile-settings-row-info span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+.profile-seg {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  background-color: var(--paper-2, #F4F7FA);
+  flex-wrap: wrap;
+}
+.profile-seg button {
+  border: 0;
+  border-right: 1px solid var(--divider);
+  background: transparent;
+  color: var(--ink);
+  padding: 6px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.profile-seg button:last-child {
+  border-right: 0;
+}
+.profile-seg button[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+.profile-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.profile-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.profile-switch-track {
+  width: 40px;
+  height: 22px;
+  border: 1.5px solid var(--ink);
+  background-color: var(--paper-2, #F4F7FA);
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 120ms ease;
+}
+.profile-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  background-color: var(--ink);
+  transition: transform 120ms ease;
+}
+.profile-switch input:checked + .profile-switch-track {
+  background-color: var(--ink);
+}
+.profile-switch input:checked + .profile-switch-track::after {
+  background-color: var(--paper);
+  transform: translateX(18px);
+}
+.profile-switch-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 28px;
+}
+@media (max-width: 820px) {
+  .profile-settings-shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .profile-settings-nav {
+    border-right: 0;
+    border-bottom: 2px solid var(--ink);
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .profile-settings-nav-title {
+    width: 100%;
+    padding-bottom: 4px;
+  }
+  .profile-settings-body {
+    padding: 18px 16px;
+  }
 }
 .profile-examiner-actions {
   display: flex;
@@ -11609,6 +11957,32 @@ h1[tabindex="-1"]:focus-visible,
   display: none;
 }
 
+.ws-hl-remove-btn {
+  height: 24px;
+  padding: 0 8px;
+  margin-left: 2px;
+  border: 1.5px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.ws-hl-remove-btn:hover {
+  background-color: var(--negative, #c62828);
+  border-color: var(--negative, #c62828);
+  color: var(--paper);
+}
+
+.ws-hl-remove-btn[hidden] {
+  display: none;
+}
+
 .ws-text-sm .ws-passage-body,
 .ws-text-sm .ws-questions-list,
 .ws-text-sm .ws-bank-text {
@@ -12736,6 +13110,8 @@ html.motion-on .ws-modal-backdrop.is-closing .ws-modal-dialog {
 html.ws-practice-hide-agent #ieafl-agent-fab,
 html.ws-practice-hide-agent #ieafl-agent-launcher,
 html.ws-practice-hide-agent #ieafl-agent-drawer,
+html.ws-practice-hide-agent #ieafl-selection-fab,
+html.ws-practice-hide-agent #ieafl-selection-menu,
 html.ws-practice-hide-agent #feedback-btn-desktop {
   display: none !important;
 }
@@ -14564,13 +14940,6 @@ body.is-dossier-route #top-btn {
 .mf-next-folder-wrap {
   margin-top: var(--s5);
 }
-.mf-next-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: var(--s4);
-}
 .mf-next-folder {
   --next-bg: var(--n-bg, #1D5CD6);
   --next-fg: var(--n-fg, #FFFFFF);
@@ -14673,87 +15042,6 @@ body.is-dossier-route #top-btn {
 }
 :root[data-theme="dark"] .mf-next-folder:hover .mf-next-folder-cta {
   background: rgba(255, 255, 255, 0.16);
-}
-
-.mf-next-widget {
-  --next-bg: var(--n-bg, #1D5CD6);
-  --next-fg: var(--n-fg, #FFFFFF);
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 44px;
-  padding: 9px 14px;
-  margin-top: 14px;
-  background: var(--paper);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  font-family: "Silkscreen", monospace;
-  font-size: 0.66rem;
-  line-height: 1.15;
-  text-decoration: none;
-  overflow: hidden;
-  transition: transform 140ms steps(3, end), box-shadow 140ms steps(3, end);
-}
-:root[data-theme="dark"] .mf-next-widget {
-  --next-bg: var(--n-dark-bg, var(--n-bg, #1A4BA8));
-  --next-fg: var(--n-dark-fg, var(--n-fg, #FFFFFF));
-  box-shadow: 4px 4px 0 #05080d;
-}
-.mf-next-widget:hover,
-.mf-next-widget:focus-visible {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
-  outline: none;
-}
-.mf-next-widget-fill {
-  position: absolute;
-  inset: 0;
-  background: var(--next-bg);
-  opacity: 0.36;
-  transform-origin: left center;
-  transform: scaleX(var(--mf-overscroll, 0));
-  pointer-events: none;
-  will-change: transform;
-}
-.mf-next-widget-label,
-.mf-next-widget-pct {
-  position: relative;
-  z-index: 1;
-}
-.mf-next-widget-pct {
-  padding: 2px 5px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.6rem;
-  min-width: 38px;
-  text-align: center;
-}
-.mf-next-widget .mf-nw-scroll {
-  display: none;
-}
-.mf-next-widget.is-at-bottom .mf-nw-idle {
-  display: none;
-}
-.mf-next-widget.is-at-bottom .mf-nw-scroll {
-  display: inline;
-}
-@media (min-width: 768px) {
-  .mf-next-widget {
-    position: fixed;
-    right: 64px;
-    bottom: 14px;
-    z-index: 60;
-    margin-top: 0;
-    max-width: 340px;
-  }
-}
-@media (max-width: 767px) {
-  .mf-next-widget {
-    display: none;
-  }
 }
 </style>
 </head>
@@ -16177,13 +16465,13 @@ const DATA = {
       fg: "#FFFFFF",
       darkBg: "#1A4BA8",
       darkFg: "#FFFFFF",
-      summary: "Practice 82+ real past papers with crystal-clear reading and listening screens — no squinting at blurry scans.",
+      summary: "Practice 78 real past papers with crystal-clear reading and listening screens — no squinting at blurry scans.",
       files: [
         {
           slug: "exam-catalog",
           num: "01",
           tabLabel: "Past Papers",
-          title: "82+ Real Past Papers in One Place",
+          title: "78 Real Past Papers in One Place",
           tabBg: "#1D5CD6",
           tabFg: "#FFFFFF",
           darkBg: "#1A4BA8",
@@ -16191,8 +16479,8 @@ const DATA = {
           primaryShot: {
             src: "/assets/landing/exam-catalog.png?v=hd3",
             video: { mp4: "/assets/landing/exam-catalog-loop.mp4", webm: "/assets/landing/exam-catalog-loop.webm" },
-            alt: "IEAFL exam library showing 82 full exams across IELTS, Digital SAT, Gifted English, Honors Entrance, and Olympic 30/4 with search and filters",
-            caption: "Browse 82+ full exams by test or year",
+            alt: "IEAFL exam library showing 78 full exams across IELTS, Digital SAT, Gifted English, Honors Entrance, and Olympic 30/4 with search and filters",
+            caption: "Browse 78 full exams by test or year",
             portrait: false
           },
           gallery: [
@@ -16309,7 +16597,7 @@ const DATA = {
               portrait: true
             }
           ],
-          lead: "Practice the complete IELTS speaking interview face-to-face with a lifelike 3D examiner, anytime you want — no private tutor needed. Instant voice questions keep the conversation flowing naturally, and you can switch to typing whenever you are in a quiet room.",
+          lead: "Practice the complete IELTS speaking interview face-to-face with a lifelike 3D examiner, anytime you want — no private tutor needed. Instant voice questions keep the conversation flowing naturally.",
           highlights: [
             "Walks you through Part 1 questions, the Part 2 cue card with prep time, and Part 3 follow-ups.",
             "Reacts in real time like a human examiner — tilts her head with floating [[Q_BANG]] cues if an answer goes off-topic, and gently asks \"Are you there?\" if you pause.",
@@ -18355,7 +18643,7 @@ const APP = (() => {
           <a class="mf-preview-card" data-mf-card-idx="${pIdx}" href="#/file/${esc(file.slug)}">
             ${svgPixelPaperclip()}
             <div class="mf-preview-media${shot.portrait ? " is-portrait" : ""}${shot.contain ? " is-contain" : ""}">
-              ${shot.video ? `<video class="mf-loop-video" autoplay loop muted playsinline preload="metadata" poster="${esc(shot.src)}" aria-label="${esc(shot.alt)}"><source src="${esc(shot.video.webm)}" type="video/webm"><source src="${esc(shot.video.mp4)}" type="video/mp4"></video>` : `<img src="${esc(shot.src)}" alt="${esc(shot.alt)}" loading="lazy" decoding="async">`}
+              ${shot.video ? `<video class="mf-loop-video" loop muted playsinline preload="none" data-poster="${esc(shot.src)}" aria-label="${esc(shot.alt)}"><source data-src="${esc(shot.video.webm)}" type="video/webm"><source data-src="${esc(shot.video.mp4)}" type="video/mp4"></video>` : `<img src="${esc(shot.src)}" alt="${esc(shot.alt)}" loading="lazy" decoding="async">`}
             </div>
             <div class="mf-preview-cap">
               <span class="mf-preview-cap-title"><span class="mf-preview-cap-num">${esc(file.num)}</span>${esc(file.tabLabel)}</span>
@@ -18379,7 +18667,7 @@ const APP = (() => {
               <a class="mf-preview-card is-spotlight" href="#/file/${esc(file.slug)}">
                 ${svgPixelPaperclip()}
                 <div class="mf-preview-media${shot.portrait ? " is-portrait" : ""}${shot.contain ? " is-contain" : ""}">
-                  ${shot.video ? `<video class="mf-loop-video" autoplay loop muted playsinline preload="metadata" poster="${esc(shot.src)}" aria-label="${esc(shot.alt)}"><source src="${esc(shot.video.webm)}" type="video/webm"><source src="${esc(shot.video.mp4)}" type="video/mp4"></video>` : `<img src="${esc(shot.src)}" alt="${esc(shot.alt)}" loading="lazy" decoding="async">`}
+                  ${shot.video ? `<video class="mf-loop-video" loop muted playsinline preload="none" data-poster="${esc(shot.src)}" aria-label="${esc(shot.alt)}"><source data-src="${esc(shot.video.webm)}" type="video/webm"><source data-src="${esc(shot.video.mp4)}" type="video/mp4"></video>` : `<img data-src="${esc(shot.src)}" alt="${esc(shot.alt)}" loading="lazy" decoding="async">`}
                 </div>
                 <div class="mf-preview-cap">
                   <span class="mf-preview-cap-title"><span class="mf-preview-cap-num">${esc(file.num)}</span>${esc(shot.caption || file.tabLabel)}</span>
@@ -18482,7 +18770,7 @@ const APP = (() => {
         </div>
         <div class="grid stats-grid-row">
           <div class="stats-items" id="stats-items"></div>
-          <p class="visually-hidden">${DATA.exams.length} exam tracks, 82 real past papers, ${totalFiles} built-in study tools</p>
+          <p class="visually-hidden">${DATA.exams.length} exam tracks, 78 real past papers, ${totalFiles} built-in study tools</p>
         </div>
         <div class="grid countdown-block">
           <div class="col-full">
@@ -18556,6 +18844,34 @@ const APP = (() => {
       return -1;
     }
 
+    function hydrateCabinetMedia(container) {
+      if (!container) return;
+      container.querySelectorAll("img[data-src]").forEach(img => {
+        img.src = img.dataset.src;
+        img.removeAttribute("data-src");
+      });
+      container.querySelectorAll("video").forEach(video => {
+        let changed = false;
+        if (video.dataset.poster) {
+          video.poster = video.dataset.poster;
+          video.removeAttribute("data-poster");
+        }
+        video.querySelectorAll("source[data-src]").forEach(source => {
+          source.src = source.dataset.src;
+          source.removeAttribute("data-src");
+          changed = true;
+        });
+        if (changed) {
+          video.preload = "metadata";
+          video.load();
+        }
+        if (state.motionOn && !prefersReducedMotion()) {
+          const p = video.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      });
+    }
+
     function renderStackState() {
       desktopMode = window.innerWidth >= 900;
       const effectiveUnfold = getEffectiveUnfold();
@@ -18603,6 +18919,7 @@ const APP = (() => {
             bodyEl.inert = !isOpen;
             bodyEl.setAttribute("aria-hidden", isOpen ? "false" : "true");
           }
+          if (isOpen) hydrateCabinetMedia(gEl.querySelector(".mf-cover-overview"));
           if (toggleBtn) toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
           pageEls.forEach(p => p.classList.remove("is-rotated"));
           gEl.querySelectorAll("[data-mf-card-idx]").forEach(cardEl => cardEl.classList.remove("is-card-active"));
@@ -18641,6 +18958,7 @@ const APP = (() => {
             const isMatch = Number(sEl.dataset.mfSpotlight) === hoverPageId;
             sEl.hidden = !isMatch;
             sEl.setAttribute("aria-hidden", isMatch ? "false" : "true");
+            if (isMatch) hydrateCabinetMedia(sEl);
           });
           pageEls.forEach((pEl, pIdx) => {
             const tab = pEl.querySelector(".mf-tab.is-visible");
@@ -18648,6 +18966,7 @@ const APP = (() => {
           });
         } else {
           resetPreviewState();
+          if (coverOpen) hydrateCabinetMedia(gEl.querySelector(".mf-cover-overview"));
         }
 
         gEl.querySelectorAll("[data-mf-card-idx]").forEach(cardEl => {
@@ -18820,7 +19139,6 @@ const APP = (() => {
     }
 
     const { group, file } = allFiles[curIndex];
-    const prevEntry = allFiles[(curIndex - 1 + allFiles.length) % allFiles.length];
     const nextEntry = allFiles[(curIndex + 1) % allFiles.length];
     document.title = file.title + DATA.copy.siteTitleSuffix;
     document.body.classList.add("is-dossier-route");
@@ -18927,10 +19245,6 @@ const APP = (() => {
           </div>
 
           <div class="mf-next-folder-wrap">
-            <div class="mf-next-meta-row">
-              <a class="mf-back-link" href="#/file/${esc(prevEntry.file.slug)}">← PREV: ${esc(prevEntry.file.num)} · ${esc(prevEntry.file.tabLabel)}</a>
-              <a class="mf-back-link" href="#/">← BACK TO OVERVIEW</a>
-            </div>
             <a class="mf-next-folder" id="mf-next-folder" href="#/file/${esc(nextEntry.file.slug)}" style="--n-bg:${esc(nextEntry.file.tabBg)};--n-fg:${esc(nextEntry.file.tabFg)};--n-dark-bg:${esc(nextEntry.file.darkBg)};--n-dark-fg:${esc(nextEntry.file.darkFg)};">
               <div class="mf-next-folder-tab" aria-hidden="true">
                 <div class="mf-next-folder-tab-inner">
@@ -18952,15 +19266,6 @@ const APP = (() => {
             </a>
           </div>
         </div>
-
-        <a class="mf-next-widget" id="mf-next-widget" href="#/file/${esc(nextEntry.file.slug)}" style="--n-bg:${esc(nextEntry.file.tabBg)};--n-fg:${esc(nextEntry.file.tabFg)};--n-dark-bg:${esc(nextEntry.file.darkBg)};--n-dark-fg:${esc(nextEntry.file.darkFg)};">
-          <span class="mf-next-widget-fill" aria-hidden="true"></span>
-          <span class="mf-next-widget-label">
-            <span class="mf-nw-idle">NEXT: ${esc(nextEntry.file.num)} ${esc(nextEntry.file.tabLabel)} →</span>
-            <span class="mf-nw-scroll">KEEP SCROLLING FOR NEXT</span>
-          </span>
-          <span class="mf-next-widget-pct tnum" id="mf-next-widget-pct">0%</span>
-        </a>
 
         <div class="mf-lightbox" id="mf-lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
           <div class="mf-lightbox-panel">
@@ -19057,8 +19362,6 @@ const APP = (() => {
     const stickyBar = document.getElementById("mf-dossier-sticky-bar");
     const stickyTopBtn = document.getElementById("mf-dossier-top-btn");
     const nextFolder = document.getElementById("mf-next-folder");
-    const nextWidget = document.getElementById("mf-next-widget");
-    const nextPctEl = document.getElementById("mf-next-widget-pct");
     const nextSlug = nextEntry.file.slug;
 
     if (stickyTopBtn) {
@@ -19083,9 +19386,7 @@ const APP = (() => {
     function applyOverscroll(progress) {
       const clamped = Math.min(1, Math.max(0, progress));
       if (nextFolder) nextFolder.style.setProperty("--mf-overscroll", clamped.toFixed(4));
-      if (nextWidget) nextWidget.style.setProperty("--mf-overscroll", clamped.toFixed(4));
       if (dossierWrap) dossierWrap.style.transform = clamped > 0 ? `translateY(${(-4 * clamped).toFixed(2)}vh)` : "";
-      if (nextPctEl) nextPctEl.textContent = `${Math.round(clamped * 100)}%`;
       if (clamped >= 1 && !navigating) {
         navigating = true;
         window.location.hash = `#/file/${encodeURIComponent(nextSlug)}`;
@@ -19112,7 +19413,6 @@ const APP = (() => {
         stickyBar.style.setProperty("--mf-read-p", readP.toFixed(4));
       }
       const atBot = isAtBottom();
-      if (nextWidget) nextWidget.classList.toggle("is-at-bottom", atBot);
       if (!atBot && overscroll > 0 && !navigating) {
         overscroll = 0;
         applyOverscroll(0);
@@ -20999,14 +21299,119 @@ const APP = (() => {
     initPortraitCanvas(document.getElementById("detail-portrait"), sp, {});
   }
 
+  function renderLightweightLoginGate(main) {
+    const hash = window.location.hash || "";
+    const qIdx = hash.indexOf("?");
+    const params = qIdx >= 0 ? new URLSearchParams(hash.slice(qIdx + 1)) : null;
+    const examParam = (params?.get("exam") || "").toLowerCase();
+    const examLabels = {
+      ielts: "IELTS",
+      hsg: "Gifted English",
+      chuyen_anh: "Honors Entrance",
+      "chuyen-anh": "Honors Entrance",
+      sat: "Digital SAT",
+      olympic304: "Olympic 30/4",
+      "olympic-30-4": "Olympic 30/4",
+    };
+    const selectedExamLabel = examLabels[examParam] || "";
+    let authBusy = false;
+    let loginError = "";
+
+    main.innerHTML = `
+      <section class="sub-sec ws-shell" data-surface="paper" data-pager="Sign in">
+        <div class="grid">
+          <div class="col-full ws-gate-lean">
+            ${selectedExamLabel ? `<p class="t-micro" style="margin-bottom:8px;">SELECTED EXAM · ${esc(selectedExamLabel.toUpperCase())}</p>` : ""}
+            <h1 class="t-h1" tabindex="-1">${selectedExamLabel ? `Sign in to start ${esc(selectedExamLabel)}` : "Sign in to IEAFL"}</h1>
+            <p class="t-body">${selectedExamLabel
+              ? `Sign in with Google to open ${esc(selectedExamLabel)} past papers, save every timed attempt, and watch your predicted score grow.`
+              : "Sign in with Google to practice real past papers, review instant explanations, and track your predicted score across all five exams."}</p>
+            <div class="ws-gate-actions">
+              <button type="button" class="ws-google-btn t-small" id="ws-gate-google-btn">
+                <svg viewBox="0 0 10 10" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="6" height="1" fill="#EA4335"/><rect x="1" y="1" width="8" height="1" fill="#EA4335"/><rect x="2" y="2" width="1" height="1" fill="#EA4335"/><rect x="7" y="2" width="2" height="1" fill="#EA4335"/><rect x="0" y="2" width="2" height="5" fill="#FBBC05"/><rect x="0" y="7" width="3" height="1" fill="#34A853"/><rect x="1" y="8" width="6" height="1" fill="#34A853"/><rect x="2" y="9" width="5" height="1" fill="#34A853"/><rect x="5" y="4" width="5" height="2" fill="#4285F4"/><rect x="8" y="6" width="2" height="1" fill="#4285F4"/><rect x="7" y="7" width="3" height="1" fill="#4285F4"/><rect x="7" y="8" width="2" height="1" fill="#4285F4"/><rect x="7" y="9" width="1" height="1" fill="#4285F4"/></svg>
+                <span>Checking your session…</span>
+              </button>
+            </div>
+            <p id="login-error" class="t-small" role="alert" hidden></p>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const updateButton = (snap) => {
+      const btn = main.querySelector("#ws-gate-google-btn");
+      if (!btn) return;
+      const cur = snap || (window.IEAFL_CLOUD ? window.IEAFL_CLOUD.getState() : { authReady: false, authError: null });
+      btn.disabled = authBusy || !cur.authReady;
+      const label = btn.querySelector("span");
+      if (label) {
+        label.textContent = !cur.authReady
+          ? "Checking your session…"
+          : authBusy
+            ? "Opening Google…"
+            : "Sign in with Google";
+      }
+      const errEl = main.querySelector("#login-error");
+      if (errEl) {
+        errEl.textContent = authBusy ? "" : (loginError || cur.authError || "");
+        errEl.hidden = !errEl.textContent;
+      }
+    };
+
+    const btn = main.querySelector("#ws-gate-google-btn");
+    btn?.addEventListener("click", async () => {
+      if (authBusy || !window.IEAFL_CLOUD?.signIn) return;
+      authBusy = true;
+      loginError = "";
+      updateButton();
+      try {
+        await window.IEAFL_CLOUD.signIn();
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Google Sign-In failed.";
+        if (msg.includes("popup-closed-by-user")) {
+          loginError = "Google sign-in was cancelled. You can try again.";
+        } else if (msg.includes("popup-blocked")) {
+          loginError = "Allow popups for this site and try again.";
+        } else {
+          loginError = "Google Sign-In error: " + msg;
+        }
+      } finally {
+        authBusy = false;
+        updateButton();
+      }
+    });
+
+    updateButton();
+    return updateButton;
+  }
+
   // Route 5: Interactive Exam Workspace (#/workspace and #/workspace/<tab>?exam=...&section=...&test=...)
   function renderVenue(main, tabParam, queryOpts) {
     document.title = "Workspace" + DATA.copy.siteTitleSuffix;
     let disposed = false;
     let starting = false;
+    let updateGateBtn = null;
     const mountInteractive = () => {
-      if (disposed || starting || !window.IEAFL_LOAD_WORKSPACE) return;
+      if (disposed || starting) return;
+      const snap = window.IEAFL_CLOUD ? window.IEAFL_CLOUD.getState() : { authReady: false, user: null, authError: null };
+      if (!snap.user) {
+        if (!updateGateBtn) updateGateBtn = renderLightweightLoginGate(main);
+        else updateGateBtn(snap);
+        return;
+      }
+      if (!window.IEAFL_LOAD_WORKSPACE) return;
       starting = true;
+      updateGateBtn = null;
+      main.innerHTML = `
+        <section class="sub-sec ws-shell" data-surface="paper" data-pager="Workspace">
+          <div class="grid">
+            <div class="col-full">
+              <p class="t-micro">(Exam Practice Workspace)</p>
+              <h1 class="t-h1" tabindex="-1" style="margin-top:6px;">Loading Exam Practice Workspace…</h1>
+            </div>
+          </div>
+        </section>
+      `;
       window.IEAFL_LOAD_WORKSPACE().then(async workspace => {
         if (disposed) return;
         state.routeCleanup.push(() => workspace.unmount());
@@ -21018,16 +21423,6 @@ const APP = (() => {
         main.querySelector("button").addEventListener("click", mountInteractive);
       });
     };
-      main.innerHTML = `
-        <section class="sub-sec ws-shell" data-surface="paper" data-pager="Workspace">
-          <div class="grid">
-            <div class="col-full">
-              <p class="t-micro">(Exam Practice Workspace)</p>
-              <h1 class="t-h1" tabindex="-1" style="margin-top:6px;">Loading Exam Practice Workspace…</h1>
-            </div>
-          </div>
-        </section>
-      `;
     window.addEventListener("ieafl:cloud-update", mountInteractive);
     state.routeCleanup.push(() => {
       disposed = true;
@@ -21441,6 +21836,7 @@ const APP = (() => {
     document.title = "Learner Profile" + DATA.copy.siteTitleSuffix;
     let activeFocusExam = storageGet("ieafl.focusExam", "ielts");
     let activeVariant = "all";
+    let activeProfileTab = "general";
     let statusMsg = "";
     let disposed = false;
     let loading = false;
@@ -21449,6 +21845,15 @@ const APP = (() => {
       const cloud = window.IEAFL_CLOUD;
       const scoring = window.IEAFL_EXAM_SCORING;
       const snap = cloud ? cloud.getState() : { authReady: false, user: null, isAdmin: false, profile: null, attempts: [], authError: null };
+
+      if (!snap.authReady || !snap.user) {
+        if (window.IEAFL_WORKSPACE && typeof window.IEAFL_WORKSPACE.renderLoginScreen === "function") {
+          window.IEAFL_WORKSPACE.renderLoginScreen(main);
+        } else {
+          renderLightweightLoginGate(main);
+        }
+        return;
+      }
 
       if (!scoring) {
         main.innerHTML = `
@@ -21474,11 +21879,6 @@ const APP = (() => {
         return;
       }
 
-      if (!snap.authReady || !snap.user) {
-        window.IEAFL_WORKSPACE.renderLoginScreen(main);
-        return;
-      }
-
       activeFocusExam =
         (typeof scoring.normalizeExamId === "function" ? scoring.normalizeExamId(activeFocusExam) : null) ||
         (scoring.isValidExamId(activeFocusExam) ? activeFocusExam : "ielts");
@@ -21491,208 +21891,311 @@ const APP = (() => {
       const profileHeading = `
         <div class="col-1-3 profile-heading">
           <p class="t-micro">(User Profile)</p>
-          ${window.IEAFL_WORKSPACE.themeSwitch()}
         </div>`;
 
       const displayName = (snap.profile && snap.profile.displayName) || snap.user.displayName || "Learner";
       const initials = displayName.trim().slice(0, 2).toUpperCase();
       const photoUrl = snap.user.photoURL || "";
 
+      const listenRateVal = Number(storageRaw("ieafl_listen_rate") || 1);
+      const listenModeVal = storageRaw("ieafl_listen_mode") === "practice" ? "practice" : "exam";
+      const disableAiVal = storageRaw("ieafl_disable_ai_during_test") !== "false";
+      const idlePauseVal = storageRaw("ieafl_idle_autopause") === "true";
+      const textSizeVal = storageRaw("ieafl_text_size") || "md";
+
+      const exApi = window.IEAFL_EXAMINER_SETTINGS;
+      const exPrefs = exApi ? exApi.get() : {
+        avatarPreset: "examiner-a",
+        customAvatarUrl: "",
+        customAvatarName: "",
+        voiceName: "Zephyr",
+        cameraPreset: "front",
+        silenceDelaySec: 7.0,
+        autoAdvance: true,
+        audioDeliveryMode: "server",
+        liveReactionCues: true,
+        demeanor: "warm"
+      };
+      const avatars = exApi ? exApi.BUILTIN_AVATARS : [
+        { id: "examiner-a", name: "Examiner Claire" },
+        { id: "examiner-b", name: "Examiner Kenji" }
+      ];
+      const voices = exApi ? exApi.EXAMINER_VOICES : [
+        { id: "Zephyr", label: "Zephyr", note: "Bright, warm IELTS interviewer" },
+        { id: "Kore", label: "Kore", note: "Composed, crisp academic tone" },
+        { id: "Charon", label: "Charon", note: "Deep, calm senior examiner" },
+        { id: "Puck", label: "Puck", note: "Upbeat, clear conversational tone" },
+        { id: "Fenrir", label: "Fenrir", note: "Steady, authoritative debate panel" }
+      ];
+      const demeanors = exApi ? exApi.EXAMINER_DEMEANORS : [
+        { id: "warm", label: "Warm & Encouraging", note: "Friendly smiles, gentle nods, softer confusion threshold" },
+        { id: "neutral", label: "Authentic IELTS Neutral", note: "Composed examiner demeanor, frequent clipboard notes, no extra anime sprites" },
+        { id: "expressive", label: "Expressive / Anime", note: "Wider brow & surprise range with lightbulb & thinking cues" }
+      ];
+
       main.innerHTML = `
         <section class="sub-sec" data-surface="paper" data-pager="Profile">
           <div class="grid">
             ${profileHeading}
             <div class="col-5-12">
-              <h1 class="t-h1" tabindex="-1">${inlineBrandLogo()} Learner Profile</h1>
-              <p class="t-body" style="margin-top:10px;">Choose your exam and set your listening and speaking preferences.</p>
+              <h1 class="t-h1" tabindex="-1">${inlineBrandLogo()} Settings</h1>
+              <p class="t-body" style="margin-top:10px;">Manage your account, exam focus, test rules, audio, and appearance.</p>
             </div>
 
             <div class="col-full" style="margin-top:var(--s4);">
-              <div class="profile-identity">
-                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-                  ${photoUrl
-                    ? `<img class="profile-avatar" src="${esc(photoUrl)}" alt="${esc(displayName)}" referrerpolicy="no-referrer">`
-                    : `<span class="profile-avatar" aria-hidden="true">${esc(initials)}</span>`}
-                  <div>
-                    <p class="t-h3">${esc(displayName)}</p>
-                    <p class="t-micro">${esc(snap.user.email || "Google Account")} · Verified Google Sign-In${snap.isAdmin ? " · Verified Admin" : ""}</p>
-                    <div class="profile-exam-pills" role="group" aria-label="Primary exam focus">
-                      ${scoring.EXAM_ORDER.map(eid => {
-                        if (eid === "hsg") return hsgSelect;
-                        const ex = scoring.EXAM_CONFIGS[eid];
-                        return `<button type="button" class="chip-toggle t-micro" data-focus-exam="${esc(eid)}" aria-pressed="${activeFocusExam === eid ? "true" : "false"}">${esc(ex.short)}</button>`;
-                      }).join("")}
+              <div class="profile-settings-shell">
+                <nav class="profile-settings-nav" aria-label="Settings sections">
+                  <div class="profile-settings-nav-title">SETTINGS</div>
+                  <button type="button" class="${activeProfileTab === "general" ? "is-active" : ""}" data-profile-tab="general">Account &amp; Exam</button>
+                  <button type="button" class="${activeProfileTab === "testing" ? "is-active" : ""}" data-profile-tab="testing">Test Rules &amp; AI</button>
+                  <button type="button" class="${activeProfileTab === "listening" ? "is-active" : ""}" data-profile-tab="listening">Listening</button>
+                  <button type="button" class="${activeProfileTab === "speaking" ? "is-active" : ""}" data-profile-tab="speaking">Speaking Examiner</button>
+                  <button type="button" class="${activeProfileTab === "appearance" ? "is-active" : ""}" data-profile-tab="appearance">Appearance</button>
+                </nav>
+
+                <div class="profile-settings-body">
+                  <!-- Account & Exam -->
+                  <div class="profile-settings-panel${activeProfileTab === "general" ? " is-active" : ""}" data-profile-panel="general">
+                    <div class="profile-settings-head">
+                      <div>
+                        <h2>Account &amp; Exam</h2>
+                        <p>Manage your signed-in account and default exam track.</p>
+                      </div>
+                      <a class="btn-primary btn-sm t-small" href="#/workspace"><span>Open Workspace</span></a>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                        ${photoUrl
+                          ? `<img class="profile-avatar" src="${esc(photoUrl)}" alt="${esc(displayName)}" referrerpolicy="no-referrer">`
+                          : `<span class="profile-avatar" aria-hidden="true">${esc(initials)}</span>`}
+                        <div class="profile-settings-row-info">
+                          <strong>${esc(displayName)}</strong>
+                          <span>${esc(snap.user.email || "Google Account")} · Verified Google Sign-In${snap.isAdmin ? " · Verified Admin" : ""}</span>
+                        </div>
+                      </div>
+                      <button type="button" class="chip-toggle t-small" id="profile-signout-btn">(Sign Out)</button>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Primary exam focus</strong>
+                        <span>Sets your default catalog filter and progress dashboard scale.</span>
+                      </div>
+                      <div class="profile-exam-pills" role="group" aria-label="Primary exam focus" style="margin-top:0;">
+                        ${scoring.EXAM_ORDER.map(eid => {
+                          if (eid === "hsg") return hsgSelect;
+                          const ex = scoring.EXAM_CONFIGS[eid];
+                          return `<button type="button" class="chip-toggle t-micro" data-focus-exam="${esc(eid)}" aria-pressed="${activeFocusExam === eid ? "true" : "false"}">${esc(ex.short)}</button>`;
+                        }).join("")}
+                      </div>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>${esc(trackLabel)} progress</strong>
+                        <span class="tnum">${noPapers ? "No papers available yet" : fc.currentScore === null ? "No attempts yet" : `Baseline ${esc(cfg.formatScore(fc.currentScore))} · ${fc.totalExamAttempts} attempt${fc.totalExamAttempts === 1 ? "" : "s"}`} · Goal ${esc(cfg.formatScore(fc.target))}</span>
+                      </div>
+                      <a class="chip-toggle t-small" href="#/workspace/progress?exam=${esc(activeFocusExam)}${variant === "all" ? "" : `&amp;variant=${variant}`}">View Progress →</a>
                     </div>
                   </div>
-                </div>
-                <div class="profile-account-actions">
-                  <a class="btn-primary btn-sm t-small" href="#/workspace"><span>Open Workspace</span></a>
-                  <button type="button" class="chip-toggle t-small" id="profile-signout-btn">(Sign Out)</button>
-                </div>
-              </div>
-              ${statusMsg ? `<p class="t-micro" style="margin-top:10px;font-weight:700;">${esc(statusMsg)}</p>` : ""}
-            </div>
 
-            <div class="col-full profile-card profile-progress-summary">
-              <div>
-                <h2 class="t-h3">${esc(trackLabel)} progress</h2>
-                <p class="t-small tnum">${noPapers ? "No papers available yet" : fc.currentScore === null ? "No attempts yet" : `Baseline ${esc(cfg.formatScore(fc.currentScore))} · ${fc.totalExamAttempts} attempt${fc.totalExamAttempts === 1 ? "" : "s"}`} · Goal ${esc(cfg.formatScore(fc.target))}</p>
-              </div>
-              <a class="btn-primary btn-sm t-small" href="#/workspace/progress?exam=${esc(activeFocusExam)}${variant === "all" ? "" : `&amp;variant=${variant}`}"><span>View Progress</span></a>
-            </div>
-            <div class="col-full" style="margin-top:var(--s5);" id="profile-listening-settings-section">
-              <div class="profile-card">
-                <p class="t-micro">(Listening Preferences)</p>
-                <p class="t-small" style="margin-top:4px;">Applies to every Listening section across HSG, IELTS, and more.</p>
-                <div class="profile-examiner-grid" style="margin-top:12px;">
-                  <div class="field-group">
-                    <label class="t-micro" for="profile-listen-rate">Playback Speed</label>
-                    <select id="profile-listen-rate" class="text-input t-small">
-                      ${[0.85, 1, 1.15, 1.25].map(r => `<option value="${r}" ${Number(storageRaw("ieafl_listen_rate") || 1) === r ? "selected" : ""}>${r}×${r === 1 ? " (Normal)" : ""}</option>`).join("")}
-                    </select>
-                  </div>
-                  <div class="field-group">
-                    <label class="t-micro" for="profile-listen-mode">Play Mode</label>
-                    <select id="profile-listen-mode" class="text-input t-small">
-                      <option value="exam" ${storageRaw("ieafl_listen_mode") !== "practice" ? "selected" : ""}>Exam Lock — audio plays once</option>
-                      <option value="practice" ${storageRaw("ieafl_listen_mode") === "practice" ? "selected" : ""}>Practice — unlimited replay &amp; seeking</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-full" style="margin-top:var(--s5);" id="profile-examiner-settings-section">
-              <div class="profile-card">
-                <details class="ws-disclosure" style="margin-top:0;">
-                  <summary style="padding:6px 12px;font-size:0.8125rem;">Speaking Examiner Preferences (Voice, Avatar &amp; Audio)</summary>
-                  <div style="margin-top:14px;">
-                    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+                  <!-- Test Rules & AI -->
+                  <div class="profile-settings-panel${activeProfileTab === "testing" ? " is-active" : ""}" data-profile-panel="testing">
+                    <div class="profile-settings-head">
                       <div>
-                        <p class="t-micro">Speaking Examiner &amp; Voice Settings</p>
-                        <p class="t-small" style="margin-top:4px;">Customize your speaking voice, pace, avatar, and audio mode across IELTS, NEC, and HSG Speaking.</p>
+                        <h2>Test Rules &amp; AI</h2>
+                        <p>Control exam-mode restrictions and study assistant behavior.</p>
+                      </div>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Disable AI during active tests</strong>
+                        <span>Hides and blocks the AIEFL Study Agent (floating launcher, selection popup, and right-click AI menu) while a test is in progress. Automatically re-enables once you submit.</span>
+                      </div>
+                      <label class="profile-switch">
+                        <input type="checkbox" id="profile-disable-ai-test-chk" ${disableAiVal ? "checked" : ""}>
+                        <span class="profile-switch-track"></span>
+                        <span class="profile-switch-label">${disableAiVal ? "On" : "Off"}</span>
+                      </label>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Idle auto-pause</strong>
+                        <span>Shows a check-in at 45s and pauses the timer automatically after 75s without activity.</span>
+                      </div>
+                      <label class="profile-switch">
+                        <input type="checkbox" id="profile-idle-autopause-chk" ${idlePauseVal ? "checked" : ""}>
+                        <span class="profile-switch-track"></span>
+                        <span class="profile-switch-label">${idlePauseVal ? "On" : "Off"}</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Listening -->
+                  <div class="profile-settings-panel${activeProfileTab === "listening" ? " is-active" : ""}" data-profile-panel="listening">
+                    <div class="profile-settings-head">
+                      <div>
+                        <h2>Listening</h2>
+                        <p>Applies to every Listening section across HSG, IELTS, and mock papers.</p>
+                      </div>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Play mode</strong>
+                        <span>Choose strict single-play exam lock or unlimited replay and seeking.</span>
+                      </div>
+                      <div class="profile-seg" role="group" aria-label="Listening play mode">
+                        <button type="button" data-listen-mode-btn="exam" aria-pressed="${listenModeVal !== "practice" ? "true" : "false"}">Exam Lock</button>
+                        <button type="button" data-listen-mode-btn="practice" aria-pressed="${listenModeVal === "practice" ? "true" : "false"}">Practice</button>
+                      </div>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Playback speed</strong>
+                        <span>Default audio speed when starting a new Listening test.</span>
+                      </div>
+                      <div class="profile-seg" role="group" aria-label="Listening playback speed">
+                        ${[0.85, 1, 1.15, 1.25].map(r => `<button type="button" data-listen-rate-btn="${r}" aria-pressed="${listenRateVal === r ? "true" : "false"}">${r}×</button>`).join("")}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Speaking Examiner -->
+                  <div class="profile-settings-panel${activeProfileTab === "speaking" ? " is-active" : ""}" data-profile-panel="speaking">
+                    <div class="profile-settings-head">
+                      <div>
+                        <h2>Speaking Examiner</h2>
+                        <p>Customize voice, appearance, pacing, and prompt audio.</p>
                       </div>
                       <a class="btn-primary btn-sm t-micro" href="#/workspace/speaking"><span>Open Speaking Stage</span></a>
                     </div>
-                ${(() => {
-                  const exApi = window.IEAFL_EXAMINER_SETTINGS;
-                  const exPrefs = exApi ? exApi.get() : {
-                    avatarPreset: "examiner-a",
-                    customAvatarUrl: "",
-                    customAvatarName: "",
-                    voiceName: "Zephyr",
-                    cameraPreset: "front",
-                    silenceDelaySec: 7.0,
-                    autoAdvance: true,
-                    audioDeliveryMode: "server",
-                    liveReactionCues: true,
-                    demeanor: "warm"
-                  };
-                  const avatars = exApi ? exApi.BUILTIN_AVATARS : [
-                    { id: "examiner-a", name: "Examiner Claire" },
-                    { id: "examiner-b", name: "Examiner Kenji" }
-                  ];
-                  const voices = exApi ? exApi.EXAMINER_VOICES : [
-                    { id: "Zephyr", label: "Zephyr", note: "Bright, warm IELTS interviewer" },
-                    { id: "Kore", label: "Kore", note: "Composed, crisp academic tone" },
-                    { id: "Charon", label: "Charon", note: "Deep, calm senior examiner" },
-                    { id: "Puck", label: "Puck", note: "Upbeat, clear conversational tone" },
-                    { id: "Fenrir", label: "Fenrir", note: "Steady, authoritative debate panel" }
-                  ];
-                  const demeanors = exApi ? exApi.EXAMINER_DEMEANORS : [
-                    { id: "warm", label: "Warm & Encouraging", note: "Friendly smiles, gentle nods, softer confusion threshold" },
-                    { id: "neutral", label: "Authentic IELTS Neutral", note: "Composed examiner demeanor, frequent clipboard notes, no extra anime sprites" },
-                    { id: "expressive", label: "Expressive / Anime", note: "Wider brow & surprise range with lightbulb & thinking cues" }
-                  ];
-                  return `
-                    <div class="profile-examiner-grid">
-                      <div class="field-group">
-                        <label class="t-micro" for="profile-examiner-avatar">3D Examiner Avatar (.VRM / .GLB)</label>
-                        <select id="profile-examiner-avatar" class="text-input t-small">
-                          ${avatars.map(a => `<option value="${esc(a.id)}" ${exPrefs.avatarPreset === a.id ? "selected" : ""}>${esc(a.name)} (Built-in VRM)</option>`).join("")}
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Examiner avatar</strong>
+                        <span>Choose which examiner appears on the Speaking stage.</span>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="profile-examiner-avatar" class="text-input t-small" style="min-width:210px;">
+                          ${avatars.map(a => `<option value="${esc(a.id)}" ${exPrefs.avatarPreset === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
                           ${exPrefs.avatarPreset === "custom" ? `<option value="custom" selected>Custom: ${esc(exPrefs.customAvatarName || "Uploaded Avatar")}</option>` : ""}
                         </select>
+                        <input type="file" id="profile-vrm-file-input" accept=".vrm,.glb,.gltf" style="display:none;">
+                        <button type="button" class="chip-toggle t-micro" id="profile-vrm-upload-btn">(Upload)</button>
+                        ${exPrefs.avatarPreset === "custom" ? `<button type="button" class="chip-toggle t-micro" id="profile-vrm-reset-btn">(Reset)</button>` : ""}
                       </div>
-                      <div class="field-group">
-                        <label class="t-micro" for="profile-examiner-voice">Examiner Voice (Gemini 3.8 TTS)</label>
-                        <select id="profile-examiner-voice" class="text-input t-small">
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Examiner voice</strong>
+                        <span>Used for spoken questions and feedback prompts.</span>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="profile-examiner-voice" class="text-input t-small" style="min-width:220px;">
                           ${voices.map(v => `<option value="${esc(v.id)}" ${exPrefs.voiceName === v.id ? "selected" : ""}>${esc(v.label)} — ${esc(v.note)}</option>`).join("")}
                         </select>
+                        <button type="button" class="chip-toggle t-micro" id="profile-voice-preview-btn">(Preview)</button>
                       </div>
-                      <div class="field-group">
-                        <label class="t-micro" for="profile-examiner-cam">Default 3D Camera Framing</label>
-                        <select id="profile-examiner-cam" class="text-input t-small">
-                          <option value="front" ${exPrefs.cameraPreset === "front" ? "selected" : ""}>Studio Table Portrait (Default)</option>
-                          <option value="desk" ${exPrefs.cameraPreset === "desk" ? "selected" : ""}>Angled Desk View (Wide)</option>
-                          <option value="closeup" ${exPrefs.cameraPreset === "closeup" ? "selected" : ""}>Close-Up (Face &amp; Lip-Sync)</option>
-                        </select>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Demeanor &amp; expressiveness</strong>
+                        <span>Controls facial expressions, nods, and clipboard cue frequency.</span>
                       </div>
-                      <div class="field-group">
-                        <label class="t-micro" for="profile-examiner-silence">Auto-Advance Silence Pause</label>
-                        <select id="profile-examiner-silence" class="text-input t-small">
+                      <select id="profile-examiner-demeanor" class="text-input t-small" style="min-width:240px;">
+                        ${demeanors.map(d => `<option value="${esc(d.id)}" ${(exPrefs.demeanor || "warm") === d.id ? "selected" : ""}>${esc(d.label)}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Camera angle</strong>
+                        <span>Default framing when entering the Speaking stage.</span>
+                      </div>
+                      <select id="profile-examiner-cam" class="text-input t-small" style="min-width:220px;">
+                        <option value="front" ${exPrefs.cameraPreset === "front" ? "selected" : ""}>Table Portrait (Default)</option>
+                        <option value="desk" ${exPrefs.cameraPreset === "desk" ? "selected" : ""}>Wide Desk View</option>
+                        <option value="closeup" ${exPrefs.cameraPreset === "closeup" ? "selected" : ""}>Close-Up</option>
+                      </select>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Auto-advance silence pause</strong>
+                        <span>Automatically moves to the next question after silence.</span>
+                      </div>
+                      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                        <select id="profile-examiner-silence" class="text-input t-small" style="min-width:170px;">
                           <option value="5.0" ${Math.abs(exPrefs.silenceDelaySec - 5.0) < 0.1 ? "selected" : ""}>5.0s (Faster Pace)</option>
                           <option value="7.0" ${Math.abs(exPrefs.silenceDelaySec - 7.0) < 0.1 ? "selected" : ""}>7.0s (Recommended)</option>
                           <option value="9.0" ${Math.abs(exPrefs.silenceDelaySec - 9.0) < 0.1 ? "selected" : ""}>9.0s (Relaxed Thinking)</option>
                           <option value="12.0" ${Math.abs(exPrefs.silenceDelaySec - 12.0) < 0.1 ? "selected" : ""}>12.0s (Extended Pauses)</option>
                         </select>
-                      </div>
-                      <div class="field-group">
-                        <label class="t-micro" for="profile-examiner-demeanor">Examiner Demeanor &amp; Expressiveness</label>
-                        <select id="profile-examiner-demeanor" class="text-input t-small">
-                          ${demeanors.map(d => `<option value="${esc(d.id)}" ${(exPrefs.demeanor || "warm") === d.id ? "selected" : ""}>${esc(d.label)} — ${esc(d.note)}</option>`).join("")}
-                        </select>
+                        <label class="profile-switch">
+                          <input type="checkbox" id="profile-auto-advance-chk" ${exPrefs.autoAdvance ? "checked" : ""}>
+                          <span class="profile-switch-track"></span>
+                          <span class="profile-switch-label">${exPrefs.autoAdvance ? "On" : "Off"}</span>
+                        </label>
                       </div>
                     </div>
-
-                    <div class="profile-examiner-actions">
-                      <input type="file" id="profile-vrm-file-input" accept=".vrm,.glb,.gltf" style="display:none;">
-                      <button type="button" class="chip-toggle t-micro" id="profile-voice-preview-btn">(Preview Examiner Voice)</button>
-                      <button type="button" class="chip-toggle t-micro" id="profile-vrm-upload-btn">(Upload Custom .VRM / .GLB)</button>
-                      <label class="t-micro" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:4px;">
-                        <input type="checkbox" id="profile-auto-advance-chk" ${exPrefs.autoAdvance ? "checked" : ""}>
-                        <span>Auto-advance stages after silence</span>
-                      </label>
-                      ${exPrefs.avatarPreset === "custom" ? `<button type="button" class="chip-toggle t-micro" id="profile-vrm-reset-btn">(Reset Default Avatar)</button>` : ""}
-                    </div>
-
-                    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-                      <div style="min-width:240px;flex:1 1 320px;">
-                        <p class="t-micro">(Live Examiner Reaction Cues)</p>
-                        <p class="t-small" style="margin-top:4px;">Examiner responds with natural expressions — confusion, encouragement, impressed nods, and optional anime stingers — based on pacing, coherence, and silence before an automatic check-in. Uses hidden live transcription — visual realism only, never affects grading.</p>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Live examiner reaction cues</strong>
+                        <span>Natural expressions during your answer — visual realism only, never affects grading.</span>
                       </div>
-                      <label class="t-micro" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                      <label class="profile-switch">
                         <input type="checkbox" id="profile-live-reactions-chk" ${exPrefs.liveReactionCues !== false ? "checked" : ""}>
-                        <span>${exPrefs.liveReactionCues !== false ? "Enabled" : "Disabled"}</span>
+                        <span class="profile-switch-track"></span>
+                        <span class="profile-switch-label">${exPrefs.liveReactionCues !== false ? "On" : "Off"}</span>
                       </label>
                     </div>
-
-                    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-                      <div style="min-width:240px;flex:1 1 320px;">
-                        <p class="t-micro">(Speaking Monologue Audio Source)</p>
-                        <p class="t-small" style="margin-top:4px;">${exPrefs.audioDeliveryMode === "ondemand" ? "On-Demand Legacy Mode: synthesizes each examiner prompt per session via live TTS." : "Server Pre-Generated Mode: stores monologue .wav files on the server and serves them across retakes and learners."}</p>
-                        <p class="t-micro" id="profile-server-audio-status" style="margin-top:6px;opacity:0.78;">Checking server audio store…</p>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Prompt audio</strong>
+                        <span id="profile-server-audio-status">Checking saved audio…</span>
                       </div>
                       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                        <div class="seg-group" role="group" aria-label="Speaking audio delivery mode">
-                          <button type="button" class="chip-toggle t-micro" data-audio-mode="server" aria-pressed="${exPrefs.audioDeliveryMode !== "ondemand" ? "true" : "false"}">(Server Pre-Generated)</button>
-                          <button type="button" class="chip-toggle t-micro" data-audio-mode="ondemand" aria-pressed="${exPrefs.audioDeliveryMode === "ondemand" ? "true" : "false"}">(On-Demand Legacy)</button>
+                        <div class="profile-seg" role="group" aria-label="Speaking audio mode">
+                          <button type="button" data-audio-mode="server" aria-pressed="${exPrefs.audioDeliveryMode !== "ondemand" ? "true" : "false"}">Saved Audio</button>
+                          <button type="button" data-audio-mode="ondemand" aria-pressed="${exPrefs.audioDeliveryMode === "ondemand" ? "true" : "false"}">Live</button>
                         </div>
-                        <button type="button" class="chip-toggle t-micro" id="profile-pregen-voice-btn">(Pre-generate ${esc(exPrefs.voiceName)})</button>
-                        <button type="button" class="chip-toggle t-micro" id="profile-pregen-all-btn">(Pre-generate All Voices)</button>
+                        <button type="button" class="chip-toggle t-micro" id="profile-pregen-voice-btn">(Prepare ${esc(exPrefs.voiceName)})</button>
+                        <button type="button" class="chip-toggle t-micro" id="profile-pregen-all-btn">(Prepare All)</button>
                       </div>
                     </div>
-
-                    <form id="profile-vrm-url-form" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-                      <input type="url" id="profile-vrm-url-input" class="text-input t-small" style="flex:1 1 260px;" placeholder="Or paste a direct .vrm / .glb avatar URL (VRoid Hub / Live3D / Ready Player Me)…" value="${esc(exPrefs.customAvatarUrl || "")}">
-                      <button type="submit" class="chip-toggle t-micro">Load Avatar URL</button>
+                    <form id="profile-vrm-url-form" style="display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;">
+                      <input type="url" id="profile-vrm-url-input" class="text-input t-small" style="flex:1 1 260px;" placeholder="Or paste a custom avatar link…" value="${esc(exPrefs.customAvatarUrl || "")}">
+                      <button type="submit" class="chip-toggle t-micro">Load Avatar</button>
                     </form>
-                  `;
-                })()}
                   </div>
-                </details>
+
+                  <!-- Appearance -->
+                  <div class="profile-settings-panel${activeProfileTab === "appearance" ? " is-active" : ""}" data-profile-panel="appearance">
+                    <div class="profile-settings-head">
+                      <div>
+                        <h2>Appearance</h2>
+                        <p>Customize readability and theme across passages and dashboards.</p>
+                      </div>
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Theme</strong>
+                        <span>Switch between Light Paper and Night Ink (including highlight colors).</span>
+                      </div>
+                      ${window.IEAFL_WORKSPACE.themeSwitch()}
+                    </div>
+                    <div class="profile-settings-row">
+                      <div class="profile-settings-row-info">
+                        <strong>Reading text size</strong>
+                        <span>Default passage font size inside the exam runner.</span>
+                      </div>
+                      <div class="profile-seg" role="group" aria-label="Reading text size">
+                        <button type="button" data-text-size-btn="sm" aria-pressed="${textSizeVal === "sm" ? "true" : "false"}">S</button>
+                        <button type="button" data-text-size-btn="md" aria-pressed="${textSizeVal === "md" ? "true" : "false"}">M</button>
+                        <button type="button" data-text-size-btn="lg" aria-pressed="${textSizeVal === "lg" ? "true" : "false"}">L</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${statusMsg ? `<p class="t-micro" style="margin-top:4px;font-weight:700;">${esc(statusMsg)}</p>` : ""}
+                </div>
               </div>
             </div>
-
           </div>
         </section>
       `;
@@ -21721,6 +22224,26 @@ const APP = (() => {
         });
       }
 
+      main.querySelectorAll("[data-profile-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextTab = btn.dataset.profileTab || "general";
+          if (nextTab === activeProfileTab) return;
+          activeProfileTab = nextTab;
+          statusMsg = "";
+          main.querySelectorAll("[data-profile-tab]").forEach(b => {
+            b.classList.toggle("is-active", b === btn);
+          });
+          main.querySelectorAll("[data-profile-panel]").forEach(panel => {
+            const match = panel.dataset.profilePanel === nextTab;
+            panel.classList.remove("is-active");
+            if (match) {
+              void panel.offsetWidth;
+              panel.classList.add("is-active");
+            }
+          });
+        });
+      });
+
       const listenRateSel = document.getElementById("profile-listen-rate");
       if (listenRateSel) {
         listenRateSel.addEventListener("change", () => {
@@ -21729,6 +22252,14 @@ const APP = (() => {
           draw();
         });
       }
+      main.querySelectorAll("[data-listen-rate-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.listenRateBtn;
+          try { window.localStorage.setItem("ieafl_listen_rate", val); } catch (e) {}
+          statusMsg = `Listening speed set to ${val}×.`;
+          draw();
+        });
+      });
       const listenModeSel = document.getElementById("profile-listen-mode");
       if (listenModeSel) {
         listenModeSel.addEventListener("change", () => {
@@ -21737,9 +22268,45 @@ const APP = (() => {
           draw();
         });
       }
+      main.querySelectorAll("[data-listen-mode-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.listenModeBtn === "practice" ? "practice" : "exam";
+          try { window.localStorage.setItem("ieafl_listen_mode", val); } catch (e) {}
+          statusMsg = val === "practice" ? "Listening set to Practice (unlimited replay)." : "Listening set to Exam Lock (single play).";
+          draw();
+        });
+      });
+      const idlePauseChk = document.getElementById("profile-idle-autopause-chk");
+      if (idlePauseChk) {
+        idlePauseChk.addEventListener("change", () => {
+          const on = Boolean(idlePauseChk.checked);
+          try { window.localStorage.setItem("ieafl_idle_autopause", on ? "true" : "false"); } catch (e) {}
+          statusMsg = on ? "Idle auto-pause enabled." : "Idle auto-pause disabled.";
+          draw();
+        });
+      }
+      main.querySelectorAll("[data-text-size-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.textSizeBtn;
+          try { window.localStorage.setItem("ieafl_text_size", val); } catch (e) {}
+          statusMsg = `Reading text size set to ${val.toUpperCase()}.`;
+          draw();
+        });
+      });
+      const disableAiChk = document.getElementById("profile-disable-ai-test-chk");
+      if (disableAiChk) {
+        disableAiChk.addEventListener("change", () => {
+          const disabled = Boolean(disableAiChk.checked);
+          try { window.localStorage.setItem("ieafl_disable_ai_during_test", disabled ? "true" : "false"); } catch (e) {}
+          window.dispatchEvent(new CustomEvent("ieafl:ai-test-lock-change", { detail: disabled }));
+          statusMsg = disabled
+            ? "AI Study Agent disabled during active tests."
+            : "AI Study Agent allowed during active tests.";
+          draw();
+        });
+      }
 
       // 3D Examiner & Voice Settings bindings
-      const exApi = window.IEAFL_EXAMINER_SETTINGS;
       if (exApi) {
         const avatarSel = document.getElementById("profile-examiner-avatar");
         if (avatarSel) {
@@ -21756,7 +22323,7 @@ const APP = (() => {
         if (voiceSel) {
           voiceSel.addEventListener("change", () => {
             exApi.save({ voiceName: voiceSel.value });
-            statusMsg = `Examiner voice set to ${voiceSel.value} (Gemini 3.8 TTS).`;
+            statusMsg = `Examiner voice set to ${voiceSel.value}.`;
             draw();
           });
         }
@@ -21764,7 +22331,7 @@ const APP = (() => {
         if (camSel) {
           camSel.addEventListener("change", () => {
             exApi.save({ cameraPreset: camSel.value });
-            statusMsg = `Updated default 3D camera framing to ${camSel.value}.`;
+            statusMsg = `Camera angle updated to ${camSel.value}.`;
             draw();
           });
         }
@@ -21811,8 +22378,8 @@ const APP = (() => {
             const nextMode = btn.dataset.audioMode === "ondemand" ? "ondemand" : "server";
             exApi.save({ audioDeliveryMode: nextMode });
             statusMsg = nextMode === "ondemand"
-              ? "Switched Speaking audio to On-Demand Legacy Mode (synthesized per session)."
-              : "Switched Speaking audio to Server Pre-Generated Mode (shared .wav store).";
+              ? "Switched prompt audio to Live mode."
+              : "Switched prompt audio to Saved Audio mode.";
             draw();
           });
         });
@@ -21836,13 +22403,13 @@ const APP = (() => {
           const vInfo = (st.voices && st.voices[curVoice]) || { cached: 0, total: st.catalogCountPerVoice || 0 };
           const mb = (Number(st.totalBytesOnDisk || 0) / (1024 * 1024)).toFixed(2);
           if (st.pregen && st.pregen.running) {
-            serverStatusEl.textContent = `Pre-generating on server (${st.pregen.currentVoice || curVoice}: ${st.pregen.done}/${st.pregen.total}) · ${st.totalFilesOnDisk} files (${mb} MB) on disk…`;
+            serverStatusEl.textContent = `Preparing audio for ${st.pregen.currentVoice || curVoice} (${st.pregen.done}/${st.pregen.total})…`;
           } else if (!st.hasGeminiKey) {
-            serverStatusEl.textContent = `Server store: ${vInfo.cached}/${vInfo.total} monologues stored for ${curVoice} (${mb} MB on disk) · Add GEMINI_API_KEY in Secrets to generate missing files.`;
+            serverStatusEl.textContent = `${vInfo.cached}/${vInfo.total} saved clips ready for ${curVoice}.`;
           } else if (st.pregen && st.pregen.lastError && vInfo.cached < vInfo.total) {
-            serverStatusEl.textContent = `Server store: ${vInfo.cached}/${vInfo.total} for ${curVoice} (${mb} MB) · Note: ${st.pregen.lastError}`;
+            serverStatusEl.textContent = `${vInfo.cached}/${vInfo.total} saved clips ready for ${curVoice}. Some clips could not be prepared right now.`;
           } else {
-            serverStatusEl.textContent = `Server store: ${vInfo.cached}/${vInfo.total} monologues stored for ${curVoice} · ${st.totalFilesOnDisk} total .wav files (${mb} MB) ready.`;
+            serverStatusEl.textContent = `${vInfo.cached}/${vInfo.total} saved clips ready for ${curVoice}.`;
           }
           const busy = Boolean(st.pregen && st.pregen.running);
           if (pregenVoiceBtn) pregenVoiceBtn.disabled = busy;

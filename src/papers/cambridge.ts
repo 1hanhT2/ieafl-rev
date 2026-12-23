@@ -132,7 +132,7 @@ for (const paper of camTests) {
         minWords: 150,
         prompt: paper.task1,
         ...(visual
-          ? { charts: visual.charts, tables: visual.tables }
+          ? { charts: visual.charts, tables: visual.tables, paperPages: visual.paperPages }
           : { paperPages: pages(folder, writing) }),
       },
       {

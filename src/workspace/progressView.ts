@@ -110,8 +110,8 @@ export function renderTrajectorySvg(fc: ExamForecast) {
         ${gridLines}
         <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#C5E2FA" stroke-width="2" stroke-dasharray="6 4"/>
         <text x="${W - padR}" y="${Math.max(14, targetY - 6)}" text-anchor="end" font-size="10" fill="#C5E2FA" font-weight="700">GOAL ${esc(cfg.formatShort(fc.target))}</text>
-        <rect x="${padL + 24}" y="${Math.round(H / 2 - 18)}" width="${W - padL - padR - 48}" height="36" fill="rgba(10,10,10,0.85)" stroke="rgba(197,226,250,0.45)" stroke-width="1"/>
-        <text x="${Math.round((padL + W - padR) / 2)}" y="${Math.round(H / 2 + 4)}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Log your first mock to plot a ${esc(cfg.scaleRangeLabel)} curve</text>
+        <rect x="${padL + 24}" y="${Math.round(H / 2 - 18)}" width="${W - padL - padR - 48}" height="36" fill="#0b1118" stroke="rgba(197,226,250,0.45)" stroke-width="1"/>
+        <text x="${Math.round((padL + W - padR) / 2)}" y="${Math.round(H / 2 + 4)}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Complete your first mock to plot a ${esc(cfg.scaleRangeLabel)} curve</text>
       </svg>
     `;
   }
@@ -148,6 +148,7 @@ export function renderProgressTabView(opts: {
   progressFocusExam: ExamId;
   progressVariant: string;
   progressShowAllExams: boolean;
+  progressHistoryLimit?: number;
 }): string {
   const { snap, progressFocusExam, progressVariant, progressShowAllExams } = opts;
   if (!snap.user) return '';
@@ -159,6 +160,10 @@ export function renderProgressTabView(opts: {
   const cfg = fc.config;
   const allClassified = snap.attempts.map(classifyAttempt);
   const displayedAttempts = progressShowAllExams ? allClassified : fc.examAttempts;
+  const historyPageSize = 25;
+  const historyLimit = Math.max(historyPageSize, opts.progressHistoryLimit ?? historyPageSize);
+  const visibleAttempts = displayedAttempts.slice(0, historyLimit);
+  const remainingAttempts = displayedAttempts.length - visibleAttempts.length;
 
   return `
     <div class="ws-overview-controls ws-progress-controls">
@@ -272,7 +277,7 @@ export function renderProgressTabView(opts: {
             </tr>
           </thead>
           <tbody>
-            ${displayedAttempts
+            ${visibleAttempts
               .map((c) => {
                 const a = c.attempt;
                 const exCfg = EXAM_CONFIGS[c.examId];
@@ -293,6 +298,17 @@ export function renderProgressTabView(opts: {
               .join('')}
           </tbody>
         </table>
+        ${
+          displayedAttempts.length > historyPageSize
+            ? `<div class="ws-progress-pager" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                <span class="t-micro tnum">Showing ${visibleAttempts.length} of ${displayedAttempts.length} attempts</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  ${remainingAttempts > 0 ? `<button type="button" class="chip-toggle t-micro" id="ws-progress-load-more">Show ${Math.min(historyPageSize, remainingAttempts)} more</button>` : ''}
+                  ${historyLimit > historyPageSize ? `<button type="button" class="chip-toggle t-micro" id="ws-progress-show-less">Show latest ${historyPageSize}</button>` : ''}
+                </div>
+              </div>`
+            : ''
+        }
       `
       }
     </div>

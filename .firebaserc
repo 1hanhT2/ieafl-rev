@@ -1,5 +1,7 @@
 {
   "projects": {
     "default": "windy-backbone-457901-t7"
-  }
+  },
+  "targets": {},
+  "etags": {}
 }

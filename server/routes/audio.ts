@@ -124,6 +124,22 @@ function computeSpeakingClipKey(voiceName: string, examMode: string, cleanText: 
     }
   };
 
+  const SPEAKING_CACHE_BUCKET =
+    process.env.SPEAKING_CACHE_BUCKET?.trim() || 'windy-backbone-457901-t7.firebasestorage.app';
+
+  const readClipFromStorage = async (key: string): Promise<Buffer | null> => {
+    try {
+      const url = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(SPEAKING_CACHE_BUCKET)}/o/speaking-cache%2F${encodeURIComponent(`${key}.wav`)}?alt=media`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const arr = await res.arrayBuffer();
+      const buf = Buffer.from(arr);
+      return buf.length > 44 ? buf : null;
+    } catch {
+      return null;
+    }
+  };
+
   const writeClipToDisk = (key: string, buf: Buffer): void => {
     try {
       fs.mkdirSync(SPEAKING_AUDIO_DIR, { recursive: true });
@@ -213,6 +229,13 @@ function computeSpeakingClipKey(voiceName: string, examMode: string, cleanText: 
       if (diskHit) {
         setRamWavCache(key, diskHit);
         return { buffer: diskHit, key, source: 'disk' };
+      }
+
+      const storageHit = await readClipFromStorage(key);
+      if (storageHit) {
+        writeClipToDisk(key, storageHit);
+        setRamWavCache(key, storageHit);
+        return { buffer: storageHit, key, source: 'disk' };
       }
 
       const existingJob = inFlightWavJobs.get(key);

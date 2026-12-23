@@ -9512,7 +9512,7 @@
       "sectionKey": "lexico",
       "source": "DHBB 2024 · THPT Chuyên Bảo Lộc (Lâm Đồng)",
       "title": "Part II · Lexico-Grammar (THPT Chuyên Bảo Lộc (Lâm Đồng))",
-      "subtitle": "DHBB 2024 Gifted Paper · 20 MCQs & 10 Word Formation",
+      "subtitle": "DHBB 2024 Gifted Paper · 19 MCQs & 10 Word Formation",
       "durationSec": 1800,
       "paragraphs": [],
       "questions": [],
@@ -9520,9 +9520,9 @@
         {
           "id": "dhbb24-10-lg-s1",
           "shortLabel": "Part 1 · MCQ (26–45)",
-          "title": "Part 1 · Lexico-Grammar Multiple Choice (20 points)",
+          "title": "Part 1 · Lexico-Grammar Multiple Choice (19 items)",
           "instructions": "Choose the best option to complete each of the following sentences.",
-          "pointsLabel": "20 items",
+          "pointsLabel": "19 items",
           "template": "mcq-sheet",
           "items": [
             {
@@ -9615,19 +9615,6 @@
               ],
               "answer": "D. stoked up",
               "explanation": "Official key: D. stoked up."
-            },
-            {
-              "id": "dhbb24-10-lg-mcq-q33",
-              "num": 33,
-              "stem": "Carson was at first flattered by the _________ of his new colleagues, but he soon realized that their admiration rested chiefly on his connections, not his accomplishments.",
-              "options": [
-                "A. reprisal",
-                "B. adulation",
-                "C. bulwark",
-                "D. retinue"
-              ],
-              "answer": "B. adulation",
-              "explanation": "Official key: B. adulation."
             },
             {
               "id": "dhbb24-10-lg-mcq-q34",

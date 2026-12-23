@@ -455,6 +455,7 @@ agentLauncher.addEventListener('click', () => {
   void loadStudyAgent().then(() => document.getElementById('ieafl-agent-fab')?.click(), () => {});
 });
 function activateAgentForSelection(event: MouseEvent) {
+  if (document.documentElement.classList.contains('ws-practice-hide-agent')) return;
   if (document.getElementById('ieafl-agent-root') || !(event.target instanceof Element)) return;
   if (!window.getSelection()?.toString().trim() && !event.target.closest('mark')) return;
   const target = event.target;

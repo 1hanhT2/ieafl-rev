@@ -67,8 +67,11 @@ for (const filePath of files) {
     const counts = new Map();
     for (const n of seenNums) counts.set(n, (counts.get(n) || 0) + 1);
     const dups = [...counts.entries()].filter(([, c]) => c > 1).map(([n]) => n);
+    const expectedTotal = Number.isInteger(data.totalQuestions)
+      ? data.totalQuestions
+      : (/^nec/i.test(String(data.id || '')) ? 25 : 40);
     const missing = [];
-    for (let i = 1; i <= 40; i++) {
+    for (let i = 1; i <= expectedTotal; i++) {
       if (!counts.has(i)) missing.push(i);
     }
 
@@ -76,7 +79,7 @@ for (const filePath of files) {
       console.error(`[FAIL] ${filePath}: dups=${JSON.stringify(dups)} missing=${JSON.stringify(missing)}`);
       hasError = true;
     } else {
-      console.log(`[OK]   ${filePath}: IELTS Listening (${data.parts.length} parts, 40/40 questions)`);
+      console.log(`[OK]   ${filePath}: Listening (${data.parts.length} parts, ${expectedTotal}/${expectedTotal} questions)`);
     }
     continue;
   }

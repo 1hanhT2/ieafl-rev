@@ -222,7 +222,7 @@ export function renderReadingSplitSection(
 
   const mobileTabsHtml = `<div class="ws-mobile-pane-tabs" role="tablist" aria-label="Switch reading view">
     <button type="button" class="ws-mobile-pane-btn${mobilePane === 'passage' ? ' is-active' : ''}" data-mobile-pane="passage" role="tab" aria-selected="${mobilePane === 'passage'}">Passage</button>
-    <button type="button" class="ws-mobile-pane-btn${mobilePane === 'questions' ? ' is-active' : ''}" data-mobile-pane="questions" role="tab" aria-selected="${mobilePane === 'questions'}">Questions <span class="tnum">(${sectionAnswered}/${sectionTotal})</span></button>
+    <button type="button" class="ws-mobile-pane-btn${mobilePane === 'questions' ? ' is-active' : ''}" data-mobile-pane="questions" role="tab" aria-selected="${mobilePane === 'questions'}">Questions <span class="tnum" data-mobile-sec-count="${esc(section.id)}">(${sectionAnswered}/${sectionTotal})</span></button>
   </div>`;
 
   return renderExamSheetShell({

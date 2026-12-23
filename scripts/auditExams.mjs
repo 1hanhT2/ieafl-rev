@@ -39,6 +39,7 @@ const flags = {
   jsonPath: null,
   stdoutJson: false,
   noHtml: false,
+  skipLocalAudio: false,
   failOn: null,
 };
 
@@ -57,6 +58,8 @@ for (const arg of argv) {
     flags.stdoutJson = true;
   } else if (arg === '--no-html') {
     flags.noHtml = true;
+  } else if (arg === '--skip-local-audio') {
+    flags.skipLocalAudio = true;
   } else if (arg.startsWith('--fail-on=')) {
     flags.failOn = arg.slice('--fail-on='.length).trim().toLowerCase();
   }
@@ -1701,28 +1704,30 @@ try {
           message: `Listening audioUrl "${audioUrl}" does not point inside public/audio/`,
           snippet: `audioUrl="${audioUrl}"`,
         });
-      } else if (!existsSync(localPath)) {
-        addFinding({
-          rule: 'missing-audio-file',
-          severity: 'critical',
-          skill: 'listening',
-          testId: lt.id,
-          testTitle: lt.title,
-          message: `Referenced audio file does not exist at public/${cleanRel}`,
-          snippet: `audioUrl="${audioUrl}"`,
-        });
-      } else {
-        const fileSize = statSync(localPath).size;
-        if (fileSize <= 0) {
+      } else if (!flags.skipLocalAudio) {
+        if (!existsSync(localPath)) {
           addFinding({
             rule: 'missing-audio-file',
             severity: 'critical',
             skill: 'listening',
             testId: lt.id,
             testTitle: lt.title,
-            message: `Referenced audio file is empty (${fileSize} bytes) at public/${cleanRel}`,
-            snippet: `audioUrl="${audioUrl}" size=${fileSize}`,
+            message: `Referenced audio file does not exist at public/${cleanRel}`,
+            snippet: `audioUrl="${audioUrl}"`,
           });
+        } else {
+          const fileSize = statSync(localPath).size;
+          if (fileSize <= 0) {
+            addFinding({
+              rule: 'missing-audio-file',
+              severity: 'critical',
+              skill: 'listening',
+              testId: lt.id,
+              testTitle: lt.title,
+              message: `Referenced audio file is empty (${fileSize} bytes) at public/${cleanRel}`,
+              snippet: `audioUrl="${audioUrl}" size=${fileSize}`,
+            });
+          }
         }
       }
     }

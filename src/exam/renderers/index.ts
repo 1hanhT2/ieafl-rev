@@ -230,6 +230,9 @@ export function syncInlineExamDom(
 
     const headCount = rootEl.querySelector<HTMLElement>(`[data-sec-header-count="${sec.id}"]`);
     if (headCount) headCount.textContent = `${secAns}/${secTot} answered`;
+
+    const mobileCount = rootEl.querySelector<HTMLElement>(`[data-mobile-sec-count="${CSS.escape(sec.id)}"]`);
+    if (mobileCount) mobileCount.textContent = `(${secAns}/${secTot})`;
   });
 
   const progText = rootEl.querySelector<HTMLElement>('[data-exam-progress-text]');

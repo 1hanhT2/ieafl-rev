@@ -206,6 +206,8 @@ export function createWorkspaceController(
   let progressFocusExam: ExamId = getStoredFocusExam();
   let progressVariant = 'all';
   let progressShowAllExams = false;
+  const PROGRESS_HISTORY_PAGE_SIZE = 25;
+  let progressHistoryLimit = PROGRESS_HISTORY_PAGE_SIZE;
   let statusNotice = '';
   let statusKind: 'ok' | 'err' | '' = '';
   let noticeTimerId: number | null = null;
@@ -702,8 +704,14 @@ export function createWorkspaceController(
     }
   }
 
-  // Progress form status
-  let savingAttempt = false;
+  // Progress form status (tracked per skill+testId so one pending save never blocks another exam)
+  const pendingCloudSaves = new Map<string, number>();
+  function saveTargetKey(skill: SkillId, testId: string): string {
+    return `${skill}:${testId}`;
+  }
+  function isSavingTarget(skill: SkillId, testId: string): boolean {
+    return (pendingCloudSaves.get(saveTargetKey(skill, testId)) ?? 0) > 0;
+  }
 
   function stopSpeakingClock(clearCallbacks = true): void {
     if (speakingTimerId !== null) {
@@ -1049,6 +1057,24 @@ export function createWorkspaceController(
     });
   }
 
+  function persistWritingDraftNow(promptId: string): void {
+    const key = draftKey('w', promptId);
+    window.clearTimeout(pendingDrafts.get(key)?.timer);
+    pendingDrafts.delete(key);
+    const ownsKey = (k: string) => k === promptId || k.startsWith(`${promptId}::`);
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          text: Object.fromEntries(Object.entries(writingDrafts).filter(([k]) => ownsKey(k))),
+          transformations: Object.fromEntries(Object.entries(transformAnswers).filter(([k]) => ownsKey(k))),
+        })
+      );
+    } catch {
+      // Storage may be unavailable.
+    }
+  }
+
   function restoreWritingDrafts(current: WritingPrompt, allPrompts: WritingPrompt[]): void {
     for (const prompt of getWritingPack(allPrompts, current)) {
       const draft = readDraft<{ text: typeof writingDrafts; transformations: typeof transformAnswers }>('w', prompt.id);
@@ -1361,9 +1387,12 @@ export function createWorkspaceController(
   function isCurrentRunnerSubmitted(): boolean {
     if (activeTab === 'reading') return readingPhase === 'submitted';
     if (activeTab === 'listening') return listeningPhase === 'submitted';
-    if (activeTab === 'writing') return writingPhase === 'submitted' && !writingAiGrading && !savingAttempt;
+    if (activeTab === 'writing') {
+      return writingPhase === 'submitted' && !writingAiGrading && !isSavingTarget('writing', writingPromptId);
+    }
     if (activeTab === 'speaking') {
-      return speakingPhase === 'complete' && !failedSpeakingClips.size && !speakingAiGrading && !savingAttempt;
+      const activeSpeakingId = getActiveSpeakingTest()?.id || '';
+      return speakingPhase === 'complete' && !failedSpeakingClips.size && !speakingAiGrading && !isSavingTarget('speaking', activeSpeakingId);
     }
     return false;
   }
@@ -1628,8 +1657,9 @@ export function createWorkspaceController(
     readingPauseOfferVisible = false;
     readingPauseReason = '';
     readingInactivitySec = 0;
+    flushPendingDrafts();
     readingPhase = 'submitted';
-    clearDraft('r', test.id);
+    readingSavedCloud = false;
     const evalRes = evaluateReadingTest(test, readingAnswers);
     const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, evalRes.correct, evalRes.total);
     const elapsed = Math.max(10, test.durationSec - readingTimeLeft);
@@ -1644,7 +1674,7 @@ export function createWorkspaceController(
       setNotice(`Time is up — Reading submitted (${nativeScore.headline}).`, 'ok');
     }
     render();
-    readingSavedCloud = await persistAttemptToCloud({
+    const saved = await persistAttemptToCloud({
       skill: 'reading',
       testId: test.id,
       testTitle: test.title,
@@ -1653,6 +1683,8 @@ export function createWorkspaceController(
       durationSec: elapsed,
       summary: `${test.source}: ${nativeScore.headline}.`,
     });
+    if (saved) clearDraft('r', test.id);
+    if (READING_TESTS[readingTestIdx]?.id === test.id) readingSavedCloud = saved;
     render();
   }
 
@@ -1670,8 +1702,9 @@ export function createWorkspaceController(
     listeningPauseOfferVisible = false;
     listeningPauseReason = '';
     listeningInactivitySec = 0;
+    flushPendingDrafts();
     listeningPhase = 'submitted';
-    clearDraft('l', test.id);
+    listeningSavedCloud = false;
     const correct = gradeListening(test).correct.size;
     const nativeScore = buildNativeObjectiveScore(test.examId, test.sectionKey, correct, test.questions.length);
     const elapsed = Math.max(10, test.durationSec - listeningTimeLeft);
@@ -1686,7 +1719,7 @@ export function createWorkspaceController(
       setNotice(`Time is up — Listening submitted (${nativeScore.headline}). Transcript unlocked below.`, 'ok');
     }
     render();
-    listeningSavedCloud = await persistAttemptToCloud({
+    const saved = await persistAttemptToCloud({
       skill: 'listening',
       testId: test.id,
       testTitle: test.title,
@@ -1695,6 +1728,8 @@ export function createWorkspaceController(
       durationSec: elapsed,
       summary: `${test.source}: ${nativeScore.headline} under ${listeningMode === 'exam' ? 'single-play exam lock' : 'practice replay'}.`,
     });
+    if (saved) clearDraft('l', test.id);
+    if (LISTENING_TESTS[listeningTestIdx]?.id === test.id) listeningSavedCloud = saved;
     render();
   }
 
@@ -1706,19 +1741,20 @@ export function createWorkspaceController(
     result: WritingRubricResult | SpeakingRubricResult,
     skill: 'writing' | 'speaking',
     canRetry: boolean,
+    isSaving = false,
   ): string {
     if (result.gradedBy === 'ai') return '<span class="ws-grade-badge is-ai">AI Graded · Gemini</span>';
     return `<span class="ws-grade-badge is-heuristic">Quick Estimate</span>
       ${result.aiError ? `<p class="t-micro">${esc(result.aiError)}</p>` : ''}
-      ${canRetry ? `<button type="button" class="ws-grade-retry-btn" data-retry-ai-${skill} ${savingAttempt ? 'disabled' : ''}>Retry AI Grading</button>` : ''}`;
+      ${canRetry ? `<button type="button" class="ws-grade-retry-btn" data-retry-ai-${skill} ${isSaving ? 'disabled' : ''}>Retry AI Grading</button>` : ''}`;
   }
 
   async function submitWritingExam(autoTriggered = false, retry = false): Promise<void> {
-    if (writingAiGrading || savingAttempt || (retry ? writingPhase !== 'submitted' : writingPhase === 'submitted')) return;
+    if (writingAiGrading || (retry ? writingPhase !== 'submitted' : writingPhase === 'submitted')) return;
     const snap = getCloud();
     const allPrompts = getAllWritingPrompts(snap);
     const current = retry ? writingGradingSession?.prompt : (allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0]);
-    if (!current) return;
+    if (!current || isSavingTarget('writing', current.id)) return;
     const session = retry ? writingGradingSession : {
       prompt: current, timeLeft: writingTimeLeft, uid: snap.user?.uid, attempts: new Map<string, string>(),
     };
@@ -1783,8 +1819,9 @@ export function createWorkspaceController(
       writingPauseOfferVisible = false;
       writingPauseReason = '';
       writingInactivitySec = 0;
+      flushPendingDrafts();
+      persistWritingDraftNow(current.id);
       writingPhase = 'submitted';
-      clearDraft('w', current.id);
       const grades = await gradeProse();
       if (!grades) return;
 
@@ -1852,6 +1889,7 @@ export function createWorkspaceController(
         durationSec: elapsedBase,
         summary: `${nativeScore.headline} · ${noteBits.join(' · ')}.`,
       }, session.attempts);
+      if (saved) clearDraft('w', current.id);
       if (writingGradingSession === session) writingSavedCloud = saved;
       render();
       return;
@@ -1896,8 +1934,9 @@ export function createWorkspaceController(
     writingPauseOfferVisible = false;
     writingPauseReason = '';
     writingInactivitySec = 0;
+    flushPendingDrafts();
+    pack.forEach((prompt) => persistWritingDraftNow(prompt.id));
     writingPhase = 'submitted';
-    pack.forEach((prompt) => clearDraft('w', prompt.id));
     const grades = await gradeProse();
     if (!grades) return;
 
@@ -2004,8 +2043,10 @@ export function createWorkspaceController(
         durationSec: elapsedBase,
         summary: entry.summary,
       }, session.attempts);
-      if (!ok) allSaved = false;
+      if (ok) clearDraft('w', entry.prompt.id);
+      else allSaved = false;
     }
+    if (allSaved) pack.forEach((prompt) => clearDraft('w', prompt.id));
     if (writingGradingSession === session) writingSavedCloud = allSaved;
     render();
   }
@@ -2102,7 +2143,8 @@ export function createWorkspaceController(
       setNotice('Scored locally. Sign in with Google above to save this attempt to your Firebase profile.', 'ok');
       return false;
     }
-    savingAttempt = true;
+    const targetKey = saveTargetKey(payload.skill, payload.testId);
+    pendingCloudSaves.set(targetKey, (pendingCloudSaves.get(targetKey) ?? 0) + 1);
     render();
     try {
       const uid = snap.user.uid;
@@ -2137,7 +2179,9 @@ export function createWorkspaceController(
       setNotice(err instanceof Error ? err.message : 'Could not save attempt to Firestore.', 'err');
       return false;
     } finally {
-      savingAttempt = false;
+      const remaining = (pendingCloudSaves.get(targetKey) ?? 1) - 1;
+      if (remaining > 0) pendingCloudSaves.set(targetKey, remaining);
+      else pendingCloudSaves.delete(targetKey);
       render();
     }
   }
@@ -2240,19 +2284,26 @@ export function createWorkspaceController(
   }
 
   function renderQuestionDockActions(
-    skill: 'reading' | 'listening', answered: number, total: number, submitted: boolean, paused: boolean, correct: number
+    skill: 'reading' | 'listening',
+    answered: number,
+    total: number,
+    submitted: boolean,
+    paused: boolean,
+    correct: number,
+    isSaving = false
   ): string {
     return `<div class="ws-bottom-dock-actions">
       <button type="button" class="chip-toggle t-micro" data-dock-step="-1">← Prev</button>
       <button type="button" class="chip-toggle t-micro" data-dock-step="1">Next →</button>
       <span class="t-micro tnum" ${skill === 'listening' ? 'data-listen-total-count' : 'data-reading-dock-count'}>${answered}/${total} answered</span>
       ${submitted ? `<button type="button" class="chip-toggle t-micro" ${skill === 'reading' ? 'data-review-next-wrong' : 'data-listen-next-wrong'} ${correct === total ? 'disabled' : ''}>Next Mistake →</button>`
-        : `<button type="button" class="btn-primary btn-sm t-small" data-dock-submit ${savingAttempt || paused ? 'disabled' : ''}><span>Submit</span></button>`}
+        : `<button type="button" class="btn-primary btn-sm t-small" data-dock-submit ${isSaving || paused ? 'disabled' : ''}><span>Submit</span></button>`}
     </div>`;
   }
 
   function renderReadingTab(snap: CloudSnapshot, hasRunnerBar: boolean, toolbarCrumbHtml = ''): string {
     const test = READING_TESTS[readingTestIdx] || READING_TESTS[0];
+    const readingSaving = isSavingTarget('reading', test.id);
     const structured = isStructuredExam(test);
     const isSat = isSatPerQuestionExam(test);
     const readingSubmitted = readingPhase === 'submitted';
@@ -2363,7 +2414,7 @@ export function createWorkspaceController(
                         ${
                           readingSubmitted
                             ? `<button type="button" class="chip-toggle t-micro" data-review-next-wrong ${evalRes.correct === totalQ ? 'disabled' : ''}>Next Mistake →</button>`
-                            : `<button type="button" class="btn-primary btn-sm t-micro" id="ws-reading-submit-top" ${savingAttempt || readingPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
+                            : `<button type="button" class="btn-primary btn-sm t-micro" id="ws-reading-submit-top" ${readingSaving || readingPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
                         }
                       </div>
                     </div>`
@@ -2384,7 +2435,7 @@ export function createWorkspaceController(
                       satNavOpen,
                       submitted: readingSubmitted,
                       paused: readingPaused,
-                      savingAttempt,
+                      savingAttempt: readingSaving,
                       evalResult: evalRes,
                       reviewFilter: readingReviewFilter,
                     } satisfies RenderStructuredExamArgs)
@@ -2581,7 +2632,7 @@ export function createWorkspaceController(
               ${
                 listeningSubmitted
                   ? `<button type="button" class="chip-toggle t-micro" data-listen-next-wrong ${correctCount === totalQ ? 'disabled' : ''}>Next Mistake →</button>`
-                  : `<button type="button" class="btn-primary btn-sm t-micro" id="ws-listen-submit-top" ${savingAttempt || listeningPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
+                  : `<button type="button" class="btn-primary btn-sm t-micro" id="ws-listen-submit-top" ${isSavingTarget('listening', test.id) || listeningPaused ? 'disabled' : ''}><span>Submit &amp; Score</span></button>`
               }
             </div>
           </div>
@@ -2604,7 +2655,7 @@ export function createWorkspaceController(
                 safeSecIdx < secMeta.length - 1
                   ? `<button type="button" class="btn-primary btn-sm t-micro" data-listening-sec="${safeSecIdx + 1}"><span>Next: ${esc(secMeta[safeSecIdx + 1].sec.shortLabel)} →</span></button>`
                   : !listeningSubmitted
-                    ? `<button type="button" class="btn-primary btn-sm t-micro" id="ws-listen-submit-bottom" ${savingAttempt || listeningPaused ? 'disabled' : ''}><span>Submit &amp; Score Full Paper</span></button>`
+                    ? `<button type="button" class="btn-primary btn-sm t-micro" id="ws-listen-submit-bottom" ${isSavingTarget('listening', test.id) || listeningPaused ? 'disabled' : ''}><span>Submit &amp; Score Full Paper</span></button>`
                     : ''
               }
             </div>
@@ -2795,6 +2846,7 @@ export function createWorkspaceController(
     const allPrompts = getAllWritingPrompts(snap);
     const current = allPrompts.find((p) => p.id === writingPromptId) || allPrompts[0];
     const { mode, units } = buildWritingUnitDescriptors(current, allPrompts);
+    const writingSaving = isSavingTarget('writing', current.id) || units.some((u) => isSavingTarget('writing', u.promptObj.id));
 
     const hasTabs = units.length > 1;
     const showAll = false;
@@ -2858,7 +2910,7 @@ export function createWorkspaceController(
               <span class="t-micro tnum">${completedUnits}/${units.length} ready</span>
               ${
                 !writingSubmitted
-                  ? `<button type="button" class="btn-primary btn-sm t-micro" id="ws-writing-submit-top" ${savingAttempt || writingPaused ? 'disabled' : ''}><span>${mode === 'pack' ? 'Submit All Tasks' : 'Submit &amp; Score All Parts'}</span></button>`
+                  ? `<button type="button" class="btn-primary btn-sm t-micro" id="ws-writing-submit-top" ${writingSaving || writingPaused ? 'disabled' : ''}><span>${mode === 'pack' ? 'Submit All Tasks' : 'Submit &amp; Score All Parts'}</span></button>`
                   : `<button type="button" class="chip-toggle t-micro" id="ws-writing-retry-btn">(Retry Writing)</button>`
               }
             </div>
@@ -2882,7 +2934,7 @@ export function createWorkspaceController(
                 activeUnitIdx < units.length - 1
                   ? `<button type="button" class="btn-primary btn-sm t-micro" ${mode === 'pack' ? `data-writing-group-id="${esc(units[activeUnitIdx + 1].promptObj.id)}"` : `data-writing-sec="${activeUnitIdx + 1}"`}><span>Next: ${esc(units[activeUnitIdx + 1].shortLabel)} →</span></button>`
                   : !writingSubmitted
-                    ? `<button type="button" class="btn-primary btn-sm t-micro" id="ws-writing-submit-bottom" ${savingAttempt || writingPaused ? 'disabled' : ''}><span>Score All ${mode === 'pack' ? 'Tasks' : 'Parts'}</span></button>`
+                    ? `<button type="button" class="btn-primary btn-sm t-micro" id="ws-writing-submit-bottom" ${writingSaving || writingPaused ? 'disabled' : ''}><span>Score All ${mode === 'pack' ? 'Tasks' : 'Parts'}</span></button>`
                     : ''
               }
             </div>
@@ -2926,7 +2978,7 @@ export function createWorkspaceController(
                 ${
                   showUnitSubmitBtn
                     ? !writingSubmitted
-                      ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-tf-submit-btn" ${savingAttempt || writingPaused ? 'disabled' : ''}><span>Check &amp; Score Transformations</span></button>`
+                      ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-tf-submit-btn" ${writingSaving || writingPaused ? 'disabled' : ''}><span>Check &amp; Score Transformations</span></button>`
                       : `<button type="button" class="chip-toggle t-small" id="ws-writing-retry-btn">(Retry Drill)</button>`
                     : ''
                 }
@@ -3077,7 +3129,7 @@ export function createWorkspaceController(
               ${
                 showUnitSubmitBtn
                   ? !writingSubmitted
-                    ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-writing-submit-btn" ${savingAttempt || writingPaused ? 'disabled' : ''}><span>Score with Rubric</span></button>`
+                    ? `<button type="button" class="btn-primary btn-sm t-small" id="ws-writing-submit-btn" ${writingSaving || writingPaused ? 'disabled' : ''}><span>Score with Rubric</span></button>`
                     : `<button type="button" class="chip-toggle t-small" id="ws-writing-retry-btn">(Retry Task)</button>`
                   : ''
               }
@@ -3106,7 +3158,7 @@ export function createWorkspaceController(
                   <div>
                     <p class="t-micro">(${esc(nativeWriting.sectionBadge)} Rubric Evaluation)</p>
                     <h3 class="t-lead tnum">${esc(nativeWriting.headline)}</h3>
-                    ${renderGradeBadge(unitResult, 'writing', words >= 15 && Boolean(writingGradingSession))}
+                    ${renderGradeBadge(unitResult, 'writing', words >= 15 && Boolean(writingGradingSession), writingSaving)}
                   </div>
                   <span class="t-micro">${writingSavedCloud ? 'Saved to Firebase' : snap.user ? 'Syncing…' : 'Local score only'}</span>
                 </div>
@@ -3487,7 +3539,7 @@ export function createWorkspaceController(
                 <div>
                   <p class="t-micro">(${esc(sectionBadge)} Report · ${speakingResult.turnsAnswered}/${turns.length} Stages Captured)</p>
                   <h3 class="t-lead tnum">${esc(headlineText)}</h3>
-                  ${hasSpeech ? renderGradeBadge(speakingResult, 'speaking', speakingResult.totalWords >= 10) : ''}
+                  ${hasSpeech ? renderGradeBadge(speakingResult, 'speaking', speakingResult.totalWords >= 10, isSavingTarget('speaking', getActiveSpeakingTest().id)) : ''}
                 </div>
                 <div class="ws-toolbar-group">
                   <span class="t-micro">${esc(cloudStatusText)}</span>
@@ -3533,7 +3585,7 @@ export function createWorkspaceController(
 
   // --- TAB 5: PROGRESS & RESULTS DASHBOARD (PER-EXAM NATIVE SCORING) ---
   function renderProgressTab(snap: CloudSnapshot): string {
-    return renderProgressTabView({ snap, progressFocusExam, progressVariant, progressShowAllExams });
+    return renderProgressTabView({ snap, progressFocusExam, progressVariant, progressShowAllExams, progressHistoryLimit });
   }
 
   function openCatalogModal(id: string, trigger: HTMLElement): void {
@@ -3631,12 +3683,18 @@ export function createWorkspaceController(
       (activeTab === 'writing' && writingPhase !== 'submitted') ||
       (activeTab === 'speaking' && speakingPhase !== 'complete')
     );
-    document.documentElement.classList.toggle('ws-practice-hide-agent', isPracticeUnsubmitted);
-    if (isPracticeUnsubmitted) {
+    const disableAiDuringTest = readPreference('ieafl_disable_ai_during_test') !== 'false';
+    const shouldHideAgent = isPracticeUnsubmitted && disableAiDuringTest;
+    document.documentElement.classList.toggle('ws-practice-hide-agent', shouldHideAgent);
+    if (shouldHideAgent) {
       const openDrawer = document.getElementById('ieafl-agent-drawer');
       if (openDrawer?.classList.contains('is-open')) {
         document.getElementById('agent-close-btn')?.click();
       }
+      const selFab = document.getElementById('ieafl-selection-fab');
+      if (selFab) selFab.hidden = true;
+      const selMenu = document.getElementById('ieafl-selection-menu');
+      if (selMenu) selMenu.hidden = true;
     }
 
     // Keep the fullscreen element connected across every exam phase.
@@ -3902,7 +3960,7 @@ export function createWorkspaceController(
       }
     }
 
-    host.insertAdjacentHTML('afterbegin', `<div class="ws-hl-popover" role="group" aria-label="Highlight selection" hidden>${renderHighlightSwatches(true)}</div>`);
+    host.insertAdjacentHTML('afterbegin', `<div class="ws-hl-popover" role="group" aria-label="Highlight selection" hidden>${renderHighlightSwatches(true)}<button type="button" class="ws-hl-remove-btn" data-hl-remove aria-label="Remove highlight" title="Remove highlight" hidden>✕ Remove</button></div>`);
   }
 
   function paintReadingHighlights(): void {
@@ -3928,8 +3986,7 @@ export function createWorkspaceController(
           const mark = document.createElement('mark');
           mark.className = `ws-hl-${range.color}`;
           mark.dataset.readingHighlight = String(index);
-          mark.title = 'Click to remove highlight';
-          if (range.color === 'blue') mark.style.backgroundColor = '#b9ddff';
+          mark.title = 'Click to recolor or remove highlight';
           node.splitText(to);
           const selected = node.splitText(from);
           selected.replaceWith(mark);
@@ -3971,20 +4028,8 @@ export function createWorkspaceController(
   let lastRenderedScrollContext = '';
   const dismissedContinueUsers = new Set<string>();
 
-  function applyReadingHighlight(customRange?: Range, customColor?: 'yellow' | 'pink' | 'mint' | 'blue'): boolean {
-    if (!activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx)) return false;
-    const selection = customRange ?? getReadingSelection();
-    if (!selection) return false;
-    const bodies = rootEl?.querySelectorAll('.ws-passage-body, #ws-passage-body');
-    const inPassage = Array.from(bodies ?? []).some(
-      (body) =>
-        !body.closest('[data-err-passage]') &&
-        body.contains(selection.startContainer) &&
-        body.contains(selection.endContainer)
-    );
-    if (!inPassage) return false;
-    const color = customColor ?? readingHighlightColor;
-    let added = false;
+  function getReadingRangeSlices(selection: Range): Array<{ paraKey: string; start: number; end: number }> {
+    const slices: Array<{ paraKey: string; start: number; end: number }> = [];
     rootEl?.querySelectorAll<HTMLElement>('[data-highlight-para]').forEach((paragraph) => {
       if (!selection.intersectsNode(paragraph)) return;
       const bounds = document.createRange();
@@ -3999,6 +4044,56 @@ export function createWorkspaceController(
       const end = offset(selection.endContainer, selection.endOffset, length);
       const paraKey = paragraph.dataset.highlightPara;
       if (!paraKey || start >= end || !paragraph.textContent?.slice(start, end).trim()) return;
+      slices.push({ paraKey, start, end });
+    });
+    return slices;
+  }
+
+  function selectionOverlapsHighlight(selection: Range): boolean {
+    const slices = getReadingRangeSlices(selection);
+    return slices.some((s) =>
+      readingHighlights.some((r) => r.paraKey === s.paraKey && r.end > s.start && r.start < s.end)
+    );
+  }
+
+  function removeReadingHighlightInRange(selection: Range): boolean {
+    const slices = getReadingRangeSlices(selection);
+    if (!slices.length) return false;
+    let changed = false;
+    for (const { paraKey, start, end } of slices) {
+      readingHighlights = readingHighlights.flatMap((range) => {
+        if (range.paraKey !== paraKey || range.end <= start || range.start >= end) return [range];
+        changed = true;
+        const remaining: ReadingHighlight[] = [];
+        if (range.start < start) remaining.push({ ...range, end: start });
+        if (range.end > end) remaining.push({ ...range, start: end });
+        return remaining;
+      });
+    }
+    if (!changed) return false;
+    window.getSelection()?.removeAllRanges();
+    const popover = rootEl?.querySelector<HTMLElement>('.ws-hl-popover');
+    if (popover) popover.hidden = true;
+    saveReadingHighlights();
+    return true;
+  }
+
+  function applyReadingHighlight(customRange?: Range, customColor?: HighlightColor): boolean {
+    if (!activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx)) return false;
+    const selection = customRange ?? getReadingSelection();
+    if (!selection) return false;
+    const bodies = rootEl?.querySelectorAll('.ws-passage-body, #ws-passage-body');
+    const inPassage = Array.from(bodies ?? []).some(
+      (body) =>
+        !body.closest('[data-err-passage]') &&
+        body.contains(selection.startContainer) &&
+        body.contains(selection.endContainer)
+    );
+    if (!inPassage) return false;
+    const color = customColor ?? readingHighlightColor;
+    const slices = getReadingRangeSlices(selection);
+    if (!slices.length) return false;
+    for (const { paraKey, start, end } of slices) {
       readingHighlights = readingHighlights.flatMap((range) => {
         if (range.paraKey !== paraKey || range.end <= start || range.start >= end) return [range];
         const remaining: ReadingHighlight[] = [];
@@ -4007,9 +4102,7 @@ export function createWorkspaceController(
         return remaining;
       });
       readingHighlights.push({ paraKey, start, end, color });
-      added = true;
-    });
-    if (!added) return false;
+    }
     window.getSelection()?.removeAllRanges();
     const popover = rootEl?.querySelector<HTMLElement>('.ws-hl-popover');
     if (popover) popover.hidden = true;
@@ -4136,14 +4229,31 @@ export function createWorkspaceController(
     const hasHighlighter = activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx);
     const popover = root.querySelector<HTMLElement>('.ws-hl-popover');
     if (hasHighlighter) {
+      let activeMarkIndex: number | null = null;
+      const removeBtn = popover?.querySelector<HTMLButtonElement>('[data-hl-remove]') ?? null;
+      const hideHlPopover = () => {
+        if (popover) popover.hidden = true;
+        activeMarkIndex = null;
+        popover?.querySelectorAll<HTMLButtonElement>('[data-hl-swatch]').forEach((s) => s.classList.remove('is-active'));
+      };
+      const positionPopoverAtRect = (rect: DOMRect) => {
+        if (!popover) return;
+        popover.hidden = false;
+        popover.style.left = `${Math.max(8, Math.min(window.innerWidth - popover.offsetWidth - 8, rect.left))}px`;
+        popover.style.top = `${Math.max(8, rect.top - popover.offsetHeight - 8)}px`;
+      };
+
       host?.addEventListener('mouseup', (event) => {
         if (!popover || (event.target as Element).closest('.ws-hl-popover')) return;
         const selection = getReadingSelection();
-        popover.hidden = !selection;
-        if (!selection) return;
-        const bounds = selection.getBoundingClientRect();
-        popover.style.left = `${Math.max(8, Math.min(window.innerWidth - popover.offsetWidth - 8, bounds.left))}px`;
-        popover.style.top = `${Math.max(8, bounds.top - popover.offsetHeight - 8)}px`;
+        if (selection) {
+          activeMarkIndex = null;
+          popover.querySelectorAll<HTMLButtonElement>('[data-hl-swatch]').forEach((s) => s.classList.remove('is-active'));
+          if (removeBtn) removeBtn.hidden = !selectionOverlapsHighlight(selection);
+          positionPopoverAtRect(selection.getBoundingClientRect());
+        } else if (!(event.target as Element).closest('[data-reading-highlight]')) {
+          hideHlPopover();
+        }
       });
       const swatches = root.querySelectorAll<HTMLButtonElement>('[data-hl-swatch]');
       swatches.forEach((button) => {
@@ -4151,6 +4261,12 @@ export function createWorkspaceController(
         button.addEventListener('click', () => {
           const color = highlightColors.find((item) => item === button.dataset.hlSwatch);
           if (!color) return;
+          if (popover?.contains(button) && activeMarkIndex !== null && readingHighlights[activeMarkIndex]) {
+            readingHighlights[activeMarkIndex].color = color;
+            hideHlPopover();
+            saveReadingHighlights();
+            return;
+          }
           readingHighlightColor = color;
           swatches.forEach((swatch) => {
             if (popover?.contains(swatch)) return;
@@ -4161,15 +4277,43 @@ export function createWorkspaceController(
           applyReadingHighlight();
         });
       });
+      removeBtn?.addEventListener('mousedown', (event) => event.preventDefault());
+      removeBtn?.addEventListener('click', () => {
+        if (activeMarkIndex !== null && activeMarkIndex >= 0 && activeMarkIndex < readingHighlights.length) {
+          readingHighlights.splice(activeMarkIndex, 1);
+          hideHlPopover();
+          saveReadingHighlights();
+          return;
+        }
+        const selection = getReadingSelection();
+        if (selection) {
+          removeReadingHighlightInRange(selection);
+        }
+      });
       root.querySelector('[data-hl-clear]')?.addEventListener('click', () => {
         readingHighlights = [];
+        hideHlPopover();
         saveReadingHighlights();
       });
       host?.addEventListener('click', (event) => {
+        if ((event.target as Element).closest('.ws-hl-popover')) return;
         const mark = (event.target as Element).closest<HTMLElement>('[data-reading-highlight]');
-        if (!mark || getReadingSelection()) return;
-        readingHighlights.splice(Number(mark.dataset.readingHighlight), 1);
-        saveReadingHighlights();
+        if (mark && !getReadingSelection()) {
+          const idx = Number(mark.dataset.readingHighlight);
+          if (Number.isInteger(idx) && idx >= 0 && idx < readingHighlights.length && popover) {
+            activeMarkIndex = idx;
+            const markColor = readingHighlights[idx].color;
+            popover.querySelectorAll<HTMLButtonElement>('[data-hl-swatch]').forEach((s) => {
+              s.classList.toggle('is-active', s.dataset.hlSwatch === markColor);
+            });
+            if (removeBtn) removeBtn.hidden = false;
+            positionPopoverAtRect(mark.getBoundingClientRect());
+          }
+          return;
+        }
+        if (!getReadingSelection()) {
+          hideHlPopover();
+        }
       });
     }
     root.querySelectorAll<HTMLButtonElement>('[data-reading-text-size]').forEach((button, _, buttons) => {
@@ -4570,8 +4714,8 @@ export function createWorkspaceController(
   }
 
   async function scoreSpeakingExam(token: number, retry = false): Promise<void> {
-    if (token !== speakingRunToken || speakingAiGrading || (retry && savingAttempt)) return;
     const activeTest = getActiveSpeakingTest();
+    if (token !== speakingRunToken || speakingAiGrading || (retry && isSavingTarget('speaking', activeTest.id))) return;
     const attempts = speakingAttemptIds;
     const uid = getCloud().user?.uid;
     const local = evaluateSpeakingRubric(speakingResponses, activeTest.turns);
@@ -5671,6 +5815,13 @@ export function createWorkspaceController(
           const qid = inp.dataset.rqText;
           if (qid) readingAnswers[qid] = inp.value;
           saveReadingDraft();
+          if (rootEl) {
+            syncInlineExamDom(rootEl, currentTest, readingAnswers, readingFlags);
+            const palette = getTestPaletteItems(currentTest, readingAnswers, readingFlags);
+            const count = rootEl.querySelector('[data-reading-dock-count]');
+            if (count) count.textContent = `${palette.filter((item) => item.answered).length}/${palette.length} answered`;
+            if (qid) rootEl.querySelector(`[data-pal-id="${CSS.escape(qid)}"]`)?.classList.toggle('is-answered', Boolean(inp.value.trim()));
+          }
         });
         inp.addEventListener('blur', () => render());
       });
@@ -6565,6 +6716,7 @@ export function createWorkspaceController(
         progressFocusExam = 'hsg';
         progressVariant = value;
         progressShowAllExams = false;
+        progressHistoryLimit = PROGRESS_HISTORY_PAGE_SIZE;
         setStoredFocusExam('hsg');
         render();
         rootEl?.querySelector<HTMLButtonElement>('#ws-progress-hsg + .ieafl-dd button')?.focus({ preventScroll: true });
@@ -6576,6 +6728,7 @@ export function createWorkspaceController(
             progressFocusExam = eid;
             progressVariant = 'all';
             progressShowAllExams = false;
+            progressHistoryLimit = PROGRESS_HISTORY_PAGE_SIZE;
             setStoredFocusExam(eid);
             render();
           }
@@ -6584,6 +6737,17 @@ export function createWorkspaceController(
 
       rootEl.querySelector('#ws-progress-toggle-all')?.addEventListener('click', () => {
         progressShowAllExams = !progressShowAllExams;
+        progressHistoryLimit = PROGRESS_HISTORY_PAGE_SIZE;
+        render();
+      });
+
+      rootEl.querySelector('#ws-progress-load-more')?.addEventListener('click', () => {
+        progressHistoryLimit += PROGRESS_HISTORY_PAGE_SIZE;
+        render();
+      });
+
+      rootEl.querySelector('#ws-progress-show-less')?.addEventListener('click', () => {
+        progressHistoryLimit = PROGRESS_HISTORY_PAGE_SIZE;
         render();
       });
 
@@ -6868,6 +7032,11 @@ export function createWorkspaceController(
       rootEl.querySelector<HTMLButtonElement>('[data-exam-tools-toggle]')?.focus({ preventScroll: true });
       return;
     }
+    const hlPopover = rootEl.querySelector<HTMLElement>('.ws-hl-popover');
+    if (e.key === 'Escape' && hlPopover && !hlPopover.hidden) {
+      hlPopover.hidden = true;
+      return;
+    }
     if (activeTab === 'listening' && e.code === 'Space' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey &&
         !selectedModalExamId && canControlListening() &&
         !(e.target instanceof Element && e.target.closest('input, textarea, select, button, a, [contenteditable]'))) {
@@ -6950,8 +7119,8 @@ export function createWorkspaceController(
   }
 
   function onHighlightColorChange(e: Event): void {
-    const color = (e as CustomEvent<'yellow' | 'pink' | 'mint'>).detail;
-    if (color === 'yellow' || color === 'pink' || color === 'mint') {
+    const color = (e as CustomEvent<HighlightColor>).detail;
+    if (color === 'yellow' || color === 'pink' || color === 'mint' || color === 'blue') {
       readingHighlightColor = color;
     }
   }
@@ -6959,12 +7128,48 @@ export function createWorkspaceController(
   function onExternalHighlightRange(e: Event): void {
     if (activeTab !== 'reading') return;
     if (!activeViewHasHighlighter(READING_TESTS[readingTestIdx], readingSectionIdx)) return;
-    const detail = (e as CustomEvent<{ range?: Range; color?: 'yellow' | 'pink' | 'mint' }>).detail;
+    const detail = (e as CustomEvent<{ range?: Range; color?: HighlightColor }>).detail;
     if (!detail?.range) return;
-    const color = detail.color === 'mint' || detail.color === 'pink' ? detail.color : 'yellow';
+    const color: HighlightColor =
+      detail.color === 'mint' || detail.color === 'pink' || detail.color === 'blue' ? detail.color : 'yellow';
     if (applyReadingHighlight(detail.range, color)) {
       e.preventDefault();
     }
+  }
+
+  function onExternalHighlightRemove(e: Event): void {
+    if (activeTab !== 'reading') return;
+    const detail = (e as CustomEvent<{ index?: number }>).detail;
+    const idx = detail?.index;
+    if (typeof idx !== 'number' || !Number.isInteger(idx) || idx < 0 || idx >= readingHighlights.length) return;
+    readingHighlights.splice(idx, 1);
+    const popover = rootEl?.querySelector<HTMLElement>('.ws-hl-popover');
+    if (popover) popover.hidden = true;
+    saveReadingHighlights();
+    e.preventDefault();
+  }
+
+  function onExternalHighlightRecolor(e: Event): void {
+    if (activeTab !== 'reading') return;
+    const detail = (e as CustomEvent<{ index?: number; color?: HighlightColor }>).detail;
+    const idx = detail?.index;
+    const color = detail?.color;
+    if (
+      typeof idx !== 'number' ||
+      !Number.isInteger(idx) ||
+      idx < 0 ||
+      idx >= readingHighlights.length ||
+      !(color === 'yellow' || color === 'mint' || color === 'blue' || color === 'pink')
+    ) {
+      return;
+    }
+    readingHighlights[idx].color = color;
+    saveReadingHighlights();
+    e.preventDefault();
+  }
+
+  function onAiTestLockChange(): void {
+    if (rootEl) render();
   }
 
   return {
@@ -7127,6 +7332,9 @@ export function createWorkspaceController(
       window.addEventListener(EXAMINER_SETTINGS_EVENT, onExaminerSettingsUpdated);
       window.addEventListener('ieafl:hl-color', onHighlightColorChange);
       window.addEventListener('ieafl:hl-range', onExternalHighlightRange);
+      window.addEventListener('ieafl:hl-remove', onExternalHighlightRemove);
+      window.addEventListener('ieafl:hl-recolor', onExternalHighlightRecolor);
+      window.addEventListener('ieafl:ai-test-lock-change', onAiTestLockChange);
       render();
     },
     unmount() {
@@ -7135,7 +7343,7 @@ export function createWorkspaceController(
       removeNoticeToast(true);
       restoreHeaderNav();
       closeAllIeaflDropdowns(false);
-      document.documentElement.classList.remove('ws-modal-open');
+      document.documentElement.classList.remove('ws-modal-open', 'ws-practice-hide-agent');
       if (rootEl) {
         rootEl.removeEventListener('click', onExplainWhyClick);
         rootEl.removeEventListener('pointerdown', onSectionUserActivity);
@@ -7150,6 +7358,9 @@ export function createWorkspaceController(
       window.removeEventListener(EXAMINER_SETTINGS_EVENT, onExaminerSettingsUpdated);
       window.removeEventListener('ieafl:hl-color', onHighlightColorChange);
       window.removeEventListener('ieafl:hl-range', onExternalHighlightRange);
+      window.removeEventListener('ieafl:hl-remove', onExternalHighlightRemove);
+      window.removeEventListener('ieafl:hl-recolor', onExternalHighlightRecolor);
+      window.removeEventListener('ieafl:ai-test-lock-change', onAiTestLockChange);
       flushPendingDrafts();
       clearAllTimers();
       rootEl = null;

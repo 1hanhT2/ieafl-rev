@@ -4,6 +4,7 @@ import type { WritingTableData } from '../workspaceData';
 export interface WritingVisualBundle {
   charts?: WritingChartSpec[];
   tables?: WritingTableData[];
+  paperPages?: string[];
 }
 
 /**
@@ -68,6 +69,10 @@ export const WRITING_VISUALS: Record<string, WritingVisualBundle> = {
         ],
       },
     ],
+  },
+
+  'cam17-t1-w': {
+    paperPages: ['/papers/diagrams/cam17-t1-w.png'],
   },
 
   'cam17-t2-w': {
@@ -175,6 +180,14 @@ export const WRITING_VISUALS: Record<string, WritingVisualBundle> = {
         ],
       },
     ],
+  },
+
+  'cam21-t2-w': {
+    paperPages: ['/papers/diagrams/cam21-t2-w.png'],
+  },
+
+  'cam21-t3-w': {
+    paperPages: ['/papers/diagrams/cam21-t3-w.png'],
   },
 
   'cam21-t4-w': {

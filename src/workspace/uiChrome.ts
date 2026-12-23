@@ -65,7 +65,7 @@ export function renderHighlightSwatches(
     .map((color) => {
       const label = color[0].toUpperCase() + color.slice(1);
       const active = color === activeColor;
-      return `<button type="button" class="ws-hl-swatch-btn ws-hl-swatch hl-${color}${active && !selectionPopover ? ' is-active' : ''}" data-hl-swatch="${color}" aria-label="${label}" title="${label}" ${selectionPopover ? '' : `aria-pressed="${active}"`} ${color === 'blue' ? 'style="background-color:#b9ddff"' : ''}>${label[0]}</button>`;
+      return `<button type="button" class="ws-hl-swatch-btn ws-hl-swatch hl-${color}${active && !selectionPopover ? ' is-active' : ''}" data-hl-swatch="${color}" aria-label="${label}" title="${label}" ${selectionPopover ? '' : `aria-pressed="${active}"`}>${label[0]}</button>`;
     })
     .join('');
 }
