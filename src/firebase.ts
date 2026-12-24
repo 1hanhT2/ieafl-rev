@@ -24,6 +24,7 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
+import { trackEvent, captureAppError } from './telemetry';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -177,9 +178,54 @@ function tsToMs(val: unknown): number {
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export async function signInWithGoogle(): Promise<User> {
-  const cred = await signInWithPopup(auth, googleProvider);
-  return cred.user;
+function getAuthClientContext(source: string): Record<string, string | number | boolean> {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+  return {
+    source,
+    origin: typeof window !== 'undefined' ? window.location.origin : '',
+    pathname: typeof window !== 'undefined' ? window.location.pathname : '',
+    hash: typeof window !== 'undefined' ? window.location.hash || '#/' : '',
+    viewport_width: typeof window !== 'undefined' ? window.innerWidth : 0,
+    auth_domain: firebaseConfig.authDomain || '',
+    is_mobile_ua: /Android|iPhone|iPad|iPod|Mobile/i.test(ua),
+    is_in_app_browser:
+      /FBAN|FBAV|Instagram|Line\/|Zalo|TikTok|BytedanceWebview|Messenger|Snapchat|Twitter|MicroMessenger|wv\)/i.test(
+        ua
+      ),
+    is_standalone:
+      typeof window !== 'undefined' &&
+      Boolean(
+        window.matchMedia?.('(display-mode: standalone)')?.matches ||
+          (navigator as Navigator & { standalone?: boolean }).standalone
+      ),
+    ua: ua.slice(0, 240),
+  };
+}
+
+export async function signInWithGoogle(source = 'unknown'): Promise<User> {
+  const ctx = getAuthClientContext(source);
+  const startMs = Date.now();
+  trackEvent('auth_signin_attempt', ctx);
+  try {
+    const cred = await signInWithPopup(auth, googleProvider);
+    trackEvent('auth_signin_success', { ...ctx, duration_ms: Date.now() - startMs });
+    return cred.user;
+  } catch (err) {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : 'unknown';
+    const message = err instanceof Error ? err.message : String(err);
+    trackEvent('auth_signin_error', {
+      ...ctx,
+      error_code: code,
+      error_message: message.slice(0, 300),
+      duration_ms: Date.now() - startMs,
+    });
+    captureAppError(err, { ...ctx, tag: 'auth_signin', error_code: code });
+    console.error('[IEAFL Auth] Google Sign-In failed:', code, message, ctx);
+    throw err;
+  }
 }
 
 export async function signOutUser(): Promise<void> {
@@ -381,7 +427,7 @@ export function subscribeTestBank(
           skill: (['reading', 'listening', 'writing', 'speaking'].includes(data.skill)
             ? data.skill
             : 'writing') as SkillId,
-          source: String(data.source || 'Cambridge Style'),
+          source: String(data.source || 'CB IELTS'),
           title: String(data.title || 'Untitled Drill'),
           prompt: String(data.prompt || ''),
           published: Boolean(data.published),
@@ -420,7 +466,7 @@ export async function createCustomTest(
     await setDoc(doc(db, 'testBank', testId), {
       id: testId,
       skill: input.skill,
-      source: clampString(input.source, 80, 'Cambridge Style'),
+      source: clampString(input.source, 80, 'CB IELTS'),
       title: clampString(input.title, 160, 'Custom Practice Drill'),
       prompt: clampString(input.prompt, 4000, 'Complete this IELTS task under timed constraints.'),
       published: Boolean(input.published),

@@ -1,4 +1,4 @@
-# Cambridge IELTS 18 · Test 1 Reading
+# CB IELTS 18 · Test 1 Reading
 
 ## READING PASSAGE 1
 

@@ -2113,7 +2113,7 @@ export function createWorkspaceController(
     loginError = '';
     updateLoginButton();
     try {
-      await signInWithGoogle();
+      await signInWithGoogle('workspace_gate');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
       if (msg.includes('popup-closed-by-user')) {

@@ -117,7 +117,7 @@
     {
       "id": "cam15-t1-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 15 · Test 1 Speaking (Parts 1–3)",
+      "source": "CB IELTS 15 · Test 1 Speaking (Parts 1–3)",
       "title": "Email, Hotels & Hospitality Careers",
       "turns": [
         {
@@ -160,7 +160,7 @@
     {
       "id": "cam15-t2-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 15 · Test 2 Speaking (Parts 1–3)",
+      "source": "CB IELTS 15 · Test 2 Speaking (Parts 1–3)",
       "title": "Languages, Online Shopping & Consumerism",
       "turns": [
         {
@@ -203,7 +203,7 @@
     {
       "id": "cam16-t1-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 16 · Test 1 Speaking (Parts 1–3)",
+      "source": "CB IELTS 16 · Test 1 Speaking (Parts 1–3)",
       "title": "Study & Work Companions, Tourist Attractions & International Tourism",
       "turns": [
         {
@@ -246,7 +246,7 @@
     {
       "id": "cam16-t2-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 16 · Test 2 Speaking (Parts 1–3)",
+      "source": "CB IELTS 16 · Test 2 Speaking (Parts 1–3)",
       "title": "Flowers & Plants, Product Reviews & Customer Service",
       "turns": [
         {
@@ -289,7 +289,7 @@
     {
       "id": "cam17-t1-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 17 · Test 1 Speaking (Parts 1–3)",
+      "source": "CB IELTS 17 · Test 1 Speaking (Parts 1–3)",
       "title": "History, Childhood Neighbourhood & City Living",
       "turns": [
         {
@@ -332,7 +332,7 @@
     {
       "id": "cam17-t2-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 17 · Test 2 Speaking (Parts 1–3)",
+      "source": "CB IELTS 17 · Test 2 Speaking (Parts 1–3)",
       "title": "Reading, Visiting Big Cities & Urban Growth",
       "turns": [
         {
@@ -375,7 +375,7 @@
     {
       "id": "cam18-t1-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 18 · Test 1 Speaking (Parts 1–3)",
+      "source": "CB IELTS 18 · Test 1 Speaking (Parts 1–3)",
       "title": "Paying Bills, Preparing Food & Cooking",
       "turns": [
         {
@@ -418,7 +418,7 @@
     {
       "id": "cam18-t2-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 18 · Test 2 Speaking (Parts 1–3)",
+      "source": "CB IELTS 18 · Test 2 Speaking (Parts 1–3)",
       "title": "Science, Tourist Attractions & The Holiday Industry",
       "turns": [
         {
@@ -461,7 +461,7 @@
     {
       "id": "cam19-t1-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 19 · Test 1 Speaking (Parts 1–3)",
+      "source": "CB IELTS 19 · Test 1 Speaking (Parts 1–3)",
       "title": "International Food, Good Laws & Legal Profession",
       "turns": [
         {
@@ -504,7 +504,7 @@
     {
       "id": "cam19-t2-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 19 · Test 2 Speaking (Parts 1–3)",
+      "source": "CB IELTS 19 · Test 2 Speaking (Parts 1–3)",
       "title": "Plane Travel, Award Winners & Rewards",
       "turns": [
         {
@@ -547,7 +547,7 @@
     {
       "id": "cam20-t1-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 20 · Test 1 Speaking (Parts 1–3)",
+      "source": "CB IELTS 20 · Test 1 Speaking (Parts 1–3)",
       "title": "Walking, Plays & Films, and Theatre & Acting",
       "turns": [
         {
@@ -590,7 +590,7 @@
     {
       "id": "cam20-t2-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 20 · Test 2 Speaking (Parts 1–3)",
+      "source": "CB IELTS 20 · Test 2 Speaking (Parts 1–3)",
       "title": "Fruit, Changing Plans & Career Choices",
       "turns": [
         {
@@ -633,7 +633,7 @@
     {
       "id": "cam21-t1-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 21 · Test 1 Speaking (Parts 1–3)",
+      "source": "CB IELTS 21 · Test 1 Speaking (Parts 1–3)",
       "title": "Hairstyles, Tourist Information & Holiday Attractions",
       "turns": [
         {
@@ -676,7 +676,7 @@
     {
       "id": "cam21-t2-s",
       "examMode": "ielts",
-      "source": "Cambridge IELTS 21 · Test 2 Speaking (Parts 1–3)",
+      "source": "CB IELTS 21 · Test 2 Speaking (Parts 1–3)",
       "title": "Cities, Unbelievable Information & Honesty",
       "turns": [
         {
@@ -723,7 +723,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 15 · Test 1 Writing Task 2",
+      "source": "CB IELTS 15 · Test 1 Writing Task 2",
       "title": "Home Ownership vs. Renting",
       "durationSec": 2400,
       "minWords": 250,
@@ -734,7 +734,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 15 · Test 2 Writing Task 2",
+      "source": "CB IELTS 15 · Test 2 Writing Task 2",
       "title": "Future of Printed Newspapers and Books",
       "durationSec": 2400,
       "minWords": 250,
@@ -745,7 +745,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 16 · Test 1 Writing Task 2",
+      "source": "CB IELTS 16 · Test 1 Writing Task 2",
       "title": "Researching the History of Homes and Buildings",
       "durationSec": 2400,
       "minWords": 250,
@@ -756,7 +756,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 16 · Test 2 Writing Task 2",
+      "source": "CB IELTS 16 · Test 2 Writing Task 2",
       "title": "Product Novelty in Advertising",
       "durationSec": 2400,
       "minWords": 250,
@@ -767,7 +767,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 17 · Test 1 Writing Task 2",
+      "source": "CB IELTS 17 · Test 1 Writing Task 2",
       "title": "Taking Risks in Life and Work",
       "durationSec": 2400,
       "minWords": 250,
@@ -778,7 +778,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 17 · Test 2 Writing Task 2",
+      "source": "CB IELTS 17 · Test 2 Writing Task 2",
       "title": "Children and Daily Smartphone Use",
       "durationSec": 2400,
       "minWords": 250,
@@ -789,7 +789,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 18 · Test 1 Writing Task 2",
+      "source": "CB IELTS 18 · Test 1 Writing Task 2",
       "title": "The Most Important Aim of Science",
       "durationSec": 2400,
       "minWords": 250,
@@ -800,7 +800,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 18 · Test 2 Writing Task 2",
+      "source": "CB IELTS 18 · Test 2 Writing Task 2",
       "title": "Additional Subjects vs. Qualification Focus",
       "durationSec": 2400,
       "minWords": 250,
@@ -811,7 +811,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 19 · Test 1 Writing Task 2",
+      "source": "CB IELTS 19 · Test 1 Writing Task 2",
       "title": "Competition vs. Cooperation",
       "durationSec": 2400,
       "minWords": 250,
@@ -822,7 +822,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 19 · Test 2 Writing Task 2",
+      "source": "CB IELTS 19 · Test 2 Writing Task 2",
       "title": "Shorter Working Week & Longer Weekend",
       "durationSec": 2400,
       "minWords": 250,
@@ -833,7 +833,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 20 · Test 1 Writing Task 2",
+      "source": "CB IELTS 20 · Test 1 Writing Task 2",
       "title": "Access to Free Clean Water",
       "durationSec": 2400,
       "minWords": 250,
@@ -844,7 +844,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 20 · Test 2 Writing Task 2",
+      "source": "CB IELTS 20 · Test 2 Writing Task 2",
       "title": "Length of School Summer Holidays",
       "durationSec": 2400,
       "minWords": 250,
@@ -855,7 +855,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 21 · Test 1 Writing Task 2",
+      "source": "CB IELTS 21 · Test 1 Writing Task 2",
       "title": "Tall Apartment Blocks in Large Cities",
       "durationSec": 2400,
       "minWords": 250,
@@ -866,7 +866,7 @@
       "examId": "ielts",
       "sectionKey": "writing",
       "task": "task2",
-      "source": "Cambridge IELTS 21 · Test 2 Writing Task 2",
+      "source": "CB IELTS 21 · Test 2 Writing Task 2",
       "title": "Theatres & Cinemas in the Digital Age",
       "durationSec": 2400,
       "minWords": 250,

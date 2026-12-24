@@ -567,7 +567,7 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
     task: 'task1',
     groupId: 'cam20-w',
     shortLabel: 'Task 1 · Bar Chart (150w+)',
-    source: 'Cambridge IELTS 20 · Academic Writing Task 1 · Bar Chart',
+    source: 'CB IELTS 20 · Academic Writing Task 1 · Bar Chart',
     title: 'Municipal Renewable Electricity Share (2015–2025)',
     durationSec: 1200,
     minWords: 150,

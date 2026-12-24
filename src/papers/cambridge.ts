@@ -38,12 +38,12 @@ const paperListening = camListening;
 const paperWriting = camWriting;
 
 /* -------------------------------------------------------------------------- */
-/* Cambridge IELTS 17 & 21 (Unified naming: "Cambridge IELTS N · Test T · …") */
+/* CB IELTS 17 & 21 (Unified naming: "CB IELTS N · Test T · …") */
 /* -------------------------------------------------------------------------- */
 for (const paper of camTests) {
   const { id, book, test, start, writing, script } = paper;
   const key = (book === 17 ? cam17 : cam21).find((k) => k.test === test)!;
-  const source = `Cambridge IELTS ${book} · Test ${test}`;
+  const source = `CB IELTS ${book} · Test ${test}`;
   const folder = `cam${book}`;
   const listening = answerFields(`${id}-l`, 1, key.listening, key.listeningGroups);
   const boundaries = [0, 1, 3, 5, 6];

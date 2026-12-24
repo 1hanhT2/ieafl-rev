@@ -169,11 +169,22 @@ export async function openFeedbackSurvey(source = 'unknown'): Promise<FeedbackSu
 }
 
 export function trackEvent(name: string, properties?: EventProps): void {
-  if (!posthogClient) return;
-  try {
-    posthogClient.capture(name, properties);
-  } catch {
-    // ignore
+  if (posthogClient) {
+    try {
+      posthogClient.capture(name, properties);
+    } catch {
+      // ignore
+    }
+    return;
+  }
+  if (posthogReadyPromise) {
+    void posthogReadyPromise.then((ph) => {
+      try {
+        ph?.capture(name, properties);
+      } catch {
+        // ignore
+      }
+    });
   }
 }
 
@@ -218,6 +229,14 @@ export function captureAppError(error: unknown, context?: EventProps): void {
     } catch {
       // ignore
     }
+  } else if (posthogReadyPromise) {
+    void posthogReadyPromise.then((ph) => {
+      try {
+        ph?.captureException(error, context);
+      } catch {
+        // ignore
+      }
+    });
   }
   if (sentryClient) {
     try {

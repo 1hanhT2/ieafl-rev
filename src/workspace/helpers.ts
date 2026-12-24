@@ -180,7 +180,7 @@ export function playStageClearChime(): void {
 export function simplifyGateSource(source: string, title: string): string {
   const s = source.trim();
   if (/^SAT\b/i.test(s)) return s;
-  if (/Cambridge/i.test(s)) return s;
+  if (/^(?:CB\s+IELTS|Cambridge)/i.test(s)) return s;
   return title || s;
 }
 

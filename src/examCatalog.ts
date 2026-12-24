@@ -231,8 +231,8 @@ type UnnumberedCatalogExam = Omit<CatalogExam, 'number'>;
 const builtinCatalogExams: UnnumberedCatalogExam[] = [
   ...camTests.map(({ book, test, id }): UnnumberedCatalogExam => ({
     id: `exam-${id}`, examId: 'ielts', isFullLength: true,
-    title: `Cambridge IELTS ${book} · Academic Test ${test}`,
-    sourceLabel: `Cambridge IELTS ${book}`,
+    title: `CB IELTS ${book} · Academic Test ${test}`,
+    sourceLabel: `CB IELTS ${book}`,
     subtitle: '40 listening questions, three reading passages, both writing tasks and all three speaking parts.',
     parts: [
       makePart({ id: `${id}-l`, code: 'L', label: 'Listening · 4 parts', shortLabel: 'Listening',
@@ -737,9 +737,9 @@ function buildCambridgeSpeakingWritingCatalogExams(): UnnumberedCatalogExam[] {
   return [...books].map((book) => ({
     id: `exam-cam${book}-ws`,
     examId: 'ielts',
-    title: `Cambridge IELTS ${book} — Writing & Speaking`,
+    title: `CB IELTS ${book} — Writing & Speaking`,
     subtitle: 'Writing Task 2 and Speaking for Tests 1 and 2',
-    sourceLabel: `Cambridge IELTS ${book}`,
+    sourceLabel: `CB IELTS ${book}`,
     isFullLength: false,
     parts: pairs.filter((pair) => pair.book === book).flatMap((pair) => [
       makePart({

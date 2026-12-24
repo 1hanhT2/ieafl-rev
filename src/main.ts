@@ -299,7 +299,7 @@ function showAuthErrorToast(message: string): void {
   }, 9000);
 }
 
-async function handleHeaderAuthClick(): Promise<void> {
+async function handleHeaderAuthClick(source: 'header_desktop' | 'header_mobile'): Promise<void> {
   if (!cloudState.authReady) return;
   try {
     if (cloudState.user) {
@@ -310,7 +310,7 @@ async function handleHeaderAuthClick(): Promise<void> {
         loginButton.click();
         return;
       }
-      await signInWithGoogle();
+      await signInWithGoogle(source);
       window.location.hash = '#/profile';
     }
   } catch (err) {
@@ -320,8 +320,8 @@ async function handleHeaderAuthClick(): Promise<void> {
   }
 }
 
-document.getElementById('auth-btn-desktop')?.addEventListener('click', () => void handleHeaderAuthClick());
-document.getElementById('auth-btn-mobile')?.addEventListener('click', () => void handleHeaderAuthClick());
+document.getElementById('auth-btn-desktop')?.addEventListener('click', () => void handleHeaderAuthClick('header_desktop'));
+document.getElementById('auth-btn-mobile')?.addEventListener('click', () => void handleHeaderAuthClick('header_mobile'));
 
 declare global {
   interface Window {
